@@ -610,8 +610,13 @@ clearInputBtn.addEventListener('click', () => {
   codeInput.focus();
 });
 
+const checkBtn = document.getElementById('check-btn');
+let isCheckingCode = false;
+
 verifyForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (isCheckingCode) return;
+
   const formatted = formatCodeInput(codeInput.value);
   codeInput.value = formatted;
   clearInputBtn.hidden = formatted.length === 0;
@@ -623,9 +628,24 @@ verifyForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  const res = await checkDiscountCode(formatted);
-  if (res.ok) renderValidResult(res);
-  else renderErrorResult(res);
+  isCheckingCode = true;
+  codeInput.blur();
+  if (checkBtn) {
+    checkBtn.disabled = true;
+    checkBtn.textContent = 'در حال بررسی...';
+  }
+
+  try {
+    const res = await checkDiscountCode(formatted);
+    if (res.ok) renderValidResult(res);
+    else renderErrorResult(res);
+  } finally {
+    isCheckingCode = false;
+    if (checkBtn) {
+      checkBtn.disabled = false;
+      checkBtn.textContent = 'بررسی کد تخفیف';
+    }
+  }
 });
 
 document.querySelectorAll('[data-demo-code]').forEach((chip) => {

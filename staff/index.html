@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صندوق و پنل فروش آتیش | ATISH POS</title>
+  <title>صندوق آتیش</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#0c0c0f" />
   <meta name="color-scheme" content="dark" />
@@ -80,7 +80,7 @@
       <button type="button" id="brand-home-btn" class="sidebar-brand" aria-label="بازگشت به صفحه اصلی صندوق">
         <img src="/icons/logo.webp" alt="آتیش" class="brand-logo" width="42" height="42" />
         <div class="brand-text">
-          <span class="brand-name">آتیش POS</span>
+          <span class="brand-name">صندوق آتیش</span>
           <span class="status-line">
             <span id="sidebar-status-dot" class="status-dot" aria-hidden="true"></span>
             <span id="sidebar-status-text">صندوق آنلاین</span>
@@ -160,7 +160,7 @@
         <div class="topbar-inner">
           <button type="button" id="mobile-brand-home-btn" class="mobile-brand-btn mobile-only" aria-label="صفحه اصلی صندوق">
             <img src="/icons/logo.webp" alt="آتیش" width="32" height="32" />
-            <span>آتیش POS</span>
+            <span>صندوق آتیش</span>
           </button>
 
           <div class="topbar-mode-note">
@@ -171,26 +171,13 @@
           </div>
 
           <div class="topbar-actions">
-            <span id="demo-badge" class="demo-badge" hidden>نسخه دمو</span>
-            <button type="button" id="install-pwa-top-btn" class="btn-install-mini mobile-only">
+            <span id="demo-badge" class="demo-badge" hidden>دمو</span>
+            <button type="button" id="install-pwa-top-btn" class="btn-install-mini mobile-only" aria-label="نصب اپ">
               <span aria-hidden="true">⬇️</span>
               <span>نصب اپ</span>
             </button>
-            <button type="button" id="open-owner-mobile-btn" class="btn-icon-pill mobile-only">
-              <span aria-hidden="true">🔒</span>
-              <span>مدیریت</span>
-            </button>
           </div>
         </div>
-
-        <!-- Mobile Horizontal Tabs (hidden on desktop) -->
-        <nav class="mobile-tabs" aria-label="تب‌های موبایل">
-          <button type="button" class="mobile-tab is-active" data-tab="discounts">🎟️ کد تخفیف</button>
-          <button type="button" class="mobile-tab" data-tab="accounting">🧾 ارسال فاکتور</button>
-          <button type="button" class="mobile-tab is-locked" data-tab="orders">🔒 سفارش آنلاین</button>
-          <button type="button" class="mobile-tab is-locked" data-tab="menu">🔒 منو</button>
-          <button type="button" class="mobile-tab is-locked" data-tab="sales">🔒 فروش</button>
-        </nav>
       </header>
 
       <!-- Workspace Content -->
@@ -220,6 +207,7 @@
                     name="code"
                     type="text"
                     inputmode="text"
+                    enterkeyhint="search"
                     autocomplete="off"
                     autocapitalize="characters"
                     spellcheck="false"
@@ -364,7 +352,7 @@
 
                 <div class="field">
                   <label for="acc-items" class="field-label">شرح اقلام / یادداشت</label>
-                  <input id="acc-items" type="text" class="acc-input" placeholder="مثلاً: شنیسل سینه ۳۰ کیلو یا خرید گوجه و کاهو" />
+                  <input id="acc-items" type="text" class="acc-input" placeholder="مثلاً: سینه مرغ ۳۰ کیلو یا خرید گوجه و کاهو" />
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-lg">
@@ -446,6 +434,27 @@
           </div>
         </section>
       </main>
+
+      <!-- Floating Glassmorphic Mobile Bottom Dock (mobile/tablet only) -->
+      <nav class="mobile-dock" aria-label="نوار ابزار پایین موبایل">
+        <button type="button" class="dock-item is-active" data-tab="discounts" aria-current="page">
+          <span class="dock-icon" aria-hidden="true">🎟️</span>
+          <span class="dock-label">کد تخفیف</span>
+        </button>
+        <button type="button" class="dock-item" data-tab="accounting">
+          <span class="dock-icon" aria-hidden="true">🧾</span>
+          <span class="dock-label">ارسال فاکتور</span>
+        </button>
+        <button type="button" class="dock-item is-locked" data-tab="orders">
+          <span class="dock-icon" aria-hidden="true">🛵</span>
+          <span class="dock-label">سفارش</span>
+          <span class="dock-lock-dot" aria-hidden="true">🔒</span>
+        </button>
+        <button type="button" id="open-owner-mobile-btn" class="dock-item dock-item--owner">
+          <span class="dock-icon" aria-hidden="true">🔐</span>
+          <span class="dock-label">مدیریت</span>
+        </button>
+      </nav>
     </div>
   </div>
 
