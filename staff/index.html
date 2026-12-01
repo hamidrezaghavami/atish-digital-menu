@@ -88,12 +88,20 @@
         </div>
       </button>
 
-      <div class="sidebar-group-label">بخش فعال</div>
+      <div class="sidebar-group-label">بخش‌های فعال</div>
       <nav class="sidebar-nav" aria-label="بخش‌های پنل">
         <button type="button" class="side-nav-item is-active" data-tab="discounts" aria-current="page">
           <span class="side-nav-main">
             <span class="side-nav-icon" aria-hidden="true">🎟️</span>
             <span>کد تخفیف</span>
+          </span>
+          <span class="state-pill state-pill--active">فعال</span>
+        </button>
+
+        <button type="button" class="side-nav-item" data-tab="accounting">
+          <span class="side-nav-main">
+            <span class="side-nav-icon" aria-hidden="true">🧾</span>
+            <span>ارسال فاکتور</span>
           </span>
           <span class="state-pill state-pill--active">فعال</span>
         </button>
@@ -178,6 +186,7 @@
         <!-- Mobile Horizontal Tabs (hidden on desktop) -->
         <nav class="mobile-tabs" aria-label="تب‌های موبایل">
           <button type="button" class="mobile-tab is-active" data-tab="discounts">🎟️ کد تخفیف</button>
+          <button type="button" class="mobile-tab" data-tab="accounting">🧾 ارسال فاکتور</button>
           <button type="button" class="mobile-tab is-locked" data-tab="orders">🔒 سفارش آنلاین</button>
           <button type="button" class="mobile-tab is-locked" data-tab="menu">🔒 منو</button>
           <button type="button" class="mobile-tab is-locked" data-tab="sales">🔒 فروش</button>
@@ -259,6 +268,111 @@
             </div>
             <div id="log-list" class="log-list"></div>
           </section>
+        </section>
+
+        <!-- =================================================
+             TAB 1B: STAFF WRITE-ONLY RECEIPT UPLOAD (NO TOTALS SHOWN)
+             ================================================= -->
+        <section id="tab-accounting" class="tab-panel" hidden>
+          <div class="acc-header-card">
+            <div class="acc-head-row" style="margin-bottom:0;">
+              <div>
+                <h1 class="verify-title">🧾 ارسال فاکتور خرید به مدیریت</h1>
+                <p class="verify-sub">عکس فاکتور یا رسید کارتخوان را بفرستید — اطلاعات مستقیم و محرمانه به پنل مدیریت ارسال می‌شود.</p>
+              </div>
+              <span id="acc-staff-today-pill" class="count-pill">امروز ۰ فاکتور ارسال شده</span>
+            </div>
+          </div>
+
+          <!-- Scanner + 3-Second Confirm Form (Staff Write-Only) -->
+          <div class="acc-grid-2">
+            <!-- Upload / Camera Card -->
+            <div class="acc-card">
+              <div class="acc-card-head">
+                <h2 class="acc-card-title">۱. عکس فاکتور یا رسید کارتخوان</h2>
+                <button type="button" id="acc-demo-scan-btn" class="demo-chip demo-chip--valid" hidden>
+                  ✨ تست اسکن نمونه
+                </button>
+              </div>
+
+              <div id="acc-dropzone" class="acc-dropzone" role="button" tabindex="0">
+                <input id="acc-file-input" type="file" accept="image/*" capture="environment" hidden />
+                <div class="acc-drop-icon" aria-hidden="true">📷</div>
+                <div class="acc-drop-title">عکس فاکتور، رسید کارتخوان یا اسکرین‌شات واتساپ را انتخاب کنید</div>
+                <div class="acc-drop-sub">فشرده‌سازی خودکار (~۱۲۰ کیلوبایت) برای سرعت بالا روی اینترنت ایران</div>
+              </div>
+
+              <div id="acc-scan-status" class="acc-scan-status" hidden></div>
+
+              <div id="acc-preview-wrap" class="acc-preview-wrap" hidden>
+                <img id="acc-preview-img" class="acc-preview-img" alt="پیش‌نمایش فاکتور" />
+                <span id="acc-preview-meta" class="acc-preview-meta"></span>
+              </div>
+
+              <!-- Quick POS / Category Buttons matching Atish's 12 real expense categories -->
+              <div class="acc-quick-wrap">
+                <span class="demo-chips-label">انتخاب سریع دسته (مخصوصاً برای رسید کارتخوان بدون فاکتور):</span>
+                <div class="demo-chips">
+                  <button type="button" class="demo-chip" data-acc-quick="بوداغی" data-acc-section="cogs" data-acc-vendor="بوداغی">📦 بوداغی</button>
+                  <button type="button" class="demo-chip" data-acc-quick="سبزیجات (تره‌بار)" data-acc-section="cogs" data-acc-vendor="میدان تره‌بار">🥬 سبزیجات (تره‌بار)</button>
+                  <button type="button" class="demo-chip" data-acc-quick="گوشت" data-acc-section="cogs" data-acc-vendor="قصابی">🥩 گوشت</button>
+                  <button type="button" class="demo-chip" data-acc-quick="مرغ" data-acc-section="cogs" data-acc-vendor="پروتئین میلاد">🍗 مرغ</button>
+                  <button type="button" class="demo-chip" data-acc-quick="سیب‌زمینی و پنیر" data-acc-section="cogs" data-acc-vendor="پخش سیب‌زمینی و پنیر">🧀 سیب‌زمینی و پنیر</button>
+                  <button type="button" class="demo-chip" data-acc-quick="نان" data-acc-section="cogs" data-acc-vendor="نانوایی">🥖 نان</button>
+                  <button type="button" class="demo-chip" data-acc-quick="نوشابه، آب معدنی و دلستر" data-acc-section="cogs" data-acc-vendor="پخش نوشیدنی">🥤 نوشابه و دلستر</button>
+                  <button type="button" class="demo-chip" data-acc-quick="آرد" data-acc-section="cogs" data-acc-vendor="پخش آرد">🌾 آرد</button>
+                  <button type="button" class="demo-chip" data-acc-quick="ادویه" data-acc-section="cogs" data-acc-vendor="عطاری / ادویه">🌶️ ادویه</button>
+                  <button type="button" class="demo-chip" data-acc-quick="خرید متفرقه" data-acc-section="overhead" data-acc-vendor="خرید متفرقه">🛒 خرید متفرقه</button>
+                  <button type="button" class="demo-chip" data-acc-quick="هزینه‌های ماهی یکبار" data-acc-section="overhead" data-acc-vendor="هزینه ماهانه">📅 ماهی یکبار</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3-Second Confirm & Send Card -->
+            <div class="acc-card">
+              <h2 class="acc-card-title">۲. بررسی سریع و ارسال برای مدیریت</h2>
+              <form id="acc-entry-form" class="acc-form" novalidate>
+                <div class="acc-form-row">
+                  <div class="field">
+                    <label for="acc-date" class="field-label">تاریخ (شمسی)</label>
+                    <input id="acc-date" type="text" class="acc-input" placeholder="1405/08/28" dir="ltr" />
+                  </div>
+                  <div class="field">
+                    <label for="acc-doctype" class="field-label">نوع سند</label>
+                    <select id="acc-doctype" class="acc-input">
+                      <option value="invoice">🧾 فاکتور فروش</option>
+                      <option value="pos">💳 رسید کارتخوان</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="acc-vendor" class="field-label">نام فروشنده / طرف حساب</label>
+                  <input id="acc-vendor" type="text" class="acc-input" placeholder="مثلاً: پروتئین میلاد یا بازار میوه" />
+                </div>
+
+                <div class="field">
+                  <label for="acc-category" class="field-label">دسته‌بندی هزینه</label>
+                  <select id="acc-category" class="acc-input"></select>
+                </div>
+
+                <div class="field">
+                  <label for="acc-amount" class="field-label">مبلغ کل (به ریال)</label>
+                  <input id="acc-amount" type="text" inputmode="numeric" class="acc-input acc-input--money" placeholder="مثلاً: 174000000" dir="ltr" required />
+                  <span id="acc-toman-hint" class="field-hint">مبلغ را به ریال وارد کنید (مانند رسید کارتخوان)</span>
+                </div>
+
+                <div class="field">
+                  <label for="acc-items" class="field-label">شرح اقلام / یادداشت</label>
+                  <input id="acc-items" type="text" class="acc-input" placeholder="مثلاً: شنیسل سینه ۳۰ کیلو یا خرید گوجه و کاهو" />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                  ✅ ارسال محرمانه به حسابداری مدیریت
+                </button>
+              </form>
+            </div>
+          </div>
         </section>
 
         <!-- =================================================
@@ -420,9 +534,70 @@
         <button type="button" class="owner-subtab is-active" data-owner-tab="analytics" role="tab" aria-selected="true">
           📊 آمار و نمودارها
         </button>
+        <button type="button" class="owner-subtab" data-owner-tab="accounting" role="tab" aria-selected="false">
+          🧾 حسابداری و اکسل
+        </button>
         <button type="button" class="owner-subtab" data-owner-tab="controls" role="tab" aria-selected="false">
           ⚙️ تنظیمات و جوایز
         </button>
+      </div>
+
+      <!-- OWNER TAB 2: PRIVATE ACCOUNTING LEDGER & EXCEL EXPORT (OWNER PIN ONLY) -->
+      <div id="owner-tab-accounting" class="owner-tab-pane" hidden>
+        <div class="acc-head-row">
+          <select id="acc-month-select" class="acc-select" aria-label="انتخاب ماه"></select>
+          <button type="button" id="acc-export-xlsx-btn" class="btn btn-primary btn-sm">
+            📥 خروجی اکسل ماهانه (.xlsx)
+          </button>
+        </div>
+
+        <div class="acc-kpi-grid acc-kpi-grid--owner">
+          <div class="acc-kpi">
+            <span class="acc-kpi-label">مواد مصرفی ماه</span>
+            <strong id="acc-kpi-cogs" class="acc-kpi-val acc-kpi-val--amber">۰ ریال</strong>
+          </div>
+          <div class="acc-kpi">
+            <span class="acc-kpi-label">هزینه‌های سربار ماه</span>
+            <strong id="acc-kpi-overhead" class="acc-kpi-val">۰ ریال</strong>
+          </div>
+          <div class="acc-kpi">
+            <span class="acc-kpi-label">جمع کل هزینه‌ها</span>
+            <strong id="acc-kpi-total" class="acc-kpi-val acc-kpi-val--emerald">۰ ریال</strong>
+          </div>
+          <div class="acc-kpi">
+            <span class="acc-kpi-label">تعداد اسناد</span>
+            <strong id="acc-kpi-count" class="acc-kpi-val">۰ سند</strong>
+          </div>
+        </div>
+
+        <div class="acc-card acc-pnl-bar" style="margin-top:12px;">
+          <div class="acc-pnl-head">
+            <h2 class="acc-card-title">📊 شیت «سود و زیان» اکسل (محرمانه مدیریت)</h2>
+            <span id="acc-profit-preview" class="acc-profit-preview"></span>
+          </div>
+          <div class="acc-form-row">
+            <div class="field">
+              <label for="acc-sales-rial" class="field-label">فروش کل ماه با مالیات (ریال)</label>
+              <input id="acc-sales-rial" type="text" inputmode="numeric" class="acc-input" placeholder="22871222860" dir="ltr" />
+            </div>
+            <div class="field">
+              <label for="acc-payroll-rial" class="field-label">جمع حقوق و بیمه کارکنان (ریال)</label>
+              <input id="acc-payroll-rial" type="text" inputmode="numeric" class="acc-input" placeholder="3264866667" dir="ltr" />
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-card" style="margin-bottom:0;">
+          <div class="log-head">
+            <h2 class="log-title">فاکتورهای ارسالی این ماه</h2>
+            <div class="acc-filters">
+              <button type="button" class="acc-filter-btn is-active" data-acc-filter="all">همه</button>
+              <button type="button" class="acc-filter-btn" data-acc-filter="cogs">مواد مصرفی</button>
+              <button type="button" class="acc-filter-btn" data-acc-filter="overhead">سربار</button>
+            </div>
+          </div>
+          <div id="acc-entries-list" class="acc-list"></div>
+        </div>
       </div>
 
       <!-- OWNER TAB 1: GRAFANA-STYLE METRICS & CHARTS -->

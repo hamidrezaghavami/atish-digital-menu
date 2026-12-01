@@ -11,6 +11,7 @@ import {
   resetDemoData,
   updateSettings,
 } from './mock-api.js';
+import { initAccountingTab } from './accounting.js';
 
 // =========================================================
 // HELPERS
@@ -183,6 +184,7 @@ const wheelLivePill = document.getElementById('wheel-live-pill');
 
 const tabPanels = {
   discounts: document.getElementById('tab-discounts'),
+  accounting: document.getElementById('tab-accounting'),
   orders: document.getElementById('tab-orders'),
   menu: document.getElementById('tab-menu'),
   sales: document.getElementById('tab-sales'),
@@ -218,6 +220,7 @@ const toggleWheel = document.getElementById('toggle-wheel');
 const resetDemoBtn = document.getElementById('reset-demo-btn');
 const logoutDeviceBtn = document.getElementById('logout-device-btn');
 const ownerTabAnalytics = document.getElementById('owner-tab-analytics');
+const ownerTabAccounting = document.getElementById('owner-tab-accounting');
 const ownerTabControls = document.getElementById('owner-tab-controls');
 const refreshMetricsBtn = document.getElementById('refresh-metrics-btn');
 const mVisitsToday = document.getElementById('m-visits-today');
@@ -696,6 +699,7 @@ function switchOwnerSubTab(tabName) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   if (ownerTabAnalytics) ownerTabAnalytics.hidden = tabName !== 'analytics';
+  if (ownerTabAccounting) ownerTabAccounting.hidden = tabName !== 'accounting';
   if (ownerTabControls) ownerTabControls.hidden = tabName !== 'controls';
 }
 
@@ -839,6 +843,7 @@ logoutDeviceBtn.addEventListener('click', () => {
 initAccessibleValidation();
 initDialogClosedByFallback();
 applyDemoIndicators();
+initAccountingTab({ announce });
 updateInstalledState();
 updateNetworkStatus();
 
