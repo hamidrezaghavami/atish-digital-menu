@@ -804,7 +804,7 @@
       "tag": null,
       "badge": "۴ طعم ✨",
       "optionsLabel": "انتخاب طعم نوشابه خانواده:",
-      "price": 140400,
+      "price": 122100,
       "ingredients": "",
       "image": "./images/Big-Coke.webp",
       "placeholderIcon": "🥤",
@@ -815,7 +815,7 @@
           "shortName": "کوکاکولا",
           "image": "./images/Big-Coke.webp",
           "badge": null,
-          "price": 140400
+          "price": 122100
         },
         {
           "id": "zero",
@@ -851,7 +851,7 @@
       "tag": null,
       "badge": "۴ طعم ✨",
       "optionsLabel": "انتخاب طعم نوشابه قوطی:",
-      "price": 92550,
+      "price": 107000,
       "ingredients": "",
       "image": "./images/Coke.webp",
       "placeholderIcon": "🥤",
@@ -862,7 +862,7 @@
           "shortName": "کوکاکولا",
           "image": "./images/Coke.webp",
           "badge": null,
-          "price": 92550
+          "price": 107000
         },
         {
           "id": "fanta",
