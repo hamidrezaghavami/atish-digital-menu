@@ -83,7 +83,7 @@
       "tag": null,
       "badge": "دارای طرح قلبی ❤️",
       "optionsLabel": "انتخاب مدل و شکل پیتزا:",
-      "price": 749000,
+      "price": 769000,
       "ingredients": "خمیر پیتزا پنجره ای آمریکایی (۲۴×۱۸)، مرغ، ژامبون گوشت ۹۰٪، قارچ، فلفل دلمه ای، پنیر پیتزا",
       "image": "./images/Makhsos-American.webp",
       "placeholderIcon": "🍕",
@@ -95,7 +95,7 @@
           "icon": "",
           "image": "./images/Makhsos-American.webp",
           "badge": null,
-          "price": 749000
+          "price": 769000
         },
         {
           "id": "heart",
@@ -104,7 +104,7 @@
           "icon": "",
           "image": "images/heart-normal.webp",
           "badge": "❤️ طرح قلبی",
-          "price": 749000
+          "price": 769000
         }
       ]
     },
@@ -117,7 +117,7 @@
       "tag": null,
       "badge": "دارای طرح قلبی ❤️",
       "optionsLabel": "انتخاب مدل و شکل پیتزا:",
-      "price": 739000,
+      "price": 769000,
       "ingredients": "خمیر پیتزا پنجره ای آمریکایی (۲۴×۱۸)، پپرونی ۹۰٪، فلفل دلمه ای، پنیر پیتزا",
       "image": "./images/Peperoni-American-Pizza.webp",
       "placeholderIcon": "🍕",
@@ -129,7 +129,7 @@
           "icon": "",
           "image": "./images/Peperoni-American-Pizza.webp",
           "badge": null,
-          "price": 739000
+          "price": 769000
         },
         {
           "id": "heart",
@@ -138,7 +138,7 @@
           "icon": "",
           "image": "images/heart-peperoni.webp",
           "badge": "❤️ طرح قلبی",
-          "price": 739000
+          "price": 769000
         }
       ]
     },
@@ -150,7 +150,7 @@
       "title": "پیتزا مرغ و قارچ",
       "tag": null,
       "badge": null,
-      "price": 749000,
+      "price": 789000,
       "ingredients": "خمیر پیتزا پنجره ای آمریکایی (۲۴×۱۸)، مرغ نگینی شده، قارچ، پنیر پیتزا",
       "image": "./images/Chicken-American-Pizza.webp",
       "placeholderIcon": "🍕"
@@ -163,7 +163,7 @@
       "title": "پیتزا گوشت و قارچ",
       "tag": null,
       "badge": null,
-      "price": 879000,
+      "price": 899000,
       "ingredients": "خمیر پیتزا پنجره ای آمریکایی (۲۴×۱۸)، گوشت گوساله ریش ریش شده، قارچ، پنیر پیتزا",
       "image": "./images/meat-American-Pizza.webp",
       "placeholderIcon": "🍕"
@@ -175,7 +175,7 @@
       "title": "پیتزا سبزیجات",
       "tag": null,
       "badge": null,
-      "price": 599000,
+      "price": 639000,
       "ingredients": "خمیر پیتزا آمریکایی (۲۴×۱۸)، ذرت، نخود فرنگی، هویج، قارچ، فلفل دلمه ای، پنیر پیتزا",
       "image": "./images/Sabzi-American.webp",
       "placeholderIcon": "🍕"
@@ -187,7 +187,7 @@
       "title": "پیتزا قارچ و سوسیس",
       "tag": null,
       "badge": null,
-      "price": 610000,
+      "price": 639000,
       "ingredients": "خمیر آمریکایی (۲۴×۱۸)، قارچ، سوسیس اسلایس، پنیر میکس، سس مخصوص آتیش",
       "image": "images/american-Sosis-mashroom.webp",
       "placeholderIcon": "🍕"
@@ -199,7 +199,7 @@
       "title": "پیتزا قارچ و پنیر",
       "tag": null,
       "badge": null,
-      "price": 499000,
+      "price": 539000,
       "ingredients": "خمیر پیتزا آمریکایی (۲۴×۱۸)، قارچ، پنیر پیتزا",
       "image": "./images/Mashroom-Pizza.webp",
       "placeholderIcon": "🍕"
@@ -212,7 +212,7 @@
       "title": "پیتزا چهارطعم خانواده",
       "tag": null,
       "badge": null,
-      "price": 1549000,
+      "price": 1649000,
       "ingredients": "پیتزا پنجره‌ای آمریکایی خانواده (۲۹×۳۶) با ترکیب چهار طعم مختلف به انتخاب شما",
       "image": "./images/4F-Family.webp",
       "placeholderIcon": "🍕"
@@ -225,7 +225,7 @@
       "tag": null,
       "badge": "۳ طعم انتخابی ✨",
       "optionsLabel": "انتخاب ترکیب پیتزا مرغ خانواده:",
-      "price": 1549000,
+      "price": 1699000,
       "ingredients": "خمیر پنجره‌ای آمریکایی خانواده (۲۹×۳۶) با مرغ طعم‌دار و پنیر پیتزا فراوان",
       "image": "./images/Chicken-family.webp",
       "placeholderIcon": "🍕",
@@ -236,7 +236,7 @@
           "shortName": "مرغ و قارچ",
           "image": "./images/Chicken-family.webp",
           "badge": null,
-          "price": 1549000
+          "price": 1699000
         },
         {
           "id": "pepperoni-chicken",
@@ -244,7 +244,7 @@
           "shortName": "پپرونی و مرغ",
           "image": "./images/Chicken-family.webp",
           "badge": null,
-          "price": 1510000
+          "price": 1689000
         },
         {
           "id": "chicken-veg",
@@ -252,7 +252,7 @@
           "shortName": "مرغ و سبزیجات",
           "image": "./images/Chicken-family.webp",
           "badge": null,
-          "price": 1449000
+          "price": 1549000
         }
       ]
     },
@@ -264,7 +264,7 @@
       "tag": null,
       "badge": "۳ طعم انتخابی ✨",
       "optionsLabel": "انتخاب نوع پیتزا خانواده:",
-      "price": 1449000,
+      "price": 1649000,
       "ingredients": "خمیر پنجره‌ای آمریکایی خانواده (۲۹×۳۶) — مخصوص، پپرونی یا ترکیب مخصوص و پپرونی",
       "image": "./images/Makhsos-Peperoni-Family.webp",
       "placeholderIcon": "🍕",
@@ -275,7 +275,7 @@
           "shortName": "مخصوص",
           "image": "./images/Makhsos-Peperoni-Family.webp",
           "badge": null,
-          "price": 1449000
+          "price": 1649000
         },
         {
           "id": "pepperoni",
@@ -283,7 +283,7 @@
           "shortName": "پپرونی",
           "image": "./images/Makhsos-Peperoni-Family.webp",
           "badge": null,
-          "price": 1469000
+          "price": 1650000
         },
         {
           "id": "makhsos-pep",
@@ -291,7 +291,7 @@
           "shortName": "مخصوص و پپرونی",
           "image": "./images/Makhsos-Peperoni-Family.webp",
           "badge": null,
-          "price": 1449000
+          "price": 1649000
         }
       ]
     },
@@ -303,7 +303,7 @@
       "tag": null,
       "badge": "۵ ترکیب انتخابی ✨",
       "optionsLabel": "انتخاب ترکیب گوشت خانواده:",
-      "price": 1949000,
+      "price": 1989000,
       "ingredients": "خمیر پنجره‌ای آمریکایی خانواده با گوشت گوساله ریش‌ریش و طعم‌های ترکیبی دلخواه",
       "image": "./images/meat-American-Pizza.webp",
       "placeholderIcon": "🍕",
@@ -314,7 +314,7 @@
           "shortName": "گوشت و قارچ",
           "image": "./images/meat-American-Pizza.webp",
           "badge": null,
-          "price": 1949000
+          "price": 1989000
         },
         {
           "id": "meat-chicken",
@@ -322,7 +322,7 @@
           "shortName": "گوشت و مرغ",
           "image": "./images/meat-American-Pizza.webp",
           "badge": null,
-          "price": 1849000
+          "price": 1889000
         },
         {
           "id": "meat-makhsos",
@@ -330,7 +330,7 @@
           "shortName": "گوشت و مخصوص",
           "image": "./images/meat-American-Pizza.webp",
           "badge": null,
-          "price": 1849000
+          "price": 1889000
         },
         {
           "id": "meat-pep",
@@ -338,7 +338,7 @@
           "shortName": "گوشت و پپرونی",
           "image": "./images/meat-American-Pizza.webp",
           "badge": null,
-          "price": 1749000
+          "price": 1789000
         },
         {
           "id": "meat-veg",
@@ -346,7 +346,7 @@
           "shortName": "گوشت و سبزیجات",
           "image": "./images/meat-American-Pizza.webp",
           "badge": null,
-          "price": 1629000
+          "price": 1769000
         }
       ]
     },
@@ -358,7 +358,7 @@
       "tag": null,
       "badge": "۲ طعم انتخابی ✨",
       "optionsLabel": "انتخاب نوع سبزیجات خانواده:",
-      "price": 1155000,
+      "price": 1255000,
       "ingredients": "خمیر پنجره‌ای آمریکایی خانواده (۲۹×۳۶) با سبزیجات تازه و پنیر پیتزا",
       "image": "./images/Vegtables-Family-Pizza.webp",
       "placeholderIcon": "🍕",
@@ -369,7 +369,7 @@
           "shortName": "سبزیجات",
           "image": "./images/Vegtables-Family-Pizza.webp",
           "badge": null,
-          "price": 1155000
+          "price": 1255000
         },
         {
           "id": "makhsos-veg",
@@ -377,7 +377,7 @@
           "shortName": "مخصوص و سبزیجات",
           "image": "./images/Vegtables-Family-Pizza.webp",
           "badge": null,
-          "price": 1399000
+          "price": 1499000
         }
       ]
     },
@@ -412,7 +412,7 @@
       "title": "پیتزا مرغ ایتالیایی",
       "tag": null,
       "badge": null,
-      "price": 979000,
+      "price": 999000,
       "ingredients": "خمیر پیتزا ایتالیایی (۳۰ سانتی)، مرغ، قارچ، زیتون، فلفل دلمه ای، پنیر پیتزا",
       "image": "./images/Chicken-Italian.webp",
       "placeholderIcon": "🍕"
@@ -438,7 +438,7 @@
       "tag": null,
       "badge": "۳ طعم استیک ✨",
       "optionsLabel": "انتخاب طعم استیک ایتالیایی:",
-      "price": 1089000,
+      "price": 1099000,
       "ingredients": "خمیر پیتزا ایتالیایی (۳۰ سانتی)، گوشت گوساله تکه ای، قارچ، زیتون، فلفل دلمه ای، پنیر پیتزا",
       "image": "images/Steak-Italian-Pizza.webp",
       "placeholderIcon": "🍕",
@@ -449,7 +449,7 @@
           "shortName": "کلاسیک",
           "image": "images/Steak-Italian-Pizza.webp",
           "badge": null,
-          "price": 1089000
+          "price": 1099000
         },
         {
           "id": "garlic-steak",
@@ -457,7 +457,7 @@
           "shortName": "سیر و استیک",
           "image": "images/Steak-Italian-Pizza.webp",
           "badge": "🧄 سیر و استیک",
-          "price": 1099000
+          "price": 1109000
         },
         {
           "id": "jalapeno-steak",
@@ -465,7 +465,7 @@
           "shortName": "با هالوپینو",
           "image": "images/Steak-Italian-Pizza.webp",
           "badge": "🌶️ تند هالوپینو",
-          "price": 1109000
+          "price": 1199000
         }
       ]
     },
@@ -476,7 +476,7 @@
       "title": "پیتزا قارچ و سوسیس ایتالیایی",
       "tag": null,
       "badge": null,
-      "price": 889000,
+      "price": 899000,
       "ingredients": "خمیر پیتزا ایتالیایی (۳۰ سانتی)، سوسیس اسلایس، قارچ تازه، پنیر پیتزا، سس مخصوص",
       "image": "./images/Sosis-Mushroom-Italian.webp",
       "placeholderIcon": "🍕"
@@ -488,7 +488,7 @@
       "title": "پیتزا قارچ و پنیر ایتالیایی",
       "tag": null,
       "badge": null,
-      "price": 710000,
+      "price": 810000,
       "ingredients": "خمیر پیتزا ایتالیایی (۳۰ سانتی)، قارچ تازه، پنیر موزارلا و چدار",
       "image": "./images/Mushroom-Cheese-Italian.webp",
       "placeholderIcon": "🍄"
@@ -839,7 +839,7 @@
           "shortName": "اسپرایت",
           "image": "./images/Big-Coke.webp",
           "badge": null,
-          "price": 122100
+          "price": 140400
         }
       ]
     },
