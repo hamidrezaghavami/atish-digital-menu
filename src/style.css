@@ -523,13 +523,21 @@ html.theme-christmas .contact-nav {
 
 .xmas-mascot-hat {
   position: absolute;
-  top: -12px;
-  right: 10px;
-  width: 34px;
-  height: 28px;
+  top: -1px;
+  left: 50%;
+  width: 30px;
+  height: 25px;
   pointer-events: none;
-  transform: rotate(10deg);
+  transform: translateX(-60%) rotate(-5deg);
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+@media (min-width: 640px) {
+  .xmas-mascot-hat {
+    top: -2px;
+    width: 36px;
+    height: 30px;
+  }
 }
 
 /* Snowfall Layer (Behind Cards — Compositor-Only transform & opacity, zero layout thrash) */

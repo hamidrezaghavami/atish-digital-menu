@@ -1062,8 +1062,7 @@ function renderApp() {
           <button id="close-mascot-bubble-btn" class="mascot-bubble-close" aria-label="بستن پیام">✕</button>
         </div>
         <div class="relative">
-          <img src="/images/atish-mascot.webp" alt="شخصیت آتیش" class="mascot-avatar" draggable="false" />
-          ${isXmas ? `<span class="xmas-mascot-hat">${SANTA_HAT_SVG}</span>` : ''}
+          <img src="/images/atish-mascot-v2.webp" alt="شخصیت آتیش" class="mascot-avatar" draggable="false" />
         </div>
       </div>
     ` : ''}
