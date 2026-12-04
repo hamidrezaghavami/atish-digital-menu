@@ -1406,20 +1406,36 @@ function setupEventListeners() {
     desktopClearBtn.addEventListener('click', () => clearAllSearch());
   }
 
-  const catButtons = document.querySelectorAll('.cat-btn');
+  const catButtons = Array.from(document.querySelectorAll('.cat-btn'));
+  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-[#18181c] text-zinc-300 border border-white/[0.08] hover:bg-[#24242a] hover:text-white';
+  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-black shadow-md shadow-orange-500/30';
+  let scrollSpyLockUntil = 0;
+
+  const setActiveCategoryPill = (catId, { scrollPill = true } = {}) => {
+    if (!catId || catId === currentCategory) return;
+    currentCategory = catId;
+    let activeBtn = null;
+    for (const b of catButtons) {
+      const isMatch = b.dataset.category === catId;
+      b.className = isMatch ? CAT_ACTIVE_CLS : CAT_INACTIVE_CLS;
+      if (isMatch) activeBtn = b;
+    }
+    if (scrollPill && activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  };
+
   catButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      catButtons.forEach(b => {
-        b.className = 'cat-btn flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-[#18181c] text-zinc-300 border border-white/[0.08] hover:bg-[#24242a] hover:text-white';
-      });
-      btn.className = 'cat-btn cat-btn-active flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-black shadow-md shadow-orange-500/30';
-
       if (searchQuery) {
         clearAllSearch();
       }
 
-      currentCategory = btn.dataset.category;
-      const targetSec = document.getElementById(`sec-${currentCategory}`);
+      const targetCat = btn.dataset.category;
+      scrollSpyLockUntil = Date.now() + 700;
+      setActiveCategoryPill(targetCat, { scrollPill: true });
+
+      const targetSec = document.getElementById(`sec-${targetCat}`);
       if (targetSec) {
         const offset = 120;
         const bodyRect = document.body.getBoundingClientRect().top;
@@ -1429,6 +1445,38 @@ function setupEventListeners() {
       }
     });
   });
+
+  // Bidirectional Scroll-Spy: auto-updates active category pill as user scrolls down or back up
+  let scrollSpyTicking = false;
+  const updateScrollSpy = () => {
+    scrollSpyTicking = false;
+    if (searchQuery || Date.now() < scrollSpyLockUntil) return;
+    const sections = document.querySelectorAll('#menu-container > section[id^="sec-"]');
+    if (!sections.length) return;
+
+    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+    let activeId = sections[0].id.replace(/^sec-/, '');
+    if (nearBottom) {
+      activeId = sections[sections.length - 1].id.replace(/^sec-/, '');
+    } else {
+      const triggerY = 170;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= triggerY) {
+          activeId = sec.id.replace(/^sec-/, '');
+        } else {
+          break;
+        }
+      }
+    }
+    setActiveCategoryPill(activeId, { scrollPill: true });
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scrollSpyTicking) {
+      scrollSpyTicking = true;
+      requestAnimationFrame(updateScrollSpy);
+    }
+  }, { passive: true });
 
   const openTrayBtn = document.getElementById('open-tray-btn');
   const floatingTrayBar = document.getElementById('floating-tray-bar');
