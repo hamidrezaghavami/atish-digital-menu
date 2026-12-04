@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atish-menu-v42';
+const CACHE_NAME = 'atish-menu-v43';
 
 // Core shell + self-hosted Persian font (~80KB total) to pre-cache immediately on install.
 // Menu dish images are cached on-demand as the user scrolls so first load stays ultra-light on mobile data.
@@ -47,12 +47,15 @@ self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .then((networkResponse) => {
+        .then(async (networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            return networkResponse;
           }
-          return networkResponse;
+          // Resilient fallback on transient CDN 502/504/5xx during deploys
+          const cached = (await caches.match('/index.html')) || (await caches.match('/'));
+          return cached || networkResponse;
         })
         .catch(() => {
           // OFFLINE FALLBACK: Return cached index.html
