@@ -2230,13 +2230,13 @@ const SPIN_CODE_PATTERN = /^[A-Z][0-9]{2}-[0-9]{3}-[0-9]{3}$/; // e.g. K48-912-6
 
 const SPIN_WHEEL_SLICES = [
   { id: 'disc-30', label: '۳۰٪ تخفیف', isWin: true, discount: 30, maxGlobal: 5, fill: '#b91c1c', textFill: '#fef08a', sub: 'جایزه بزرگ! ۳۰٪ تخفیف ویژه سفارش بعدی 🔥' },
-  { id: 'miss-next', label: 'دفعه بعد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار شانس یار نبود! دفعه بعد حتماً برنده می‌شی 😅' },
+  { id: 'miss-next', label: 'دفعه بعد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار شانس یار نبود! به امید دفعه بعد 😅' },
   { id: 'disc-10', label: '۱۰٪ تخفیف', isWin: true, discount: 10, maxGlobal: 15, fill: '#dc2626', textFill: '#ffffff', sub: 'تبریک! ۱۰٪ تخفیف ویژه سفارش تلفنی آتیش 🎉' },
-  { id: 'try-steak', label: 'پیتزا استیک', isWin: false, fill: '#fff7ed', textFill: '#7f1d1d', itemId: 'ip-5', sub: 'تخفیف نیفتاد ولی حتماً «پیتزا استیک ایتالیایی» آتیش رو امتحان کن! 🍕' },
+  { id: 'try-steak', label: 'نشد این بار', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار نشد 🙈 به امید شانس بهتر در دفعه بعد!' },
   { id: 'disc-20', label: '۲۰٪ تخفیف', isWin: true, discount: 20, maxGlobal: 10, fill: '#b91c1c', textFill: '#fde68a', sub: 'فوق‌العاده! ۲۰٪ تخفیف اختصاصی برای سفارش بعدی شما 🔥' },
-  { id: 'miss-empty', label: 'پوچ شد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این دور پوچ بود 🙈 ولی پیتزاهای داغ آتیش همیشه منتظرتونن!' },
+  { id: 'miss-empty', label: 'پوچ شد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار پوچ شد 😅 ولی پیتزاهای داغ آتیش همیشه منتظرتونن!' },
   { id: 'disc-5', label: '۵٪ تخفیف', isWin: true, discount: 5, maxGlobal: 20, fill: '#dc2626', textFill: '#ffffff', sub: 'عالی! ۵٪ تخفیف ویژه روی سفارش تلفنی بعدی شما ✨' },
-  { id: 'try-burger', label: 'آتیش برگر', isWin: false, fill: '#fff7ed', textFill: '#7f1d1d', itemId: 'b-7', sub: 'تخفیف نیفتاد اما امضای سرآشپز یعنی «آتیش برگر» رو از دست نده! 🍔' }
+  { id: 'try-burger', label: 'شانس بعدی', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'شانس این دفعه یار نبود! به امید دفعه بعد 🔥' }
 ];
 
 // Note: All secrets & quota enforcement live strictly in ArvanCloud Edge Function — NEVER in frontend/repo!
