@@ -804,7 +804,7 @@
       "tag": null,
       "badge": "۴ طعم ✨",
       "optionsLabel": "انتخاب طعم نوشابه خانواده:",
-      "price": 122100,
+      "price": 140400,
       "ingredients": "",
       "image": "./images/Big-Coke.webp",
       "placeholderIcon": "🥤",
@@ -815,7 +815,7 @@
           "shortName": "کوکاکولا",
           "image": "./images/Big-Coke.webp",
           "badge": null,
-          "price": 122100
+          "price": 140400
         },
         {
           "id": "zero",
@@ -831,7 +831,7 @@
           "shortName": "فانتا",
           "image": "./images/Big-Coke.webp",
           "badge": null,
-          "price": 122100
+          "price": 140400
         },
         {
           "id": "sprite",
