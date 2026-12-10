@@ -1498,18 +1498,13 @@ function setupEventListeners() {
     }
   }, 30000);
 
-  // Crunchy Chicken Drop -> Atish Mascot Crash-Land -> Wave -> Vanish (once per visit; always on localhost)
-  const isLocalPreview = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  const introSeenKey = 'atish_crunchy_intro_seen_v1';
+  // Crunchy Chicken Drop -> Atish Mascot Roof-Slip -> Coyote Outro (plays on page load/refresh)
   const shouldPlayIntro =
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
-    !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches &&
-    (isLocalPreview || !sessionStorage.getItem(introSeenKey));
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
   if (shouldPlayIntro) {
-    if (!isLocalPreview) {
-      try { sessionStorage.setItem(introSeenKey, '1'); } catch {}
-    }
+    document.getElementById('atish-crunchy-drop-stage')?.remove();
 
     const stage = document.createElement('div');
     stage.id = 'atish-crunchy-drop-stage';
@@ -1645,7 +1640,7 @@ function setupEventListeners() {
 
     const exitTimer = setTimeout(() => {
       stage.classList.add('is-leaving');
-      setTimeout(() => stage.remove(), 1150);
+      setTimeout(() => stage.remove(), 1400);
     }, 4550);
 
     window.addEventListener('offline', () => {
