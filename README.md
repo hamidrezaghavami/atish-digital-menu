@@ -28,11 +28,11 @@ Crafted to provide a seamless, premium dining experience: scan a table QR code, 
 
 ### 🍔 2. The Legendary Atish Burger Story
 * **Deconstructed Layer Showcase:** An interactive visual journey revealing every artisanal element that makes the **Atish Burger** unique:
-  * Freshly baked sesame brioche bun
+  * Freshly baked sesame burger bun
   * Secret signature Atish house sauce
+  * 150g fresh handmade grilled beef patty cooked to juicy perfection
   * Melted premium Gouda cheese
-  * 100% fresh gourmet minced beef patty cooked to juicy perfection
-  * Sautéed wild mushrooms and caramelized sweet onions
+  * 150g seasoned grilled chicken fillet
   * Crisp lettuce, fresh garden tomatoes, and delicate dill pickles
 
 ### 🎁 3. Chef’s Surprise VIP Gift Card & Loyalty Program
