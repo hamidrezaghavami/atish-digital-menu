@@ -1489,6 +1489,104 @@ function setupEventListeners() {
     }
   }, 30000);
 
+  // Smooth, GPU-only Crunchy Chicken Drop + Crumb Splash (Mascot-free, delayed 350ms after paint for zero lag)
+  const shouldPlayCrunchyDrop =
+    (typeof navigator === 'undefined' || navigator.onLine !== false) &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+  if (shouldPlayCrunchyDrop) {
+    setTimeout(() => {
+      document.getElementById('atish-crunchy-drop-stage')?.remove();
+
+      const stage = document.createElement('div');
+      stage.id = 'atish-crunchy-drop-stage';
+      stage.className = 'atish-drop-stage';
+      stage.setAttribute('aria-hidden', 'true');
+
+      // 14 varied-size crispy tenders (68px -> 136px) across full bottom width, zero CSS filter for 60fps mobile
+      const chickenPieces = [
+        { x: 10, y: 6,  w: 74,  rot: -26, flip: 1,  d: 0.00 },
+        { x: 22, y: 16, w: 122, rot: 14,  flip: -1, d: 0.08 },
+        { x: 36, y: 24, w: 88,  rot: -18, flip: 1,  d: 0.14 },
+        { x: 50, y: 26, w: 136, rot: 6,   flip: -1, d: 0.04 },
+        { x: 64, y: 22, w: 80,  rot: -14, flip: 1,  d: 0.18 },
+        { x: 78, y: 14, w: 126, rot: 22,  flip: -1, d: 0.11 },
+        { x: 90, y: 6,  w: 70,  rot: 30,  flip: -1, d: 0.22 },
+        { x: 17, y: 0,  w: 112, rot: 10,  flip: 1,  d: 0.27 },
+        { x: 31, y: 10, w: 76,  rot: -22, flip: -1, d: 0.32 },
+        { x: 44, y: 14, w: 130, rot: 12,  flip: 1,  d: 0.24 },
+        { x: 58, y: 12, w: 86,  rot: -15, flip: -1, d: 0.36 },
+        { x: 72, y: 8,  w: 118, rot: 18,  flip: 1,  d: 0.30 },
+        { x: 84, y: 0,  w: 78,  rot: -19, flip: -1, d: 0.40 },
+        { x: 48, y: -2, w: 104, rot: -8,  flip: 1,  d: 0.45 }
+      ];
+
+      const fallVariants = ['atish-fall-a', 'atish-fall-b', 'atish-fall-c', 'atish-fall-d'];
+      const chickenHtml = chickenPieces.map((p, idx) => {
+        const variant = fallVariants[(idx * 3 + 1) % 4];
+        const startRot = (idx % 2 === 0 ? -1 : 1) * (70 + (idx % 5) * 34);
+        const dur = (0.56 + (idx % 4) * 0.08).toFixed(2);
+        const slide = (idx % 2 === 0 ? 1 : -1) * (10 + (idx % 4) * 7);
+        const drift = (idx % 2 === 0 ? -1 : 1) * (32 + (idx % 5) * 20);
+        const exitDelay = (((idx * 5) % 14) * 0.028).toFixed(3);
+        const exitDur = (0.44 + (idx % 4) * 0.08).toFixed(2);
+        const exitX = ((p.x < 50 ? -1 : 1) * (20 + (idx % 4) * 14));
+        const exitRot = p.rot + (idx % 2 === 0 ? 1 : -1) * (65 + (idx % 4) * 28);
+        return `<img src="/images/crunchy-drop.webp" alt="" class="atish-chicken-piece ${variant}" style="--cx:${p.x}%; --cy:${p.y}px; --cw:${p.w}px; --crot-start:${startRot}deg; --crot-end:${p.rot}deg; --cflip:${p.flip}; --cdelay:${p.d}s; --cdur:${dur}s; --cdrift:${drift}px; --cslide:${slide}px; --exit-delay:${exitDelay}s; --exit-dur:${exitDur}s; --exit-x:${exitX}px; --exit-rot:${exitRot}deg; z-index:${idx + 1};" draggable="false" />`;
+      }).join('');
+
+      // 20 lightweight golden crispy crumbs splashing across the bottom
+      const crumbColors = ['#fbbf24', '#f59e0b', '#d97706', '#b45309', '#eab308', '#fcd34d'];
+      const landingCrumbs = [
+        { x: 10, y: 12, dx: -44, dy: -50, s: 8, h: 5, d: 0.42, dur: 0.56 },
+        { x: 16, y: 14, dx: 36,  dy: -58, s: 6, h: 4, d: 0.46, dur: 0.58 },
+        { x: 24, y: 18, dx: -38, dy: -56, s: 9, h: 6, d: 0.50, dur: 0.60 },
+        { x: 32, y: 20, dx: 42,  dy: -62, s: 7, h: 5, d: 0.54, dur: 0.60 },
+        { x: 40, y: 24, dx: -48, dy: -68, s: 8, h: 5, d: 0.48, dur: 0.64 },
+        { x: 48, y: 28, dx: 46,  dy: -72, s: 9, h: 6, d: 0.45, dur: 0.64 },
+        { x: 54, y: 26, dx: -42, dy: -66, s: 7, h: 5, d: 0.52, dur: 0.62 },
+        { x: 62, y: 22, dx: 48,  dy: -60, s: 8, h: 5, d: 0.58, dur: 0.60 },
+        { x: 70, y: 18, dx: -36, dy: -54, s: 6, h: 4, d: 0.62, dur: 0.58 },
+        { x: 78, y: 16, dx: 52,  dy: -56, s: 9, h: 6, d: 0.56, dur: 0.60 },
+        { x: 86, y: 12, dx: 42,  dy: -48, s: 7, h: 5, d: 0.66, dur: 0.56 },
+        { x: 90, y: 10, dx: -34, dy: -44, s: 6, h: 4, d: 0.70, dur: 0.54 },
+        { x: 20, y: 12, dx: -46, dy: -54, s: 7, h: 5, d: 0.74, dur: 0.58 },
+        { x: 34, y: 16, dx: 38,  dy: -62, s: 8, h: 5, d: 0.78, dur: 0.60 },
+        { x: 46, y: 18, dx: -44, dy: -64, s: 7, h: 5, d: 0.82, dur: 0.62 },
+        { x: 56, y: 16, dx: 40,  dy: -60, s: 8, h: 5, d: 0.86, dur: 0.60 },
+        { x: 68, y: 14, dx: -38, dy: -54, s: 6, h: 4, d: 0.90, dur: 0.58 },
+        { x: 76, y: 12, dx: 46,  dy: -52, s: 7, h: 5, d: 0.94, dur: 0.56 },
+        { x: 42, y: 10, dx: -32, dy: -58, s: 6, h: 4, d: 0.98, dur: 0.58 },
+        { x: 52, y: 10, dx: 36,  dy: -58, s: 7, h: 5, d: 1.02, dur: 0.58 }
+      ];
+
+      const crumbsHtml = landingCrumbs.map((c, idx) => {
+        const col = crumbColors[idx % crumbColors.length];
+        return `<span class="atish-crumb" style="--kx:${c.x}%; --ky:${c.y}px; --kdx:${c.dx}px; --kdy:${c.dy}px; --ks:${c.s}px; --kh:${c.h}px; --kc:${col}; --kdelay:${c.d}s; --kdur:${c.dur}s;"></span>`;
+      }).join('');
+
+      stage.innerHTML = `
+        <div class="atish-drop-scene">
+          ${crumbsHtml}
+          <div class="atish-chicken-pile">
+            ${chickenHtml}
+          </div>
+        </div>
+      `;
+      document.body.appendChild(stage);
+
+      const exitTimer = setTimeout(() => {
+        stage.classList.add('is-leaving');
+        setTimeout(() => stage.remove(), 1100);
+      }, 2100);
+
+      window.addEventListener('offline', () => {
+        clearTimeout(exitTimer);
+        stage.remove();
+      }, { once: true });
+    }, 350);
+  }
+
   trayModal?.addEventListener('click', (e) => {
     if (e.target === trayModal) {
       trayModal.classList.add('hidden');
