@@ -1054,18 +1054,7 @@ function renderApp() {
       </div>
     </nav>
 
-    <!-- Waving Mascot (Online Only) -->
-    ${(typeof navigator === 'undefined' || navigator.onLine !== false) ? `
-      <div id="atish-mascot-greeting" class="mascot-container" aria-label="شخصیت آتیش">
-        <div id="mascot-speech-bubble" class="mascot-bubble">
-          <span>${isXmas ? 'سلام! زمستون و کریسمستون گرم و دلچسب 🎄🔥' : 'سلام! خوش اومدید 🔥'}</span>
-          <button id="close-mascot-bubble-btn" class="mascot-bubble-close" aria-label="بستن پیام">✕</button>
-        </div>
-        <div class="relative">
-          <img src="/images/atish-mascot-v2.webp" alt="شخصیت آتیش" class="mascot-avatar" draggable="false" />
-        </div>
-      </div>
-    ` : ''}
+    <!-- Crunchy Chicken Drop + Atish Mascot Intro Stage (injected dynamically once per visit) -->
 
     <!-- Item Detail Sheet Modal -->
     <div id="item-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1509,75 +1498,161 @@ function setupEventListeners() {
     }
   }, 30000);
 
-  // Mascot: stands calmly (no waving), delivers 3 messages, then disappears
-  const mascotEl = document.getElementById('atish-mascot-greeting');
-  const mascotBubble = document.getElementById('mascot-speech-bubble');
-  const closeMascotBubbleBtn = document.getElementById('close-mascot-bubble-btn');
+  // Crunchy Chicken Drop -> Atish Mascot Crash-Land -> Wave -> Vanish (once per visit; always on localhost)
+  const isLocalPreview = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const introSeenKey = 'atish_crunchy_intro_seen_v1';
+  const shouldPlayIntro =
+    (typeof navigator === 'undefined' || navigator.onLine !== false) &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches &&
+    (isLocalPreview || !sessionStorage.getItem(introSeenKey));
 
-  if (mascotEl && mascotBubble) {
-    const textSpan = mascotBubble.querySelector('span');
-    const messages = christmasState.isActive
-      ? [
-          'سلام! زمستون و کریسمستون گرم و دلچسب 🎄🔥',
-          'پیتزاهای داغ آتیش تو هوای سرد می‌چسبه ❄️🍕',
-          'برای سفارش گرم تلفنی یا اسنپ‌فود در خدمتیم 🎅🛵'
-        ]
-      : [
-          'سلام! خوش اومدید 🔥',
-          'منوی تازه و داغ آتیش رو ببینید 🍕',
-          'برای سفارش تلفنی یا اسنپ‌فود در خدمتیم 🛵'
-        ];
+  if (shouldPlayIntro) {
+    if (!isLocalPreview) {
+      try { sessionStorage.setItem(introSeenKey, '1'); } catch {}
+    }
 
-    const timeouts = [];
+    const stage = document.createElement('div');
+    stage.id = 'atish-crunchy-drop-stage';
+    stage.className = 'atish-drop-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    const greetingText = christmasState.isActive
+      ? 'سلام! سالم رسیدم، کریسمستون ترد و داغ 🎄🔥😅'
+      : 'سلام! سالم رسیدم، خوش اومدید 🔥😅👋';
 
-    // Helper to transition messages smoothly
-    const setMessage = (text) => {
-      mascotBubble.style.opacity = '0';
-      mascotBubble.style.transform = 'scale(0.85)';
-      setTimeout(() => {
-        if (textSpan) textSpan.textContent = text;
-        mascotBubble.style.opacity = '1';
-        mascotBubble.style.transform = 'scale(1)';
-      }, 200);
-    };
+    // 20 crunchy chicken tenders with widely varied sizes (66px small bites -> 138px big strips) & individual drop/exit physics
+    const chickenPieces = [
+      // Back row
+      { x: 9,  y: 6,  w: 72,  rot: -28, flip: 1,  d: 0.02, drift: -26, tone: 0.94 },
+      { x: 21, y: 18, w: 124, rot: 14,  flip: -1, d: 0.09, drift: -14, tone: 1.04 },
+      { x: 34, y: 26, w: 86,  rot: -18, flip: 1,  d: 0.15, drift: -8,  tone: 0.97 },
+      { x: 49, y: 28, w: 136, rot: 7,   flip: -1, d: 0.05, drift: 4,   tone: 1.02 },
+      { x: 64, y: 24, w: 78,  rot: -14, flip: 1,  d: 0.19, drift: 12,  tone: 0.93 },
+      { x: 77, y: 16, w: 128, rot: 22,  flip: -1, d: 0.11, drift: 18,  tone: 1.06 },
+      { x: 91, y: 6,  w: 68,  rot: 32,  flip: -1, d: 0.23, drift: 26,  tone: 0.95 },
+      // Middle mound row
+      { x: 15, y: 1,  w: 112, rot: 11,  flip: 1,  d: 0.27, drift: -20, tone: 1.03 },
+      { x: 28, y: 12, w: 74,  rot: -24, flip: -1, d: 0.32, drift: -10, tone: 0.92 },
+      { x: 41, y: 19, w: 132, rot: 13,  flip: 1,  d: 0.24, drift: -4,  tone: 1.05 },
+      { x: 57, y: 18, w: 84,  rot: -16, flip: -1, d: 0.35, drift: 6,   tone: 0.96 },
+      { x: 70, y: 12, w: 122, rot: 19,  flip: 1,  d: 0.29, drift: 14,  tone: 1.01 },
+      { x: 85, y: 2,  w: 76,  rot: -21, flip: -1, d: 0.39, drift: 20,  tone: 0.94 },
+      // Front crispy pile (mix of chunky strips and smaller nuggets)
+      { x: 23, y: -2, w: 82,  rot: -9,  flip: 1,  d: 0.44, drift: -14, tone: 0.98 },
+      { x: 36, y: 4,  w: 126, rot: 16,  flip: -1, d: 0.49, drift: -6,  tone: 1.04 },
+      { x: 48, y: 8,  w: 94,  rot: -12, flip: 1,  d: 0.41, drift: 0,   tone: 0.95 },
+      { x: 56, y: 1,  w: 134, rot: 10,  flip: -1, d: 0.54, drift: 5,   tone: 1.03 },
+      { x: 65, y: 5,  w: 70,  rot: -22, flip: 1,  d: 0.59, drift: 10,  tone: 0.92 },
+      { x: 76, y: -2, w: 114, rot: 14,  flip: -1, d: 0.63, drift: 16,  tone: 1.05 },
+      { x: 43, y: -3, w: 66,  rot: 6,   flip: 1,  d: 0.68, drift: -3,  tone: 0.99 }
+    ];
 
-    // Message 1 is shown initially in HTML
+    const fallVariants = ['atish-fall-a', 'atish-fall-b', 'atish-fall-c', 'atish-fall-d'];
+    const chickenHtml = chickenPieces.map((p, idx) => {
+      const variant = fallVariants[(idx * 3 + 1) % 4];
+      const startRot = (idx % 2 === 0 ? -1 : 1) * (65 + (idx % 6) * 35);
+      const dur = (0.56 + (idx % 5) * 0.08).toFixed(2);
+      const slide = (idx % 2 === 0 ? 1 : -1) * (10 + (idx % 4) * 7);
+      const drift = (idx % 2 === 0 ? -1 : 1) * (35 + (idx % 5) * 22);
+      // Outer pieces peel off earlier, center drops out right before mascot Coyote-drops!
+      const distFromCenter = Math.abs(p.x - 50);
+      const exitDelay = (Math.max(0, (45 - distFromCenter) * 0.005) + (idx % 4) * 0.035).toFixed(3);
+      const exitDur = (0.44 + (idx % 4) * 0.09).toFixed(2);
+      const exitX = ((p.x < 50 ? -1 : 1) * (24 + (idx % 5) * 14));
+      const exitRot = p.rot + (idx % 2 === 0 ? 1 : -1) * (65 + (idx % 4) * 32);
+      return `<img src="/images/crunchy-drop.webp" alt="" class="atish-chicken-piece ${variant}" style="--cx:${p.x}%; --cy:${p.y}px; --cw:${p.w}px; --crot-start:${startRot}deg; --crot-end:${p.rot}deg; --cflip:${p.flip}; --cdelay:${p.d}s; --cdur:${dur}s; --cdrift:${drift}px; --cslide:${slide}px; --exit-delay:${exitDelay}s; --exit-dur:${exitDur}s; --exit-x:${exitX}px; --exit-rot:${exitRot}deg; filter:brightness(${p.tone}); z-index:${idx + 1};" draggable="false" />`;
+    }).join('');
 
-    // Message 2 (at 4.5s)
-    timeouts.push(setTimeout(() => {
-      setMessage(messages[1]);
-    }, 4500));
+    // Rich splash of 52 golden crispy crumbs & flakes (24 on chicken landings + 28 big crunch splash on mascot plop!)
+    const crumbColors = ['#fbbf24', '#f59e0b', '#d97706', '#b45309', '#eab308', '#c26d1f', '#fcd34d'];
+    const landingCrumbs = [
+      // 24 lively crumb splashes across the full width as tenders hit the bottom (0.44s -> 1.18s)
+      { x: 10, y: 12, dx: -44, dy: -46, s: 8,  h: 5, d: 0.44, dur: 0.56 },
+      { x: 14, y: 14, dx: 34,  dy: -54, s: 6,  h: 4, d: 0.47, dur: 0.58 },
+      { x: 20, y: 16, dx: -36, dy: -52, s: 9,  h: 6, d: 0.50, dur: 0.60 },
+      { x: 26, y: 18, dx: 42,  dy: -48, s: 7,  h: 5, d: 0.53, dur: 0.58 },
+      { x: 32, y: 20, dx: -48, dy: -58, s: 8,  h: 5, d: 0.56, dur: 0.62 },
+      { x: 38, y: 22, dx: 32,  dy: -62, s: 6,  h: 4, d: 0.59, dur: 0.60 },
+      { x: 46, y: 26, dx: -40, dy: -66, s: 9,  h: 6, d: 0.49, dur: 0.64 },
+      { x: 52, y: 26, dx: 44,  dy: -64, s: 7,  h: 5, d: 0.54, dur: 0.62 },
+      { x: 58, y: 22, dx: -34, dy: -56, s: 8,  h: 5, d: 0.62, dur: 0.60 },
+      { x: 65, y: 20, dx: 46,  dy: -54, s: 7,  h: 5, d: 0.65, dur: 0.58 },
+      { x: 72, y: 18, dx: -38, dy: -48, s: 6,  h: 4, d: 0.68, dur: 0.56 },
+      { x: 78, y: 16, dx: 52,  dy: -52, s: 9,  h: 6, d: 0.71, dur: 0.60 },
+      { x: 86, y: 12, dx: 42,  dy: -44, s: 7,  h: 5, d: 0.75, dur: 0.56 },
+      { x: 90, y: 10, dx: -34, dy: -42, s: 6,  h: 4, d: 0.79, dur: 0.54 },
+      { x: 18, y: 10, dx: -42, dy: -50, s: 7,  h: 5, d: 0.82, dur: 0.58 },
+      { x: 29, y: 14, dx: 36,  dy: -58, s: 8,  h: 5, d: 0.85, dur: 0.60 },
+      { x: 41, y: 18, dx: -46, dy: -60, s: 7,  h: 5, d: 0.88, dur: 0.62 },
+      { x: 49, y: 16, dx: 38,  dy: -64, s: 9,  h: 6, d: 0.92, dur: 0.62 },
+      { x: 57, y: 16, dx: -36, dy: -56, s: 6,  h: 4, d: 0.96, dur: 0.58 },
+      { x: 67, y: 14, dx: 44,  dy: -52, s: 8,  h: 5, d: 1.00, dur: 0.58 },
+      { x: 75, y: 10, dx: -32, dy: -46, s: 7,  h: 5, d: 1.04, dur: 0.56 },
+      { x: 35, y: 12, dx: -28, dy: -52, s: 6,  h: 4, d: 1.08, dur: 0.56 },
+      { x: 54, y: 12, dx: 34,  dy: -56, s: 7,  h: 5, d: 1.12, dur: 0.58 },
+      { x: 44, y: 10, dx: -26, dy: -48, s: 6,  h: 4, d: 1.16, dur: 0.56 },
 
-    // Message 3 (at 9.0s)
-    timeouts.push(setTimeout(() => {
-      setMessage(messages[2]);
-    }, 9000));
+      // 28 HUGE crispy crumb splash burst when mascot plops into the pile (1.50s!)
+      { x: 48, y: 40, dx: -150, dy: -74,  s: 11, h: 7, d: 1.50, dur: 0.72 },
+      { x: 52, y: 42, dx: 154,  dy: -78,  s: 11, h: 7, d: 1.50, dur: 0.74 },
+      { x: 47, y: 46, dx: -112, dy: -110, s: 10, h: 6, d: 1.50, dur: 0.78 },
+      { x: 53, y: 46, dx: 116,  dy: -108, s: 10, h: 7, d: 1.50, dur: 0.76 },
+      { x: 45, y: 38, dx: -182, dy: -48,  s: 9,  h: 6, d: 1.51, dur: 0.68 },
+      { x: 55, y: 38, dx: 186,  dy: -50,  s: 9,  h: 6, d: 1.51, dur: 0.68 },
+      { x: 49, y: 48, dx: -56,  dy: -132, s: 8,  h: 6, d: 1.51, dur: 0.82 },
+      { x: 51, y: 48, dx: 60,   dy: -128, s: 9,  h: 6, d: 1.51, dur: 0.82 },
+      { x: 46, y: 44, dx: -24,  dy: -142, s: 7,  h: 5, d: 1.51, dur: 0.84 },
+      { x: 54, y: 44, dx: 28,   dy: -138, s: 7,  h: 5, d: 1.52, dur: 0.84 },
+      { x: 43, y: 34, dx: -128, dy: -66,  s: 8,  h: 5, d: 1.52, dur: 0.68 },
+      { x: 57, y: 34, dx: 130,  dy: -68,  s: 8,  h: 5, d: 1.52, dur: 0.68 },
+      { x: 47, y: 40, dx: -86,  dy: -92,  s: 7,  h: 5, d: 1.52, dur: 0.72 },
+      { x: 53, y: 40, dx: 88,   dy: -90,  s: 7,  h: 5, d: 1.52, dur: 0.72 },
+      { x: 42, y: 36, dx: -164, dy: -62,  s: 6,  h: 4, d: 1.53, dur: 0.66 },
+      { x: 58, y: 36, dx: 168,  dy: -64,  s: 6,  h: 4, d: 1.53, dur: 0.66 },
+      { x: 48, y: 42, dx: -96,  dy: -116, s: 6,  h: 5, d: 1.53, dur: 0.78 },
+      { x: 52, y: 42, dx: 98,   dy: -114, s: 6,  h: 5, d: 1.53, dur: 0.78 },
+      { x: 44, y: 32, dx: -70,  dy: -54,  s: 8,  h: 5, d: 1.54, dur: 0.62 },
+      { x: 56, y: 32, dx: 72,   dy: -56,  s: 8,  h: 5, d: 1.54, dur: 0.62 },
+      { x: 46, y: 38, dx: -140, dy: -88,  s: 7,  h: 5, d: 1.54, dur: 0.74 },
+      { x: 54, y: 38, dx: 142,  dy: -86,  s: 7,  h: 5, d: 1.54, dur: 0.74 },
+      { x: 49, y: 46, dx: -40,  dy: -102, s: 5,  h: 4, d: 1.55, dur: 0.70 },
+      { x: 51, y: 46, dx: 44,   dy: -100, s: 5,  h: 4, d: 1.55, dur: 0.70 },
+      { x: 43, y: 34, dx: -106, dy: -46,  s: 6,  h: 4, d: 1.55, dur: 0.60 },
+      { x: 57, y: 34, dx: 108,  dy: -48,  s: 6,  h: 4, d: 1.55, dur: 0.60 },
+      { x: 47, y: 42, dx: -66,  dy: -80,  s: 5,  h: 4, d: 1.56, dur: 0.66 },
+      { x: 53, y: 42, dx: 68,   dy: -78,  s: 5,  h: 4, d: 1.56, dur: 0.66 }
+    ];
 
-    // Exit & disappear after 3 messages (at 14.5s)
-    const dismissMascot = () => {
-      timeouts.forEach(t => clearTimeout(t));
-      mascotEl.classList.add('mascot-leaving');
-      setTimeout(() => {
-        mascotEl.remove();
-      }, 700);
-    };
+    const crumbsHtml = landingCrumbs.map((c, idx) => {
+      const col = crumbColors[idx % crumbColors.length];
+      return `<span class="atish-crumb" style="--kx:${c.x}%; --ky:${c.y}px; --kdx:${c.dx}px; --kdy:${c.dy}px; --ks:${c.s}px; --kh:${c.h}px; --kc:${col}; --kdelay:${c.d}s; --kdur:${c.dur}s;"></span>`;
+    }).join('');
 
-    timeouts.push(setTimeout(() => {
-      dismissMascot();
-    }, 14500));
+    stage.innerHTML = `
+      <div class="atish-drop-scene">
+        ${crumbsHtml}
 
-    closeMascotBubbleBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismissMascot();
-    });
+        <div class="atish-drop-mascot-wrap">
+          <div class="atish-drop-bubble">${greetingText}</div>
+          <img src="/images/atish-mascot-v2.webp" alt="شخصیت آتیش" class="atish-drop-mascot-img" draggable="false" />
+        </div>
 
-    mascotEl.addEventListener('click', dismissMascot);
+        <div class="atish-chicken-pile">
+          ${chickenHtml}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(stage);
+
+    const exitTimer = setTimeout(() => {
+      stage.classList.add('is-leaving');
+      setTimeout(() => stage.remove(), 1150);
+    }, 4550);
+
+    window.addEventListener('offline', () => {
+      clearTimeout(exitTimer);
+      stage.remove();
+    }, { once: true });
   }
-
-  // Remove mascot immediately if device goes offline
-  window.addEventListener('offline', () => {
-    document.getElementById('atish-mascot-greeting')?.remove();
-  });
 
   trayModal?.addEventListener('click', (e) => {
     if (e.target === trayModal) {
