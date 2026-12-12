@@ -77,6 +77,7 @@ function saveTray() {
 
 // =========================================================================
 // YEARLY SEASONAL THEME ENGINE (Asia/Tehran)
+// - Feb 13 – Feb 18: Valentine's & Sepandarmazgan (Velvet Rose-Gold & Heart Pizza)
 // - Mar 14 – Apr 4:  Nowruz Theme (1 wk before + 14 days + day after 14th)
 // - Nov 22 – Dec 19: Christmas Theme
 // - Dec 20 – Dec 21: Yalda Night Theme (شب یلدا - Ruby Pomegranate & Gold)
@@ -90,6 +91,7 @@ function getChristmasSeasonState() {
   let isChristmasWindow = false;
   let isYalda = false;
   let isNowruz = false;
+  let isValentine = false;
   let nowruzIntro = 'goldfish'; // 'goldfish' | 'coin'
 
   // Use native Temporal PlainMonthDay/PlainDate when available (no timezone drift)
@@ -114,6 +116,11 @@ function getChristmasSeasonState() {
     isChristmasWindow = (month === 11 && day >= 22) || month === 12 || (month === 1 && day <= 5);
   }
 
+  // Feb 13 – Feb 18: Valentine's Day (Feb 14) & Iranian Day of Love / Sepandarmazgan (Feb 18)
+  if (month === 2 && day >= 13 && day <= 18) {
+    isValentine = true;
+  }
+
   // Mar 14 – Apr 4: Nowruz (1 week before + all 14 days + day after 14th)
   if ((month === 3 && day >= 14) || (month === 4 && day <= 4)) {
     isNowruz = true;
@@ -124,35 +131,46 @@ function getChristmasSeasonState() {
     isYalda = true;
   }
 
-  let isActive = isChristmasWindow && !isYalda && !isNowruz;
+  let isActive = isChristmasWindow && !isYalda && !isNowruz && !isValentine;
 
-  if (themeOverride === 'nowruz' || themeOverride === 'nowruz-fish') {
+  if (themeOverride === 'valentine' || themeOverride === 'love') {
+    isValentine = true;
+    isNowruz = false;
+    isYalda = false;
+    isActive = false;
+  } else if (themeOverride === 'nowruz' || themeOverride === 'nowruz-fish') {
+    isValentine = false;
     isNowruz = true;
     isYalda = false;
     isActive = false;
     nowruzIntro = 'goldfish';
   } else if (themeOverride === 'nowruz-coin') {
+    isValentine = false;
     isNowruz = true;
     isYalda = false;
     isActive = false;
     nowruzIntro = 'coin';
   } else if (themeOverride === 'yalda') {
+    isValentine = false;
     isNowruz = false;
     isYalda = true;
     isActive = false;
     month = 12;
     day = 21;
   } else if (themeOverride === 'yalda20') {
+    isValentine = false;
     isNowruz = false;
     isYalda = true;
     isActive = false;
     month = 12;
     day = 20;
   } else if (themeOverride === 'christmas') {
+    isValentine = false;
     isNowruz = false;
     isYalda = false;
     isActive = true;
   } else if (themeOverride === 'normal') {
+    isValentine = false;
     isNowruz = false;
     isYalda = false;
     isActive = false;
@@ -165,8 +183,11 @@ function getChristmasSeasonState() {
   const nowruzGreeting = isPreNowruz
     ? '🌸 پیشاپیش نوروزتان پیروز · بوی بهار در آتیش ✨'
     : '🌸 نوروزتان پیروز · بهار گرم و خوش‌طعم با آتیش ✨';
+  const valentineGreeting = '❤️ ولنتاین و سپندارمذگان مبارک · عشق و پیتزا قلبی در آتیش ✨';
 
-  if (isNowruz) {
+  if (isValentine) {
+    countdownText = valentineGreeting;
+  } else if (isNowruz) {
     countdownText = nowruzGreeting;
   } else if (isYalda) {
     yaldaGreeting = day === 20
@@ -198,17 +219,38 @@ function getChristmasSeasonState() {
     isActive,
     isYalda,
     isNowruz,
+    isValentine,
     nowruzIntro,
     year,
     month,
     day,
     countdownText,
     yaldaGreeting,
-    nowruzGreeting
+    nowruzGreeting,
+    valentineGreeting
   };
 }
 
 let christmasState = getChristmasSeasonState();
+
+function renderValentineTopTrim() {
+  return `
+    <div class="yalda-top-trim" aria-hidden="true">
+      <svg class="yalda-trim-svg" viewBox="0 0 1200 10" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="val-violet-ribbon" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9333ea" stop-opacity="0"/>
+            <stop offset="22%" stop-color="#a855f7" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#f472b6" stop-opacity="0.98"/>
+            <stop offset="78%" stop-color="#ec4899" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#9333ea" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0 3 Q300 9 600 3 T1200 3" fill="none" stroke="url(#val-violet-ribbon)" stroke-width="2"/>
+      </svg>
+    </div>
+  `;
+}
 
 function renderNowruzTopTrim() {
   const tiles = [80, 230, 380, 530, 680, 830, 980, 1130];
@@ -311,6 +353,74 @@ function renderChristmasLightsGarland() {
 function initChristmasEffects() {
   const root = document.documentElement;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  // Valentine's & Sepandarmazgan Theme (Feb 13 – Feb 18): Velvet Rose-Gold & Midnight Romance
+  if (christmasState.isValentine) {
+    root.classList.remove('theme-christmas', 'theme-yalda', 'theme-nowruz');
+    root.classList.add('theme-valentine');
+    document.getElementById('xmas-snow-layer')?.remove();
+    document.getElementById('yalda-ambient-layer')?.remove();
+    document.getElementById('nowruz-ambient-layer')?.remove();
+    if (themeMeta) themeMeta.setAttribute('content', '#12060c');
+
+    if (!document.getElementById('valentine-ambient-layer')) {
+      const layer = document.createElement('div');
+      layer.id = 'valentine-ambient-layer';
+      layer.className = 'valentine-ambient-layer';
+      layer.setAttribute('aria-hidden', 'true');
+
+      const HEART_SVG = `<svg viewBox="0 0 24 22" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+      const PETAL_SVG = `<svg viewBox="0 0 18 22" fill="currentColor"><path d="M9 1C13.8 4.4 16.2 10.2 14.2 16C12.6 19.6 9 21 9 21C9 21 5.4 19.6 3.8 16C1.8 10.2 4.2 4.4 9 1Z"/></svg>`;
+
+      const isMobile = window.innerWidth < 640;
+      const count = isMobile ? 24 : 38;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        const mod = i % 5;
+        let kind = 'glint';
+        if (mod === 0 || mod === 3) kind = 'heart';
+        else if (mod === 1) kind = 'petal';
+
+        el.className = `valentine-particle val-${kind}`;
+        const x = ((i * 61.8034 + 6) % 96) + 2;
+        const dur = kind === 'heart' ? 12 + (i % 5) * 2.2 : 10 + (i % 6) * 2.0;
+        const delay = -((i * 1.41) % dur);
+        const drift = (i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 7);
+        const rot = (i % 2 === 0 ? 1 : -1) * (85 + (i % 4) * 50);
+
+        let size, alpha;
+        if (kind === 'heart') {
+          size = 10 + (i % 4) * 2.2;
+          alpha = 0.56 + (i % 3) * 0.14;
+          el.innerHTML = HEART_SVG;
+        } else if (kind === 'petal') {
+          size = 9 + (i % 4) * 2;
+          alpha = 0.52 + (i % 3) * 0.14;
+          el.innerHTML = PETAL_SVG;
+        } else {
+          size = 3.2 + (i % 4) * 1.1;
+          alpha = 0.44 + (i % 3) * 0.15;
+        }
+
+        el.style.setProperty('--x', `${x.toFixed(2)}%`);
+        el.style.setProperty('--size', `${size.toFixed(1)}px`);
+        el.style.setProperty('--dur', `${dur.toFixed(1)}s`);
+        el.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+        el.style.setProperty('--drift', `${drift}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--alpha', `${alpha.toFixed(2)}`);
+        frag.appendChild(el);
+      }
+      layer.appendChild(frag);
+      document.body.appendChild(layer);
+    }
+    return;
+  }
+
+  root.classList.remove('theme-valentine');
+  document.getElementById('valentine-ambient-layer')?.remove();
 
   // Nowruz Theme (Mar 20 – Apr 2): Persian Turquoise & Spring Blossom Gold
   if (christmasState.isNowruz) {
@@ -927,11 +1037,12 @@ function renderApp() {
   const isXmas = christmasState.isActive;
   const isYalda = christmasState.isYalda;
   const isNowruz = christmasState.isNowruz;
+  const isValentine = christmasState.isValentine;
 
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
     <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
-      ${isNowruz ? renderNowruzTopTrim() : isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
+      ${isValentine ? renderValentineTopTrim() : isNowruz ? renderNowruzTopTrim() : isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
       <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         <!-- Logo & Title -->
@@ -949,8 +1060,8 @@ function renderApp() {
               <span>${restaurant.brandTitle}</span>
               <span id="header-status-dot" class="w-2 h-2 rounded-full ${openStatus.dotClass} flex-shrink-0" title="${openStatus.text}"></span>
             </div>
-            <div class="text-[10px] sm:text-[11px] md:text-xs ${isNowruz ? 'text-teal-200' : isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
-              ${isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
+            <div class="text-[10px] sm:text-[11px] md:text-xs ${isValentine ? 'text-pink-200' : isNowruz ? 'text-teal-200' : isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
+              ${isValentine ? christmasState.valentineGreeting : isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
             </div>
           </div>
         </a>
@@ -1082,7 +1193,7 @@ function renderApp() {
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
       <!-- Hero Section (Clean & Responsive: 2 cols on Desktop, NO duplicate call/snapp buttons) -->
-      <section class="relative rounded-3xl overflow-hidden glass-card ${isNowruz ? 'nowruz-hero-card' : isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
+      <section class="relative rounded-3xl overflow-hidden glass-card ${isValentine ? 'valentine-hero-card' : isNowruz ? 'nowruz-hero-card' : isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           
           <!-- Hero Text & Concept Info (7 cols on desktop, RTL Right) -->
@@ -1103,7 +1214,7 @@ function renderApp() {
 
             <!-- Big Title -->
             <h1 class="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mb-2.5">
-              ${isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span> 🌸' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
+              ${isValentine ? 'عشق و طعم داغ با <span class="text-gradient-fire">پیتزا قلبی آتیش</span> ❤️' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span> 🌸' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
             </h1>
             
             <p class="text-zinc-300 text-xs sm:text-sm lg:text-base leading-relaxed font-light max-w-2xl">
@@ -1148,15 +1259,19 @@ function renderApp() {
             </button>
           </div>
 
-          <!-- 3D Burger Artwork Showcase (5 cols on desktop, Left Side) -->
+          <!-- 3D Hero Artwork Showcase (5 cols on desktop, Left Side) -->
           <div class="md:col-span-5 order-1 md:order-2">
-            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda || isNowruz) ? 'border-amber-400/25' : 'border-white/[0.1]'} aspect-[16/10] md:aspect-square bg-black group">
+            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda || isNowruz || isValentine) ? 'border-amber-400/25' : 'border-white/[0.1]'} ${isValentine ? 'aspect-video md:aspect-[16/11]' : 'aspect-[16/10] md:aspect-square'} bg-[#121314] group">
               <img 
-                src="/images/atish-hero-3d.jpg" 
-                alt="کانسپت سه بعدی آتیش برگر"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                src="${isValentine ? '/images/atish-hero-valentine.webp?v=2' : '/images/atish-hero-3d.jpg'}" 
+                alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'کانسپت سه بعدی آتیش برگر'}"
+                class="w-full h-full object-cover ${isValentine ? 'object-top' : ''} group-hover:scale-105 transition-transform duration-700"
               />
-              ${isNowruz ? `
+              ${isValentine ? `
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-fuchsia-700/90 border border-pink-200/55 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
+                  ❤️ ویژه ولنتاین · پیتزا قلبی
+                </div>
+              ` : isNowruz ? `
                 <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-teal-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
                   🌸 ویژه تعطیلات نوروز
                 </div>
@@ -1171,8 +1286,8 @@ function renderApp() {
               ` : ''}
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
                 <div class="text-right">
-                  <span class="text-[11px] font-bold text-amber-400">امضای فست‌فود آتیش</span>
-                  <p class="text-sm md:text-base font-black text-white">راز طعم برگر با پنیر گودا</p>
+                  <span class="text-[11px] font-bold ${isValentine ? 'text-pink-300' : 'text-amber-400'}">${isValentine ? 'امضای ولنتاین آتیش' : 'امضای فست‌فود آتیش'}</span>
+                  <p class="text-sm md:text-base font-black text-white">${isValentine ? 'پیتزا پپرونی با خمیر قلبی' : 'راز طعم برگر با پنیر گودا'}</p>
                 </div>
               </div>
             </div>
@@ -1245,8 +1360,8 @@ function renderApp() {
           <!-- Column 1: Brand & Bio -->
           <div>
             <div class="flex items-center gap-2.5 mb-2.5">
-              <div class="w-9 h-9 rounded-xl ${isNowruz ? 'bg-gradient-to-br from-teal-500 via-teal-600 to-amber-500 text-white' : isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
-                ${isNowruz ? '🌸' : isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
+              <div class="w-9 h-9 rounded-xl ${isValentine ? 'bg-gradient-to-br from-rose-500 via-pink-600 to-amber-400 text-white' : isNowruz ? 'bg-gradient-to-br from-teal-500 via-teal-600 to-amber-500 text-white' : isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
+                ${isValentine ? '❤️' : isNowruz ? '🌸' : isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
               </div>
               <div>
                 <h3 class="text-sm md:text-base font-black text-white">${restaurant.brandTitle}</h3>
@@ -1759,7 +1874,68 @@ function setupEventListeners() {
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-  if (canPlayIntro && christmasState.isNowruz) {
+  if (canPlayIntro && christmasState.isValentine) {
+    setTimeout(() => {
+      document.getElementById('valentine-intro-stage')?.remove();
+
+      const stage = document.createElement('div');
+      stage.id = 'valentine-intro-stage';
+      stage.className = 'val-cupid-stage';
+      stage.setAttribute('aria-hidden', 'true');
+
+      const trailColors = ['#f472b6', '#c084fc', '#ec4899', '#fbcfe8', '#a855f7'];
+      // 18 hearts blooming along the diagonal Cupid's Arrow flight path (bottom-left -> top-right)
+      const trailHtml = Array.from({ length: 18 }, (_, i) => {
+        const progress = (i + 0.6) / 18;
+        const tx = Math.round(6 + progress * 88);
+        const ty = Math.round(90 - progress * 82 + ((i % 3) - 1) * 4);
+        const ts = 14 + (i % 4) * 5;
+        const tdelay = (0.14 + progress * 1.92).toFixed(2);
+        const tdur = (1.15 + (i % 3) * 0.2).toFixed(2);
+        const tdx = (i % 2 === 0 ? 1 : -1) * (10 + (i % 4) * 6);
+        const trot = (i % 2 === 0 ? 1 : -1) * (14 + (i % 3) * 10);
+        const col = trailColors[i % trailColors.length];
+        return `
+          <span class="val-trail-heart" style="--tx:${tx}%; --ty:${ty}%; --ts:${ts}px; --tdelay:${tdelay}s; --tdur:${tdur}s; --tdx:${tdx}px; --trot:${trot}deg; color:${col};">
+            <svg viewBox="0 0 24 22" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </span>
+        `;
+      }).join('');
+
+      // Sleek Glowing Cupid's Arrow SVG (solid gradient shaft rect + heart arrowhead + violet-pink feathers)
+      const arrowSvg = `
+        <svg class="val-cupid-arrow" viewBox="0 0 240 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cupid-shaft" gradientUnits="userSpaceOnUse" x1="26" y1="30" x2="206" y2="30">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="48%" stop-color="#f9a8d4"/>
+              <stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
+          </defs>
+          <!-- Feathered tail -->
+          <path d="M10 30 L38 12 L56 12 L34 30 L56 48 L38 48 Z" fill="#c084fc" opacity="0.95"/>
+          <path d="M26 30 L50 17 L64 17 L44 30 L64 43 L50 43 Z" fill="#f472b6" opacity="0.92"/>
+          <!-- Solid gleaming arrow shaft (rect so SVG gradient renders crisp!) -->
+          <rect x="26" y="27" width="178" height="6" rx="3" fill="url(#cupid-shaft)"/>
+          <rect x="34" y="28.3" width="166" height="1.6" rx="0.8" fill="#ffffff" opacity="0.55"/>
+          <!-- Heart-shaped arrowhead -->
+          <path d="M236 30 C223 21 213 9 200 13 C191 16 191 26 200 30 C191 34 191 44 200 47 C213 51 223 39 236 30 Z" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.8"/>
+        </svg>
+      `;
+
+      stage.innerHTML = `${trailHtml}${arrowSvg}`;
+      document.body.appendChild(stage);
+
+      const cleanupTimer = setTimeout(() => {
+        stage.remove();
+      }, 3600);
+
+      window.addEventListener('offline', () => {
+        clearTimeout(cleanupTimer);
+        stage.remove();
+      }, { once: true });
+    }, 350);
+  } else if (canPlayIntro && christmasState.isNowruz) {
     document.getElementById('nowruz-intro-stage')?.remove();
 
     const stage = document.createElement('div');
