@@ -77,6 +77,7 @@ function saveTray() {
 
 // =========================================================================
 // YEARLY SEASONAL THEME ENGINE (Asia/Tehran)
+// - Mar 14 – Apr 4:  Nowruz Theme (1 wk before + 14 days + day after 14th)
 // - Nov 22 – Dec 19: Christmas Theme
 // - Dec 20 – Dec 21: Yalda Night Theme (شب یلدا - Ruby Pomegranate & Gold)
 // - Dec 22 – Jan 5:  Christmas Theme (resumes automatically)
@@ -88,6 +89,8 @@ function getChristmasSeasonState() {
   let year, month, day;
   let isChristmasWindow = false;
   let isYalda = false;
+  let isNowruz = false;
+  let nowruzIntro = 'goldfish'; // 'goldfish' | 'coin'
 
   // Use native Temporal PlainMonthDay/PlainDate when available (no timezone drift)
   if (typeof Temporal !== 'undefined' && Temporal.Now && Temporal.PlainMonthDay && Temporal.PlainDate) {
@@ -111,27 +114,46 @@ function getChristmasSeasonState() {
     isChristmasWindow = (month === 11 && day >= 22) || month === 12 || (month === 1 && day <= 5);
   }
 
+  // Mar 14 – Apr 4: Nowruz (1 week before + all 14 days + day after 14th)
+  if ((month === 3 && day >= 14) || (month === 4 && day <= 4)) {
+    isNowruz = true;
+  }
+
   // Dec 20–21: Yalda Night takes over for 2 days, then switches right back to Christmas on Dec 22
   if (month === 12 && (day === 20 || day === 21)) {
     isYalda = true;
   }
 
-  let isActive = isChristmasWindow && !isYalda;
+  let isActive = isChristmasWindow && !isYalda && !isNowruz;
 
-  if (themeOverride === 'yalda') {
+  if (themeOverride === 'nowruz' || themeOverride === 'nowruz-fish') {
+    isNowruz = true;
+    isYalda = false;
+    isActive = false;
+    nowruzIntro = 'goldfish';
+  } else if (themeOverride === 'nowruz-coin') {
+    isNowruz = true;
+    isYalda = false;
+    isActive = false;
+    nowruzIntro = 'coin';
+  } else if (themeOverride === 'yalda') {
+    isNowruz = false;
     isYalda = true;
     isActive = false;
     month = 12;
     day = 21;
   } else if (themeOverride === 'yalda20') {
+    isNowruz = false;
     isYalda = true;
     isActive = false;
     month = 12;
     day = 20;
   } else if (themeOverride === 'christmas') {
+    isNowruz = false;
     isYalda = false;
     isActive = true;
   } else if (themeOverride === 'normal') {
+    isNowruz = false;
     isYalda = false;
     isActive = false;
   }
@@ -139,8 +161,14 @@ function getChristmasSeasonState() {
   // Calculate festive header/hero subtitle
   let countdownText = 'جشنواره زمستانی و کریسمس آتیش';
   let yaldaGreeting = '🍉 یلدا مبارک! بلندترین شب سال با طعم داغ آتیش 🔥';
+  const isPreNowruz = isNowruz && month === 3 && day >= 14 && day < 20;
+  const nowruzGreeting = isPreNowruz
+    ? '🌸 پیشاپیش نوروزتان پیروز · بوی بهار در آتیش ✨'
+    : '🌸 نوروزتان پیروز · بهار گرم و خوش‌طعم با آتیش ✨';
 
-  if (isYalda) {
+  if (isNowruz) {
+    countdownText = nowruzGreeting;
+  } else if (isYalda) {
     yaldaGreeting = day === 20
       ? '🍉 پیشاپیش یلداتون مبارک · فردا بلندترین شب ساله!'
       : '🍉 یلدا مبارک! بلندترین شب سال با طعم داغ آتیش 🔥';
@@ -169,15 +197,44 @@ function getChristmasSeasonState() {
   return {
     isActive,
     isYalda,
+    isNowruz,
+    nowruzIntro,
     year,
     month,
     day,
     countdownText,
-    yaldaGreeting
+    yaldaGreeting,
+    nowruzGreeting
   };
 }
 
 let christmasState = getChristmasSeasonState();
+
+function renderNowruzTopTrim() {
+  const tiles = [80, 230, 380, 530, 680, 830, 980, 1130];
+  return `
+    <div class="yalda-top-trim" aria-hidden="true">
+      <svg class="yalda-trim-svg" viewBox="0 0 1200 12" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="nowruz-teal-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#14b8a6" stop-opacity="0"/>
+            <stop offset="20%" stop-color="#14b8a6" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.95"/>
+            <stop offset="80%" stop-color="#f472b6" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="2" x2="1200" y2="2" stroke="url(#nowruz-teal-line)" stroke-width="1.6"/>
+        <line x1="60" y1="6" x2="1140" y2="6" stroke="url(#nowruz-teal-line)" stroke-width="0.65" stroke-dasharray="5 9" opacity="0.72"/>
+        ${tiles.map((x, idx) => `
+          <g class="yalda-trim-star ${idx % 2 === 0 ? 'xmas-bulb-a' : 'xmas-bulb-b'}" transform="translate(${x} 6)">
+            <rect x="-3" y="-3" width="6" height="6" rx="1" transform="rotate(45)" fill="${idx % 3 === 0 ? '#2dd4bf' : idx % 3 === 1 ? '#fde047' : '#f9a8d4'}"/>
+          </g>
+        `).join('')}
+      </svg>
+    </div>
+  `;
+}
 
 function renderYaldaTopTrim() {
   const stars = [75, 225, 375, 525, 675, 825, 975, 1125];
@@ -254,6 +311,73 @@ function renderChristmasLightsGarland() {
 function initChristmasEffects() {
   const root = document.documentElement;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  // Nowruz Theme (Mar 20 – Apr 2): Persian Turquoise & Spring Blossom Gold
+  if (christmasState.isNowruz) {
+    root.classList.remove('theme-christmas', 'theme-yalda');
+    root.classList.add('theme-nowruz');
+    document.getElementById('xmas-snow-layer')?.remove();
+    document.getElementById('yalda-ambient-layer')?.remove();
+    if (themeMeta) themeMeta.setAttribute('content', '#061417');
+
+    if (!document.getElementById('nowruz-ambient-layer')) {
+      const layer = document.createElement('div');
+      layer.id = 'nowruz-ambient-layer';
+      layer.className = 'nowruz-ambient-layer';
+      layer.setAttribute('aria-hidden', 'true');
+
+      const BLOSSOM_SVG = `<svg viewBox="0 0 24 24" fill="none"><g fill="currentColor"><ellipse cx="12" cy="5.5" rx="3.1" ry="4.6"/><ellipse cx="18.2" cy="10" rx="3.1" ry="4.6" transform="rotate(72 18.2 10)"/><ellipse cx="15.8" cy="17.2" rx="3.1" ry="4.6" transform="rotate(144 15.8 17.2)"/><ellipse cx="8.2" cy="17.2" rx="3.1" ry="4.6" transform="rotate(-144 8.2 17.2)"/><ellipse cx="5.8" cy="10" rx="3.1" ry="4.6" transform="rotate(-72 5.8 10)"/></g><circle cx="12" cy="12" r="2.3" fill="#fde047"/></svg>`;
+      const PETAL_SVG = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C13.5 4.5 16 10 14 16C12.5 19.5 9 21 9 21C9 21 5.5 19.5 4 16C2 10 4.5 4.5 9 1Z" fill="currentColor"/></svg>`;
+
+      const isMobile = window.innerWidth < 640;
+      const count = isMobile ? 24 : 38;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        const mod = i % 5;
+        let kind = 'mote';
+        if (mod === 0) kind = 'blossom';
+        else if (mod === 1 || mod === 3) kind = 'petal';
+
+        el.className = `nowruz-particle nowruz-${kind}`;
+        const x = ((i * 61.8034 + 5) % 96) + 2;
+        const dur = kind === 'blossom' ? 13 + (i % 5) * 2.2 : 11 + (i % 6) * 2.0;
+        const delay = -((i * 1.49) % dur);
+        const drift = (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 8);
+        const rot = (i % 2 === 0 ? 1 : -1) * (110 + (i % 4) * 60);
+
+        let size, alpha;
+        if (kind === 'blossom') {
+          size = 12 + (i % 4) * 2.2;
+          alpha = 0.62 + (i % 3) * 0.12;
+          el.innerHTML = BLOSSOM_SVG;
+        } else if (kind === 'petal') {
+          size = 8 + (i % 4) * 1.8;
+          alpha = 0.54 + (i % 3) * 0.14;
+          el.innerHTML = PETAL_SVG;
+        } else {
+          size = 3.4 + (i % 4) * 1.1;
+          alpha = 0.45 + (i % 3) * 0.15;
+        }
+
+        el.style.setProperty('--x', `${x.toFixed(2)}%`);
+        el.style.setProperty('--size', `${size.toFixed(1)}px`);
+        el.style.setProperty('--dur', `${dur.toFixed(1)}s`);
+        el.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+        el.style.setProperty('--drift', `${drift}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--alpha', `${alpha.toFixed(2)}`);
+        frag.appendChild(el);
+      }
+      layer.appendChild(frag);
+      document.body.appendChild(layer);
+    }
+    return;
+  }
+
+  root.classList.remove('theme-nowruz');
+  document.getElementById('nowruz-ambient-layer')?.remove();
 
   // Yalda Night Theme (Dec 20-21): Ruby Pomegranate & Candlelight Gold
   if (christmasState.isYalda) {
@@ -802,11 +926,12 @@ function renderApp() {
   const openStatus = getRestaurantOpenStatus();
   const isXmas = christmasState.isActive;
   const isYalda = christmasState.isYalda;
+  const isNowruz = christmasState.isNowruz;
 
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
     <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
-      ${isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
+      ${isNowruz ? renderNowruzTopTrim() : isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
       <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         <!-- Logo & Title -->
@@ -824,8 +949,8 @@ function renderApp() {
               <span>${restaurant.brandTitle}</span>
               <span id="header-status-dot" class="w-2 h-2 rounded-full ${openStatus.dotClass} flex-shrink-0" title="${openStatus.text}"></span>
             </div>
-            <div class="text-[10px] sm:text-[11px] md:text-xs ${isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
-              ${isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
+            <div class="text-[10px] sm:text-[11px] md:text-xs ${isNowruz ? 'text-teal-200' : isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
+              ${isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
             </div>
           </div>
         </a>
@@ -957,7 +1082,7 @@ function renderApp() {
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
       <!-- Hero Section (Clean & Responsive: 2 cols on Desktop, NO duplicate call/snapp buttons) -->
-      <section class="relative rounded-3xl overflow-hidden glass-card ${isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
+      <section class="relative rounded-3xl overflow-hidden glass-card ${isNowruz ? 'nowruz-hero-card' : isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           
           <!-- Hero Text & Concept Info (7 cols on desktop, RTL Right) -->
@@ -978,7 +1103,7 @@ function renderApp() {
 
             <!-- Big Title -->
             <h1 class="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mb-2.5">
-              ${isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
+              ${isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span> 🌸' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
             </h1>
             
             <p class="text-zinc-300 text-xs sm:text-sm lg:text-base leading-relaxed font-light max-w-2xl">
@@ -1025,13 +1150,17 @@ function renderApp() {
 
           <!-- 3D Burger Artwork Showcase (5 cols on desktop, Left Side) -->
           <div class="md:col-span-5 order-1 md:order-2">
-            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda) ? 'border-amber-400/25' : 'border-white/[0.1]'} aspect-[16/10] md:aspect-square bg-black group">
+            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda || isNowruz) ? 'border-amber-400/25' : 'border-white/[0.1]'} aspect-[16/10] md:aspect-square bg-black group">
               <img 
                 src="/images/atish-hero-3d.jpg" 
                 alt="کانسپت سه بعدی آتیش برگر"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
-              ${isYalda ? `
+              ${isNowruz ? `
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-teal-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
+                  🌸 ویژه تعطیلات نوروز
+                </div>
+              ` : isYalda ? `
                 <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-rose-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
                   🍉 ویژه بلندترین شب سال
                 </div>
@@ -1116,8 +1245,8 @@ function renderApp() {
           <!-- Column 1: Brand & Bio -->
           <div>
             <div class="flex items-center gap-2.5 mb-2.5">
-              <div class="w-9 h-9 rounded-xl ${isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
-                ${isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
+              <div class="w-9 h-9 rounded-xl ${isNowruz ? 'bg-gradient-to-br from-teal-500 via-teal-600 to-amber-500 text-white' : isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
+                ${isNowruz ? '🌸' : isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
               </div>
               <div>
                 <h3 class="text-sm md:text-base font-black text-white">${restaurant.brandTitle}</h3>
@@ -1630,7 +1759,92 @@ function setupEventListeners() {
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-  if (canPlayIntro && christmasState.isYalda) {
+  if (canPlayIntro && christmasState.isNowruz) {
+    document.getElementById('nowruz-intro-stage')?.remove();
+
+    const stage = document.createElement('div');
+    stage.id = 'nowruz-intro-stage';
+    stage.className = 'nowruz-gate-stage';
+    stage.setAttribute('aria-hidden', 'true');
+
+    const petalSvg = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C13.5 4.5 16 10 14 16C12.5 19.5 9 21 9 21C9 21 5.5 19.5 4 16C2 10 4.5 4.5 9 1Z" fill="url(#np-g)"/><defs><radialGradient id="np-g" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="60%" stop-color="#f472b6"/><stop offset="100%" stop-color="#db2777"/></radialGradient></defs></svg>`;
+
+    const petalsHtml = Array.from({ length: 16 }, (_, i) => {
+      const angle = (i / 16) * Math.PI * 2;
+      const dist = 100 + (i % 4) * 44;
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * dist - 28);
+      const s = 12 + (i % 4) * 3;
+      const h = Math.round(s * 1.22);
+      const rot = (i % 2 === 0 ? 1 : -1) * (125 + (i % 5) * 40);
+      const dur = (0.85 + (i % 3) * 0.09).toFixed(2);
+      const delay = (0.76 + (i % 3) * 0.025).toFixed(3);
+      return `<span class="yalda-splash-seed" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sh:${h}px; --srot:${rot}deg; --sdur:${dur}s; --sdelay:${delay}s;">${petalSvg}</span>`;
+    }).join('');
+
+    const dropColors = ['#2dd4bf', '#fde047', '#f472b6', '#fbbf24'];
+    const dropsHtml = Array.from({ length: 12 }, (_, i) => {
+      const angle = ((i + 0.5) / 12) * Math.PI * 2;
+      const dist = 80 + (i % 3) * 46;
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * dist - 22);
+      const s = 5 + (i % 3) * 2;
+      const dur = (0.72 + (i % 3) * 0.08).toFixed(2);
+      const delay = (0.78 + (i % 3) * 0.02).toFixed(3);
+      const col = dropColors[i % dropColors.length];
+      return `<span class="yalda-splash-drop" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sc:${col}; --sdur:${dur}s; --sdelay:${delay}s;"></span>`;
+    }).join('');
+
+    const knockerSvg = `
+      <svg class="nowruz-wood-knocker" viewBox="0 0 44 58" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="brass-g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="48%" stop-color="#d97706"/>
+            <stop offset="100%" stop-color="#78350f"/>
+          </linearGradient>
+        </defs>
+        <circle cx="22" cy="14" r="9" fill="url(#brass-g)" stroke="#fef3c7" stroke-width="1.2"/>
+        <circle cx="22" cy="14" r="3.5" fill="#451a03"/>
+        <circle cx="22" cy="36" r="14" stroke="url(#brass-g)" stroke-width="5.5"/>
+        <circle cx="22" cy="36" r="14" stroke="#fef08a" stroke-width="1" opacity="0.55"/>
+      </svg>
+    `;
+    const studsRow = `<span class="nowruz-stud"></span><span class="nowruz-stud"></span><span class="nowruz-stud"></span><span class="nowruz-stud"></span>`;
+
+    stage.innerHTML = `
+      <div class="nowruz-gate-panel nowruz-gate-left">
+        <div class="nowruz-wood-studs nowruz-wood-studs-top">${studsRow}</div>
+        ${knockerSvg}
+        <div class="nowruz-wood-studs nowruz-wood-studs-bot">${studsRow}</div>
+      </div>
+      <div class="nowruz-gate-panel nowruz-gate-right">
+        <div class="nowruz-wood-studs nowruz-wood-studs-top">${studsRow}</div>
+        ${knockerSvg}
+        <div class="nowruz-wood-studs nowruz-wood-studs-bot">${studsRow}</div>
+      </div>
+      <div class="nowruz-gate-seal">
+        <div class="nowruz-gate-crest">
+          <img src="${logoImg}" alt="آتیش" class="w-20 h-20 object-contain" draggable="false" />
+        </div>
+        <div class="nowruz-gate-title">🌸 نوروزتان پیروز · آتیش ✨</div>
+      </div>
+      <div class="nowruz-gate-burst">
+        ${dropsHtml}
+        ${petalsHtml}
+      </div>
+    `;
+    document.body.appendChild(stage);
+
+    const cleanupTimer = setTimeout(() => {
+      stage.remove();
+    }, 1950);
+
+    window.addEventListener('offline', () => {
+      clearTimeout(cleanupTimer);
+      stage.remove();
+    }, { once: true });
+  } else if (canPlayIntro && christmasState.isYalda) {
     setTimeout(() => {
       document.getElementById('yalda-pomegranate-boom')?.remove();
 
