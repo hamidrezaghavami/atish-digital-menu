@@ -646,6 +646,12 @@ html.theme-yalda .glass-header {
 
 html.theme-yalda .yalda-hero-card {
   position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(36, 11, 20, 0.88) 0%,
+    rgba(22, 9, 15, 0.92) 55%,
+    rgba(34, 13, 18, 0.88) 100%
+  ) !important;
   border-color: rgba(225, 29, 72, 0.38) !important;
   box-shadow:
     0 20px 50px -15px rgba(0, 0, 0, 0.78),
@@ -1003,6 +1009,12 @@ html.theme-nowruz .glass-header {
 
 html.theme-nowruz .nowruz-hero-card {
   position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(9, 29, 35, 0.88) 0%,
+    rgba(7, 20, 25, 0.92) 55%,
+    rgba(19, 18, 28, 0.88) 100%
+  ) !important;
   border-color: rgba(45, 212, 191, 0.34) !important;
   box-shadow:
     0 20px 50px -15px rgba(0, 0, 0, 0.78),
