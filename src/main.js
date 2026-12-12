@@ -76,14 +76,18 @@ function saveTray() {
 }
 
 // =========================================================================
-// YEARLY CHRISTMAS THEME ENGINE (Auto-Active: Nov 22 – Jan 5, Asia/Tehran)
+// YEARLY SEASONAL THEME ENGINE (Asia/Tehran)
+// - Nov 22 – Dec 19: Christmas Theme
+// - Dec 20 – Dec 21: Yalda Night Theme (شب یلدا - Ruby Pomegranate & Gold)
+// - Dec 22 – Jan 5:  Christmas Theme (resumes automatically)
 // =========================================================================
 function getChristmasSeasonState() {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
   const themeOverride = params?.get('theme')?.toLowerCase();
 
   let year, month, day;
-  let isActive = false;
+  let isChristmasWindow = false;
+  let isYalda = false;
 
   // Use native Temporal PlainMonthDay/PlainDate when available (no timezone drift)
   if (typeof Temporal !== 'undefined' && Temporal.Now && Temporal.PlainMonthDay && Temporal.PlainDate) {
@@ -97,22 +101,51 @@ function getChristmasSeasonState() {
     const seasonEnd = Temporal.PlainMonthDay.from({ month: 1, day: 5, calendar: 'iso8601' })
       .toPlainDate({ year });
 
-    isActive =
+    isChristmasWindow =
       Temporal.PlainDate.compare(today, seasonStart) >= 0 ||
       Temporal.PlainDate.compare(today, seasonEnd) <= 0;
   } else {
     // Lightweight fallback for browsers without native Temporal (e.g. Safari)
     const isoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
     [year, month, day] = isoDate.split('-').map(Number);
-    isActive = (month === 11 && day >= 22) || month === 12 || (month === 1 && day <= 5);
+    isChristmasWindow = (month === 11 && day >= 22) || month === 12 || (month === 1 && day <= 5);
   }
 
-  if (themeOverride === 'christmas') isActive = true;
-  if (themeOverride === 'normal') isActive = false;
+  // Dec 20–21: Yalda Night takes over for 2 days, then switches right back to Christmas on Dec 22
+  if (month === 12 && (day === 20 || day === 21)) {
+    isYalda = true;
+  }
 
-  // Calculate festive countdown label for the hero seasonal badge
+  let isActive = isChristmasWindow && !isYalda;
+
+  if (themeOverride === 'yalda') {
+    isYalda = true;
+    isActive = false;
+    month = 12;
+    day = 21;
+  } else if (themeOverride === 'yalda20') {
+    isYalda = true;
+    isActive = false;
+    month = 12;
+    day = 20;
+  } else if (themeOverride === 'christmas') {
+    isYalda = false;
+    isActive = true;
+  } else if (themeOverride === 'normal') {
+    isYalda = false;
+    isActive = false;
+  }
+
+  // Calculate festive header/hero subtitle
   let countdownText = 'جشنواره زمستانی و کریسمس آتیش';
-  if (isActive) {
+  let yaldaGreeting = '🍉 یلدا مبارک! بلندترین شب سال با طعم داغ آتیش 🔥';
+
+  if (isYalda) {
+    yaldaGreeting = day === 20
+      ? '🍉 پیشاپیش یلداتون مبارک · فردا بلندترین شب ساله!'
+      : '🍉 یلدا مبارک! بلندترین شب سال با طعم داغ آتیش 🔥';
+    countdownText = yaldaGreeting;
+  } else if (isActive) {
     const todayUtc = Date.UTC(year, month - 1, day);
     if ((month === 11 && day >= 22) || (month === 12 && day < 25)) {
       const xmasUtc = Date.UTC(year, 11, 25);
@@ -135,14 +168,44 @@ function getChristmasSeasonState() {
 
   return {
     isActive,
+    isYalda,
     year,
     month,
     day,
-    countdownText
+    countdownText,
+    yaldaGreeting
   };
 }
 
 let christmasState = getChristmasSeasonState();
+
+function renderYaldaTopTrim() {
+  const stars = [75, 225, 375, 525, 675, 825, 975, 1125];
+  return `
+    <div class="yalda-top-trim" aria-hidden="true">
+      <svg class="yalda-trim-svg" viewBox="0 0 1200 12" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="yalda-gold-line" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#be123c" stop-opacity="0"/>
+            <stop offset="18%" stop-color="#e11d48" stop-opacity="0.85"/>
+            <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.95"/>
+            <stop offset="82%" stop-color="#e11d48" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#be123c" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Luxury double Persian filigree hairline -->
+        <line x1="0" y1="2" x2="1200" y2="2" stroke="url(#yalda-gold-line)" stroke-width="1.6"/>
+        <line x1="60" y1="6" x2="1140" y2="6" stroke="url(#yalda-gold-line)" stroke-width="0.65" stroke-dasharray="6 8" opacity="0.7"/>
+        <!-- Subtle Persian 4-point diamond stars along the trim -->
+        ${stars.map((x, idx) => `
+          <g class="yalda-trim-star ${idx % 2 === 0 ? 'xmas-bulb-a' : 'xmas-bulb-b'}" transform="translate(${x} 6)">
+            <path d="M0 -4.5 L1.3 -1.3 L4.5 0 L1.3 1.3 L0 4.5 L-1.3 1.3 L-4.5 0 L-1.3 -1.3 Z" fill="${idx % 2 === 0 ? '#fde047' : '#f43f5e'}"/>
+          </g>
+        `).join('')}
+      </svg>
+    </div>
+  `;
+}
 
 const SANTA_HAT_SVG = `
   <svg viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -191,6 +254,72 @@ function renderChristmasLightsGarland() {
 function initChristmasEffects() {
   const root = document.documentElement;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  // Yalda Night Theme (Dec 20-21): Ruby Pomegranate & Candlelight Gold
+  if (christmasState.isYalda) {
+    root.classList.remove('theme-christmas');
+    root.classList.add('theme-yalda');
+    document.getElementById('xmas-snow-layer')?.remove();
+    if (themeMeta) themeMeta.setAttribute('content', '#14080c');
+
+    if (!document.getElementById('yalda-ambient-layer')) {
+      const layer = document.createElement('div');
+      layer.id = 'yalda-ambient-layer';
+      layer.className = 'yalda-ambient-layer';
+      layer.setAttribute('aria-hidden', 'true');
+
+      const SEED_SVG = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C9 1 16.5 9.2 16.5 14.2C16.5 18.4 13.1 21 9 21C4.9 21 1.5 18.4 1.5 14.2C1.5 9.2 9 1 9 1Z" fill="currentColor"/><ellipse cx="6.8" cy="12.5" rx="1.8" ry="3.2" transform="rotate(-16 6.8 12.5)" fill="#fecdd3" opacity="0.58"/></svg>`;
+      const SPARK_SVG = `<svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 0L11.7 8.3L20 10L11.7 11.7L10 20L8.3 11.7L0 10L8.3 8.3Z"/></svg>`;
+
+      const isMobile = window.innerWidth < 640;
+      const count = isMobile ? 26 : 42;
+      const frag = document.createDocumentFragment();
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        const mod = i % 5;
+        let kind = 'ember';
+        if (mod === 0 || mod === 2) kind = 'seed';
+        else if (mod === 1) kind = 'spark';
+
+        el.className = `yalda-particle yalda-${kind}`;
+        const x = ((i * 61.8034 + 9) % 96) + 2;
+        const dur = kind === 'seed' ? 12 + (i % 5) * 2.2 : 10 + (i % 6) * 2.0;
+        const delay = -((i * 1.43) % dur);
+        const drift = (i % 2 === 0 ? 1 : -1) * (14 + (i % 5) * 7);
+        const rot = (i % 2 === 0 ? 1 : -1) * (90 + (i % 4) * 55);
+
+        let size, alpha;
+        if (kind === 'seed') {
+          size = 9 + (i % 4) * 2;
+          alpha = 0.62 + (i % 3) * 0.12;
+          el.innerHTML = SEED_SVG;
+        } else if (kind === 'spark') {
+          size = 7 + (i % 4) * 1.6;
+          alpha = 0.56 + (i % 3) * 0.14;
+          el.innerHTML = SPARK_SVG;
+        } else {
+          size = 3.2 + (i % 4) * 1.1;
+          alpha = 0.42 + (i % 3) * 0.15;
+        }
+
+        el.style.setProperty('--x', `${x.toFixed(2)}%`);
+        el.style.setProperty('--size', `${size.toFixed(1)}px`);
+        el.style.setProperty('--dur', `${dur.toFixed(1)}s`);
+        el.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+        el.style.setProperty('--drift', `${drift}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--alpha', `${alpha.toFixed(2)}`);
+        frag.appendChild(el);
+      }
+      layer.appendChild(frag);
+      document.body.appendChild(layer);
+    }
+    return;
+  }
+
+  root.classList.remove('theme-yalda');
+  document.getElementById('yalda-ambient-layer')?.remove();
 
   if (!christmasState.isActive) {
     root.classList.remove('theme-christmas');
@@ -672,11 +801,12 @@ function renderApp() {
   const trayCount = getTrayTotalCount();
   const openStatus = getRestaurantOpenStatus();
   const isXmas = christmasState.isActive;
+  const isYalda = christmasState.isYalda;
 
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
     <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
-      ${isXmas ? renderChristmasLightsGarland() : ''}
+      ${isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
       <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         <!-- Logo & Title -->
@@ -694,8 +824,8 @@ function renderApp() {
               <span>${restaurant.brandTitle}</span>
               <span id="header-status-dot" class="w-2 h-2 rounded-full ${openStatus.dotClass} flex-shrink-0" title="${openStatus.text}"></span>
             </div>
-            <div class="text-[10px] sm:text-[11px] md:text-xs text-amber-400 font-medium truncate hidden sm:block">
-              ${isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
+            <div class="text-[10px] sm:text-[11px] md:text-xs ${isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
+              ${isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
             </div>
           </div>
         </a>
@@ -827,7 +957,7 @@ function renderApp() {
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
       <!-- Hero Section (Clean & Responsive: 2 cols on Desktop, NO duplicate call/snapp buttons) -->
-      <section class="relative rounded-3xl overflow-hidden glass-card ${isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
+      <section class="relative rounded-3xl overflow-hidden glass-card ${isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
           
           <!-- Hero Text & Concept Info (7 cols on desktop, RTL Right) -->
@@ -848,7 +978,7 @@ function renderApp() {
 
             <!-- Big Title -->
             <h1 class="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mb-2.5">
-              ${isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
+              ${isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
             </h1>
             
             <p class="text-zinc-300 text-xs sm:text-sm lg:text-base leading-relaxed font-light max-w-2xl">
@@ -895,13 +1025,17 @@ function renderApp() {
 
           <!-- 3D Burger Artwork Showcase (5 cols on desktop, Left Side) -->
           <div class="md:col-span-5 order-1 md:order-2">
-            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${isXmas ? 'border-amber-400/25' : 'border-white/[0.1]'} aspect-[16/10] md:aspect-square bg-black group">
+            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda) ? 'border-amber-400/25' : 'border-white/[0.1]'} aspect-[16/10] md:aspect-square bg-black group">
               <img 
                 src="/images/atish-hero-3d.jpg" 
                 alt="کانسپت سه بعدی آتیش برگر"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
-              ${isXmas ? `
+              ${isYalda ? `
+                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-rose-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
+                  🍉 ویژه بلندترین شب سال
+                </div>
+              ` : isXmas ? `
                 <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-600/85 border border-amber-300/45 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
                   🎄 ویژه شب‌های زمستانی
                 </div>
@@ -982,8 +1116,8 @@ function renderApp() {
           <!-- Column 1: Brand & Bio -->
           <div>
             <div class="flex items-center gap-2.5 mb-2.5">
-              <div class="w-9 h-9 rounded-xl ${isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
-                ${isXmas ? '🎄' : '🔥'}
+              <div class="w-9 h-9 rounded-xl ${isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
+                ${isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
               </div>
               <div>
                 <h3 class="text-sm md:text-base font-black text-white">${restaurant.brandTitle}</h3>
@@ -1489,12 +1623,100 @@ function setupEventListeners() {
     }
   }, 30000);
 
-  // Smooth, GPU-only Crunchy Chicken Drop + Crumb Splash (Mascot-free, delayed 350ms after paint for zero lag)
-  const shouldPlayCrunchyDrop =
+  // Intro Animation:
+  // - On Yalda Night (Dec 20-21): Center Pomegranate vibrates -> explodes -> ruby seeds splash -> vanishes!
+  // - Otherwise: Smooth GPU-only Crunchy Chicken Drop + Crumb Splash
+  const canPlayIntro =
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-  if (shouldPlayCrunchyDrop) {
+  if (canPlayIntro && christmasState.isYalda) {
+    setTimeout(() => {
+      document.getElementById('yalda-pomegranate-boom')?.remove();
+
+      const stage = document.createElement('div');
+      stage.id = 'yalda-pomegranate-boom';
+      stage.className = 'yalda-boom-stage';
+      stage.setAttribute('aria-hidden', 'true');
+
+      const seedSvg = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C9 1 16.5 9.2 16.5 14.2C16.5 18.4 13.1 21 9 21C4.9 21 1.5 18.4 1.5 14.2C1.5 9.2 9 1 9 1Z" fill="url(#ys-g)"/><ellipse cx="6.8" cy="12.5" rx="1.9" ry="3.3" transform="rotate(-16 6.8 12.5)" fill="#ffe4e6" opacity="0.65"/><defs><radialGradient id="ys-g" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#fb7185"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></radialGradient></defs></svg>`;
+
+      // 20 glossy ruby pomegranate seeds bursting 360 degrees
+      const seedsHtml = Array.from({ length: 20 }, (_, i) => {
+        const angle = (i / 20) * Math.PI * 2 + (i % 3) * 0.14;
+        const dist = 105 + (i % 4) * 44;
+        const dx = Math.round(Math.cos(angle) * dist);
+        const dy = Math.round(Math.sin(angle) * dist - 34);
+        const s = 11 + (i % 4) * 3;
+        const h = Math.round(s * 1.24);
+        const rot = (i % 2 === 0 ? 1 : -1) * (120 + (i % 5) * 45);
+        const dur = (0.78 + (i % 4) * 0.09).toFixed(2);
+        const delay = (1.23 + (i % 3) * 0.025).toFixed(3);
+        return `<span class="yalda-splash-seed" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sh:${h}px; --srot:${rot}deg; --sdur:${dur}s; --sdelay:${delay}s;">${seedSvg}</span>`;
+      }).join('');
+
+      // 14 ruby juice & gold sparkle droplets
+      const dropColors = ['#e11d48', '#f43f5e', '#be123c', '#fbbf24', '#fda4af'];
+      const dropsHtml = Array.from({ length: 14 }, (_, i) => {
+        const angle = ((i + 0.5) / 14) * Math.PI * 2;
+        const dist = 80 + (i % 3) * 52;
+        const dx = Math.round(Math.cos(angle) * dist);
+        const dy = Math.round(Math.sin(angle) * dist - 28);
+        const s = 5 + (i % 4) * 2;
+        const dur = (0.68 + (i % 3) * 0.08).toFixed(2);
+        const delay = (1.24 + (i % 3) * 0.02).toFixed(3);
+        const col = dropColors[i % dropColors.length];
+        return `<span class="yalda-splash-drop" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sc:${col}; --sdur:${dur}s; --sdelay:${delay}s;"></span>`;
+      }).join('');
+
+      // Sculpted 3D ruby pomegranate fruit SVG
+      const fruitSvg = `
+        <svg class="yalda-pom-fruit" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="yalda-fruit-body" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#fb7185"/>
+              <stop offset="28%" stop-color="#e11d48"/>
+              <stop offset="72%" stop-color="#9f1239"/>
+              <stop offset="100%" stop-color="#4c0519"/>
+            </radialGradient>
+            <linearGradient id="yalda-crown-g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          <!-- Crown / Calyx -->
+          <path d="M55 34 L50 16 L62 25 L70 11 L78 25 L90 16 L85 34 Z" fill="url(#yalda-crown-g)" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Main glossy ruby fruit body -->
+          <path d="M70 30 C102 30 120 52 120 80 C120 109 98 128 70 128 C42 128 20 109 20 80 C20 52 38 30 70 30 Z" fill="url(#yalda-fruit-body)" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.65"/>
+          <!-- Glossy specular highlight -->
+          <ellipse cx="48" cy="60" rx="14" ry="22" transform="rotate(-24 48 60)" fill="#ffe4e6" opacity="0.34"/>
+          <ellipse cx="43" cy="52" rx="5" ry="9" transform="rotate(-24 43 52)" fill="#ffffff" opacity="0.55"/>
+          <!-- Subtle ruby crack lines glowing right before explosion -->
+          <path d="M70 46 L66 64 L78 76 L72 95" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+          <path d="M78 76 L92 84" stroke="#fde047" stroke-width="1.4" stroke-linecap="round" opacity="0.45"/>
+        </svg>
+      `;
+
+      stage.innerHTML = `
+        <div class="yalda-boom-core">
+          <div class="yalda-boom-ring"></div>
+          ${dropsHtml}
+          ${seedsHtml}
+          ${fruitSvg}
+        </div>
+      `;
+      document.body.appendChild(stage);
+
+      const cleanupTimer = setTimeout(() => {
+        stage.remove();
+      }, 2450);
+
+      window.addEventListener('offline', () => {
+        clearTimeout(cleanupTimer);
+        stage.remove();
+      }, { once: true });
+    }, 350);
+  } else if (canPlayIntro) {
     setTimeout(() => {
       document.getElementById('atish-crunchy-drop-stage')?.remove();
 

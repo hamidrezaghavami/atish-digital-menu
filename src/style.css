@@ -618,6 +618,363 @@ html.theme-christmas .mascot-bubble {
 }
 
 /* =========================================================================
+   ATISH YEARLY YALDA NIGHT THEME (Auto-Active: Dec 20 – Dec 21, Asia/Tehran)
+   Ruby Pomegranate & Candlelight Gold: Deep Wine, Glowing Ruby & Warm Gold
+   ========================================================================= */
+html.theme-yalda body {
+  background-color: #12070b;
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -10%, rgba(190, 18, 60, 0.30), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 15% 18%, rgba(136, 19, 55, 0.26), transparent 60%),
+    radial-gradient(ellipse 60% 42% at 85% 22%, rgba(245, 158, 11, 0.16), transparent 60%);
+  background-attachment: scroll;
+}
+
+html.theme-yalda #app {
+  position: relative;
+  z-index: 1;
+}
+
+html.theme-yalda .glass-header {
+  background: rgba(22, 9, 14, 0.92);
+  border-bottom-color: rgba(251, 191, 36, 0.26);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(190, 18, 60, 0.18);
+}
+
+html.theme-yalda .yalda-hero-card {
+  position: relative;
+  border-color: rgba(225, 29, 72, 0.38) !important;
+  box-shadow:
+    0 20px 50px -15px rgba(0, 0, 0, 0.78),
+    0 0 40px -10px rgba(225, 29, 72, 0.30),
+    inset 0 1px 0 rgba(253, 224, 71, 0.18);
+}
+
+html.theme-yalda .yalda-hero-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 5%, #be123c 24%, #fbbf24 50%, #e11d48 76%, transparent 95%);
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html.theme-yalda .text-gradient-fire {
+  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 38%, #f43f5e 82%, #fda4af 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html.theme-yalda .sticky-category-nav {
+  top: calc(var(--header-height, 64px) + 10px);
+  margin-inline: 0 !important;
+  padding: 0.55rem 0.75rem !important;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(251, 191, 36, 0.25) !important;
+  background: linear-gradient(
+    135deg,
+    rgba(36, 12, 22, 0.80) 0%,
+    rgba(24, 10, 16, 0.82) 52%,
+    rgba(38, 16, 20, 0.80) 100%
+  ) !important;
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.68),
+    0 0 26px -8px rgba(225, 29, 72, 0.28),
+    inset 0 1px 0 rgba(253, 224, 71, 0.14);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  html.theme-yalda .sticky-category-nav {
+    border-radius: 1.5rem;
+    padding: 0.625rem 0.875rem !important;
+  }
+}
+
+html.theme-yalda .sticky-category-nav::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgba(225, 29, 72, 0.8) 26%,
+    rgba(251, 191, 36, 0.88) 50%,
+    rgba(190, 18, 60, 0.8) 74%,
+    transparent 94%
+  );
+  pointer-events: none;
+}
+
+html.theme-yalda .sticky-category-nav .cat-btn:not(.cat-btn-active) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(253, 224, 71, 0.10) !important;
+  color: #f4e8ec !important;
+  border-radius: 0.85rem;
+}
+
+html.theme-yalda .sticky-category-nav .cat-btn:not(.cat-btn-active):hover {
+  background: rgba(225, 29, 72, 0.20) !important;
+  border-color: rgba(251, 191, 36, 0.40) !important;
+  color: #ffffff !important;
+}
+
+html.theme-yalda .cat-btn.cat-btn-active {
+  background: linear-gradient(135deg, #be123c 0%, #e11d48 52%, #d97706 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(253, 224, 71, 0.55) !important;
+  border-radius: 0.85rem;
+  box-shadow:
+    0 6px 22px rgba(225, 29, 72, 0.44),
+    0 0 14px rgba(251, 191, 36, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+}
+
+html.theme-yalda .contact-nav {
+  background: rgba(24, 9, 15, 0.95);
+  border-color: rgba(251, 191, 36, 0.26);
+}
+
+.yalda-top-trim {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.yalda-trim-svg {
+  width: 100%;
+  height: 12px;
+  display: block;
+}
+
+.yalda-trim-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-yalda .xmas-bulb-a {
+    animation: xmasWarmTwinkle 4.0s ease-in-out infinite;
+  }
+  html.theme-yalda .xmas-bulb-b {
+    animation: xmasWarmTwinkle 4.6s ease-in-out 1.3s infinite;
+  }
+  html.theme-yalda .xmas-bulb-c {
+    animation: xmasWarmTwinkle 5.2s ease-in-out 2.4s infinite;
+  }
+}
+
+/* Yalda Floating Pomegranate Seeds & Candle Sparks Layer (GPU-only, behind cards) */
+.yalda-ambient-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+}
+
+.yalda-particle {
+  position: absolute;
+  top: -20px;
+  left: var(--x, 50%);
+  width: var(--size, 8px);
+  height: var(--size, 8px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.yalda-particle svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.yalda-seed {
+  color: #e11d48;
+}
+
+.yalda-spark {
+  color: #fde047;
+}
+
+.yalda-ember {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.95) 0%, rgba(245, 158, 11, 0.55) 55%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-yalda .yalda-particle {
+    animation: yaldaDrift var(--dur, 12s) linear var(--delay, 0s) infinite;
+  }
+}
+
+@keyframes yaldaDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  10% {
+    opacity: var(--alpha, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--drift, 18px), 52vh, 0) rotate(calc(var(--rot, 140deg) * 0.5));
+  }
+  90% {
+    opacity: var(--alpha, 0.62);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--drift, 18px) * -0.4), 106vh, 0) rotate(var(--rot, 140deg));
+  }
+}
+
+/* =========================================================================
+   YALDA POMEGRANATE CENTER VIBRATE -> EXPLODE -> SEED SPLASH (GPU-ONLY)
+   ========================================================================= */
+.yalda-boom-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  contain: strict;
+}
+
+.yalda-boom-core {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.yalda-pom-fruit {
+  width: 112px;
+  height: 112px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: yaldaPomVibrateBoom 1.38s linear forwards;
+}
+
+@media (min-width: 768px) {
+  .yalda-pom-fruit {
+    width: 132px;
+    height: 132px;
+  }
+}
+
+/* Pop in -> build intense vibration & swell -> BOOM disappear */
+@keyframes yaldaPomVibrateBoom {
+  0%   { opacity: 0; transform: scale(0.25) rotate(-12deg); }
+  16%  { opacity: 1; transform: scale(1.06) rotate(4deg); }
+  24%  { opacity: 1; transform: scale(1) rotate(0deg); }
+  /* Gentle tremor */
+  32%  { opacity: 1; transform: translate3d(-2px, 1px, 0) scale(1.02) rotate(-2deg); }
+  38%  { opacity: 1; transform: translate3d(3px, -1px, 0) scale(1.03) rotate(2.5deg); }
+  44%  { opacity: 1; transform: translate3d(-3px, -2px, 0) scale(1.05) rotate(-3deg); }
+  50%  { opacity: 1; transform: translate3d(4px, 2px, 0) scale(1.06) rotate(3.5deg); }
+  /* Faster & harder vibration + swelling pressure */
+  56%  { opacity: 1; transform: translate3d(-5px, 2px, 0) scale(1.09) rotate(-5deg); }
+  61%  { opacity: 1; transform: translate3d(6px, -3px, 0) scale(1.11) rotate(5.5deg); }
+  66%  { opacity: 1; transform: translate3d(-7px, -2px, 0) scale(1.13) rotate(-6.5deg); }
+  71%  { opacity: 1; transform: translate3d(7px, 3px, 0) scale(1.15) rotate(7deg); }
+  76%  { opacity: 1; transform: translate3d(-8px, 3px, 0) scale(1.18) rotate(-8deg); }
+  81%  { opacity: 1; transform: translate3d(8px, -4px, 0) scale(1.21) rotate(8.5deg); }
+  86%  { opacity: 1; transform: translate3d(-6px, -4px, 0) scale(1.25) rotate(-6deg); }
+  /* BOOM! Burst flash & vanish */
+  93%  { opacity: 0.95; transform: scale(1.42) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.75) rotate(0deg); }
+}
+
+/* Expanding ruby-gold shockwave ring on explosion */
+.yalda-boom-ring {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 9999px;
+  border: 3px solid rgba(251, 191, 36, 0.85);
+  background: radial-gradient(circle, rgba(225, 29, 72, 0.45) 0%, rgba(225, 29, 72, 0) 70%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: yaldaRingPop 0.52s cubic-bezier(0.16, 1, 0.3, 1) 1.24s forwards;
+}
+
+@keyframes yaldaRingPop {
+  0%   { opacity: 0.95; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* 32 glossy ruby pomegranate seeds & juice droplets bursting 360° with gravity */
+.yalda-splash-seed {
+  position: absolute;
+  width: var(--ss, 13px);
+  height: var(--sh, 16px);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: yaldaSeedBurst var(--sdur, 0.92s) linear var(--sdelay, 1.24s) forwards;
+}
+
+.yalda-splash-seed svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.yalda-splash-drop {
+  position: absolute;
+  width: var(--ss, 8px);
+  height: var(--ss, 8px);
+  border-radius: 9999px;
+  background: var(--sc, #e11d48);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: yaldaSeedBurst var(--sdur, 0.82s) linear var(--sdelay, 1.24s) forwards;
+}
+
+@keyframes yaldaSeedBurst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.35);
+    animation-timing-function: cubic-bezier(0.16, 0.9, 0.3, 1);
+  }
+  10% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(calc(var(--sdx, 120px) * 0.78), var(--sdy, -100px), 0) rotate(var(--srot, 160deg)) scale(1.05);
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.85, 0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sdx, 120px), calc(var(--sdy, -100px) + 125px), 0) rotate(calc(var(--srot, 160deg) * 1.6)) scale(0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yalda-boom-stage {
+    display: none !important;
+  }
+}
+
+/* =========================================================================
    ATISH SPIN-THE-WHEEL HERO PROMO BOX & INTERACTIVE WHEEL MODAL
    ========================================================================= */
 .spin-hero-box {
