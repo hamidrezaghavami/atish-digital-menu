@@ -957,8 +957,8 @@ function renderApp() {
 
         <!-- Desktop Persistent Search Bar (Visible on md and up) -->
         <div class="hidden md:flex flex-1 max-w-md mx-4">
-          <div class="relative w-full">
-            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
+          <div class="atish-search-aurora relative w-full rounded-full overflow-hidden">
+            <span class="z-[2] absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
               ${ICONS.search}
             </span>
             <input 
@@ -966,11 +966,11 @@ function renderApp() {
               id="desktop-search-input" 
               value="${searchQuery}"
               placeholder="جستجوی سریع (پیتزا، برگر، پپرونی، استیک...)" 
-              class="w-full bg-[#18181c] border border-white/[0.1] hover:border-amber-500/40 text-white text-xs rounded-xl pr-10 pl-9 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 placeholder-zinc-500 transition shadow-inner"
+              class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.12] hover:border-amber-500/40 text-white text-xs rounded-full pr-10 pl-9 py-2.5 focus:outline-none placeholder-zinc-500 transition shadow-inner"
             />
             <button 
               id="clear-desktop-search-btn" 
-              class="${searchQuery ? '' : 'hidden'} absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 hover:text-white"
+              class="${searchQuery ? '' : 'hidden'} z-[2] absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 hover:text-white"
               aria-label="پاک کردن جستجو"
             >
               ${ICONS.close}
@@ -1057,8 +1057,8 @@ function renderApp() {
 
       <!-- Mobile Expandable Search Input -->
       <div id="search-container" class="${searchActive ? '' : 'hidden'} md:hidden w-full max-w-md mx-auto pt-3">
-        <div class="relative">
-          <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
+        <div class="atish-search-aurora relative rounded-full overflow-hidden">
+          <span class="z-[2] absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
             ${ICONS.search}
           </span>
           <input 
@@ -1066,11 +1066,11 @@ function renderApp() {
             id="menu-search-input" 
             value="${searchQuery}"
             placeholder="جستجوی پیتزا، برگر، ساندویچ، سوخاری..." 
-            class="w-full bg-[#18181c] border border-amber-500/50 text-white text-xs rounded-xl pr-10 pl-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 placeholder-zinc-500 shadow-inner"
+            class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.12] text-white text-xs rounded-full pr-10 pl-9 py-2.5 focus:outline-none placeholder-zinc-500 shadow-inner"
           />
           <button 
             id="clear-search-btn" 
-            class="${searchQuery ? '' : 'hidden'} absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 hover:text-white"
+            class="${searchQuery ? '' : 'hidden'} z-[2] absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 hover:text-white"
           >
             ${ICONS.close}
           </button>

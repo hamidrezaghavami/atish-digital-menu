@@ -155,9 +155,12 @@
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
+  overflow: hidden;
 }
 
 .contact-nav-inner {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
@@ -1349,6 +1352,121 @@ html.theme-nowruz .contact-nav {
 @media (prefers-reduced-motion: reduce) {
   .nowruz-gate-stage {
     display: none !important;
+  }
+}
+
+/* =========================================================================
+   APPLE-INTELLIGENCE STYLE SUBTLE AURORA GLOW (ALL 4 THEMES)
+   ========================================================================= */
+:root {
+  /* Normal Atish Fire Theme (Default) */
+  --aurora-c1: rgba(245, 158, 11, 0.58);
+  --aurora-c2: rgba(249, 115, 22, 0.68);
+  --aurora-c3: rgba(220, 38, 38, 0.64);
+  --aurora-r1: rgba(251, 191, 36, 0.88);
+  --aurora-r2: rgba(251, 146, 60, 0.94);
+  --aurora-r3: rgba(248, 113, 113, 0.88);
+}
+
+html.theme-christmas {
+  --aurora-c1: rgba(22, 163, 74, 0.55);
+  --aurora-c2: rgba(251, 191, 36, 0.65);
+  --aurora-c3: rgba(239, 68, 68, 0.65);
+  --aurora-r1: rgba(74, 222, 128, 0.85);
+  --aurora-r2: rgba(253, 224, 71, 0.92);
+  --aurora-r3: rgba(248, 113, 113, 0.88);
+}
+
+html.theme-yalda {
+  --aurora-c1: rgba(190, 18, 60, 0.65);
+  --aurora-c2: rgba(251, 191, 36, 0.65);
+  --aurora-c3: rgba(244, 63, 94, 0.68);
+  --aurora-r1: rgba(244, 63, 94, 0.90);
+  --aurora-r2: rgba(253, 224, 71, 0.92);
+  --aurora-r3: rgba(251, 113, 133, 0.90);
+}
+
+html.theme-nowruz {
+  --aurora-c1: rgba(20, 184, 166, 0.62);
+  --aurora-c2: rgba(251, 191, 36, 0.64);
+  --aurora-c3: rgba(244, 114, 182, 0.64);
+  --aurora-r1: rgba(45, 212, 191, 0.90);
+  --aurora-r2: rgba(253, 224, 71, 0.92);
+  --aurora-r3: rgba(249, 168, 212, 0.90);
+}
+
+.contact-nav::before,
+.contact-nav::after,
+.atish-search-aurora::before,
+.atish-search-aurora::after {
+  content: '';
+  position: absolute;
+  left: -30%;
+  bottom: 0;
+  width: 58%;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+  animation: atishSearchAuroraGlide 6.4s ease-in-out infinite alternate;
+}
+
+/* Soft upward diffused shadow-glow inside the dark glass pill */
+.contact-nav::before,
+.atish-search-aurora::before {
+  height: 32px;
+  bottom: -10px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--aurora-c1) 26%,
+    var(--aurora-c2) 50%,
+    var(--aurora-c3) 74%,
+    transparent 100%
+  );
+  filter: blur(16px);
+  opacity: 0.46;
+  transition: opacity 0.25s ease;
+}
+
+/* Whisper-soft hairline along the bottom rim */
+.contact-nav::after,
+.atish-search-aurora::after {
+  height: 1.5px;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--aurora-r1) 24%,
+    var(--aurora-r2) 50%,
+    var(--aurora-r3) 76%,
+    transparent 100%
+  );
+  opacity: 0.56;
+  transition: opacity 0.25s ease;
+}
+
+.atish-search-aurora:focus-within::before {
+  opacity: 0.68;
+  animation-duration: 4.2s;
+}
+
+.atish-search-aurora:focus-within::after {
+  opacity: 0.78;
+  animation-duration: 4.2s;
+}
+
+@keyframes atishSearchAuroraGlide {
+  0%   { transform: translate3d(-8%, 0, 0); }
+  100% { transform: translate3d(135%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-nav::before,
+  .contact-nav::after,
+  .atish-search-aurora::before,
+  .atish-search-aurora::after {
+    animation: none;
+    left: 14%;
   }
 }
 
