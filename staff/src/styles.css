@@ -313,8 +313,11 @@ input:is(:user-invalid, .user-invalid-fallback) {
 }
 
 .sidebar {
+  position: -webkit-sticky;
   position: sticky;
   top: 0;
+  align-self: start;
+  height: 100vh;
   height: 100dvh;
   background: var(--sidebar);
   border-left: 1px solid var(--border);
@@ -2080,7 +2083,7 @@ dialog::backdrop {
    ========================================================= */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .mobile-tabs {
