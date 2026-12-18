@@ -2127,6 +2127,51 @@ function setupEventListeners() {
         stage.remove();
       }, { once: true });
     }, 350);
+  } else if (canPlayIntro) {
+    // Cinematic Atish Fire Ignition & Reveal (Normal & Christmas) — 100% GPU, ~3.3s, zero extra assets
+    document.getElementById('atish-fire-intro')?.remove();
+
+    const stage = document.createElement('div');
+    stage.id = 'atish-fire-intro';
+    stage.className = 'atish-fire-stage';
+    stage.setAttribute('aria-hidden', 'true');
+
+    const emberColors = ['#fde047', '#fbbf24', '#fb923c', '#f97316', '#ef4444'];
+    const embersHtml = Array.from({ length: 24 }, (_, i) => {
+      const left = Math.round(4 + ((i * 37) % 92));
+      const size = 2.5 + (i % 4) * 1.4;
+      const drift = (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 14);
+      const delay = ((i % 7) * 0.17).toFixed(2);
+      const dur = (2.15 + (i % 4) * 0.30).toFixed(2);
+      const col = emberColors[i % emberColors.length];
+      return `<span class="atish-fire-ember" style="--ex:${left}%; --es:${size}px; --edx:${drift}px; --edelay:${delay}s; --edur:${dur}s; --ec:${col};"></span>`;
+    }).join('');
+
+    stage.innerHTML = `
+      <div class="atish-fire-veil"></div>
+      <div class="atish-fire-glow-floor"></div>
+      <div class="atish-fire-wave atish-fire-wave-1"></div>
+      <div class="atish-fire-wave atish-fire-wave-2"></div>
+      <div class="atish-fire-wave atish-fire-wave-3"></div>
+      <div class="atish-fire-embers">${embersHtml}</div>
+      <div class="atish-fire-core">
+        <div class="atish-fire-aura"></div>
+        <div class="atish-fire-ring atish-fire-ring-1"></div>
+        <div class="atish-fire-ring atish-fire-ring-2"></div>
+        <img src="${logoImg}" alt="" class="atish-fire-logo" draggable="false" />
+        <div class="atish-fire-wordmark" dir="ltr">ATISH</div>
+      </div>
+    `;
+    document.body.appendChild(stage);
+
+    const cleanupTimer = setTimeout(() => {
+      stage.remove();
+    }, 3600);
+
+    window.addEventListener('offline', () => {
+      clearTimeout(cleanupTimer);
+      stage.remove();
+    }, { once: true });
   }
 
   // Calm Side Mascot: delivers 3 theme-aware messages, then cleanly fades away
