@@ -2133,3 +2133,51 @@ html.theme-valentine article[data-id="ap-2"] {
     display: none !important;
   }
 }
+
+/* =========================================================================
+   THEME-AWARE DESKTOP HEADER PRIMARY CTA & SEARCH FOCUS (ALL 5 THEMES)
+   (Normal & Christmas keep the approved warm Atish amber-gold CTA)
+   ========================================================================= */
+@media (min-width: 768px) {
+  html.theme-yalda .header-tray-cta {
+    background: linear-gradient(135deg, #be123c 0%, #e11d48 56%, #d97706 100%) !important;
+    border-color: rgba(253, 224, 71, 0.55) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 20px -4px rgba(225, 29, 72, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  html.theme-yalda .header-tray-cta #header-tray-badge {
+    background-color: #ffffff !important;
+    color: #9f1239 !important;
+  }
+  html.theme-yalda #desktop-search-input:focus {
+    border-color: rgba(244, 63, 94, 0.55) !important;
+  }
+
+  html.theme-nowruz .header-tray-cta {
+    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 52%, #d97706 100%) !important;
+    border-color: rgba(253, 224, 71, 0.52) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 20px -4px rgba(20, 184, 166, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  html.theme-nowruz .header-tray-cta #header-tray-badge {
+    background-color: #ffffff !important;
+    color: #0f766e !important;
+  }
+  html.theme-nowruz #desktop-search-input:focus {
+    border-color: rgba(45, 212, 191, 0.55) !important;
+  }
+
+  html.theme-valentine .header-tray-cta {
+    background: linear-gradient(135deg, #9333ea 0%, #db2777 56%, #f472b6 100%) !important;
+    border-color: rgba(251, 207, 232, 0.58) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 20px -4px rgba(219, 39, 119, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  html.theme-valentine .header-tray-cta #header-tray-badge {
+    background-color: #ffffff !important;
+    color: #9d174d !important;
+  }
+  html.theme-valentine #desktop-search-input:focus {
+    border-color: rgba(244, 114, 182, 0.55) !important;
+  }
+}

@@ -1041,12 +1041,12 @@ function renderApp() {
 
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
-    <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
+    <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3 ${isValentine || isNowruz || isYalda || isXmas ? 'md:pt-4' : 'md:py-3.5'} md:pb-3.5">
       ${isValentine ? renderValentineTopTrim() : isNowruz ? renderNowruzTopTrim() : isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
-      <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-3 md:grid md:grid-cols-[1fr_minmax(280px,460px)_1fr] md:items-center md:gap-6">
         
         <!-- Logo & Title -->
-        <a href="#" id="header-logo-link" class="flex items-center gap-2 min-w-0" title="آتیش">
+        <a href="#" id="header-logo-link" class="flex items-center gap-2.5 min-w-0 md:justify-self-start" title="آتیش">
           <div class="xmas-logo-wrap w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0">
             <img 
               src="${logoImg}" 
@@ -1056,18 +1056,18 @@ function renderApp() {
             ${isXmas ? `<span class="xmas-santa-hat z-[2]">${SANTA_HAT_SVG}</span>` : ''}
           </div>
           <div class="flex flex-col text-right min-w-0">
-            <div class="text-xs sm:text-sm md:text-base font-black text-white tracking-tight flex items-center gap-1.5 truncate">
+            <div class="text-xs sm:text-sm md:text-[15px] font-black text-white tracking-tight flex items-center gap-1.5 truncate leading-snug">
               <span>${restaurant.brandTitle}</span>
               <span id="header-status-dot" class="w-2 h-2 rounded-full ${openStatus.dotClass} flex-shrink-0" title="${openStatus.text}"></span>
             </div>
-            <div class="text-[10px] sm:text-[11px] md:text-xs ${isValentine ? 'text-pink-200' : isNowruz ? 'text-teal-200' : isYalda ? 'text-rose-200' : 'text-amber-400'} font-medium truncate hidden sm:block">
+            <div class="text-[10px] sm:text-[11px] ${isValentine ? 'text-pink-200/90' : isNowruz ? 'text-teal-200/90' : isYalda ? 'text-rose-200/90' : 'text-amber-400/90'} font-medium truncate hidden sm:block leading-tight mt-0.5">
               ${isValentine ? christmasState.valentineGreeting : isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
             </div>
           </div>
         </a>
 
-        <!-- Desktop Persistent Search Bar (Visible on md and up) -->
-        <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <!-- Desktop Persistent Search Bar (Centered on md and up) -->
+        <div class="hidden md:flex w-full">
           <div class="atish-search-aurora relative w-full rounded-full overflow-hidden">
             <span class="z-[2] absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
               ${ICONS.search}
@@ -1077,7 +1077,7 @@ function renderApp() {
               id="desktop-search-input" 
               value="${searchQuery}"
               placeholder="جستجوی سریع (پیتزا، برگر، پپرونی، استیک...)" 
-              class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.12] hover:border-amber-500/40 text-white text-xs rounded-full pr-10 pl-9 py-2.5 focus:outline-none placeholder-zinc-500 transition shadow-inner"
+              class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.11] hover:border-white/[0.2] focus:border-amber-400/40 text-white text-xs rounded-full pr-10 pl-9 h-10 focus:outline-none placeholder-zinc-500 transition shadow-inner"
             />
             <button 
               id="clear-desktop-search-btn" 
@@ -1090,51 +1090,52 @@ function renderApp() {
         </div>
 
         <!-- Header Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 md:justify-self-end">
           
-          <!-- Desktop Call Button (021 on left) -->
+          <!-- Desktop Call Button (Minimal glass pill, emerald on hover) -->
           <a 
             href="tel:${restaurant.phone}"
-            class="hidden lg:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-xs font-bold transition flex-shrink-0"
-            title="تماس تلفنی"
+            class="hidden lg:flex items-center gap-1.5 px-3.5 h-9 rounded-full bg-white/[0.04] border border-white/[0.09] text-zinc-200 hover:bg-emerald-500/15 hover:border-emerald-500/35 hover:text-emerald-300 text-xs font-medium transition flex-shrink-0 [&_svg]:w-4 [&_svg]:h-4"
+            title="تماس برای سفارش تلفنی"
+            aria-label="تماس تلفنی ۰۲۱-۲۲۵۶۱۹۴۹"
           >
             ${ICONS.phone}
-            <span class="flex items-center gap-1">
-              <span>سفارش:</span>
-              <span dir="ltr" class="inline-flex items-center tracking-wider font-semibold">
-                <span>۰۲۱</span><span>-</span><span>۲۲۵۶۱۹۴۹</span>
-              </span>
+            <span dir="ltr" class="inline-flex items-center tracking-wider font-semibold text-[11.5px]">
+              <span>۰۲۱</span><span>-</span><span>۲۲۵۶۱۹۴۹</span>
             </span>
           </a>
 
-          <!-- Desktop SnappFood Button -->
+          <!-- Desktop SnappFood Icon Button -->
           <a 
             href="${restaurant.snappfoodUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 hover:bg-pink-500/25 text-xs font-bold transition flex-shrink-0"
+            class="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.09] text-zinc-300 hover:bg-pink-500/15 hover:border-pink-500/35 hover:text-pink-400 transition flex-shrink-0 [&_svg]:w-[17px] [&_svg]:h-[17px]"
             title="سفارش در اسنپ‌فود"
+            aria-label="سفارش در اسنپ‌فود"
           >
             ${ICONS.scooter}
-            <span>اسنپ‌فود</span>
           </a>
 
-          <!-- Desktop Instagram Button -->
+          <!-- Desktop Instagram Icon Button -->
           <a 
             href="${restaurant.instagramUrl || CONFIG.instagramUrl || 'https://instagram.com/atishfood'}"
             target="_blank"
             rel="noopener noreferrer"
-            class="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-pink-400 hover:bg-purple-500/25 text-xs font-bold transition flex-shrink-0"
-            title="صفحه رسمی اینستاگرام آتیش"
+            class="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.09] text-zinc-300 hover:bg-fuchsia-500/15 hover:border-fuchsia-500/35 hover:text-fuchsia-400 transition flex-shrink-0 [&_svg]:w-[16px] [&_svg]:h-[16px]"
+            title="اینستاگرام رسمی آتیش"
+            aria-label="اینستاگرام رسمی آتیش"
           >
             ${ICONS.instagram}
-            <span>اینستاگرام</span>
           </a>
+
+          <!-- Subtle Divider on Desktop -->
+          <span class="hidden md:block w-px h-5 bg-white/[0.1] mx-1" aria-hidden="true"></span>
 
           <!-- PWA Install Button -->
           <button 
             id="btn-install-pwa" 
-            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-xs font-bold transition flex-shrink-0"
+            class="hidden items-center gap-1.5 px-3 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-xs font-bold transition flex-shrink-0"
             title="نصب اپلیکیشن منوی آتیش"
           >
             <span>📲</span>
@@ -1151,15 +1152,15 @@ function renderApp() {
             ${ICONS.search}
           </button>
 
-          <!-- Order Tray (List) Button -->
+          <!-- Order Tray (List) Primary CTA -->
           <button 
             id="open-tray-btn" 
             aria-label="سبد سفارش"
-            class="relative px-2.5 sm:px-3.5 h-9 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-300 hover:text-white flex items-center gap-1.5 text-xs font-bold transition hover:bg-amber-500/30 flex-shrink-0"
+            class="header-tray-cta relative px-2.5 sm:px-3.5 md:px-4 h-9 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-300 hover:text-white md:from-amber-400 md:to-orange-500 md:border-amber-300/60 md:text-zinc-950 md:hover:text-zinc-950 md:shadow-[0_4px_20px_-4px_rgba(245,158,11,0.55)] md:hover:brightness-110 flex items-center gap-1.5 text-xs font-bold md:font-extrabold transition hover:bg-amber-500/30 flex-shrink-0 [&_svg]:w-4 [&_svg]:h-4"
           >
             ${ICONS.tray}
             <span class="text-[11px] sm:text-xs">پیش‌فاکتور</span>
-            <span id="header-tray-badge" class="${trayCount > 0 ? '' : 'hidden'} bg-amber-500 text-black font-black text-[10px] px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+            <span id="header-tray-badge" class="${trayCount > 0 ? '' : 'hidden'} bg-amber-500 text-black md:bg-zinc-950 md:text-amber-300 font-black text-[10px] px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
               ${toPersianDigits(trayCount)}
             </span>
           </button>
