@@ -2440,13 +2440,64 @@ html.theme-valentine .sticky-category-nav::before {
   display: none !important;
 }
 
+/* Full-Width Flush Docked Category Strip (Zero Gap Under Header — Uber Eats / Apple Style) */
+.sticky-category-nav,
 html.theme-christmas .sticky-category-nav,
 html.theme-yalda .sticky-category-nav,
 html.theme-nowruz .sticky-category-nav,
 html.theme-valentine .sticky-category-nav {
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  background: rgba(16, 16, 19, 0.84) !important;
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.68) !important;
+  top: calc(var(--header-height, 60px) - 1px) !important;
+  margin-inline: -1rem !important;
+  padding: 0.55rem 1rem !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65) !important;
+  background: rgba(14, 14, 16, 0.90) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+@media (min-width: 640px) {
+  .sticky-category-nav,
+  html.theme-christmas .sticky-category-nav,
+  html.theme-yalda .sticky-category-nav,
+  html.theme-nowruz .sticky-category-nav,
+  html.theme-valentine .sticky-category-nav {
+    margin-inline: -1.5rem !important;
+    padding: 0.6rem 1.5rem !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sticky-category-nav,
+  html.theme-christmas .sticky-category-nav,
+  html.theme-yalda .sticky-category-nav,
+  html.theme-nowruz .sticky-category-nav,
+  html.theme-valentine .sticky-category-nav {
+    margin-inline: -2rem !important;
+    padding: 0.6rem 2rem !important;
+  }
+}
+
+/* Soft Horizontal Edge Fade Only on Scrollable Pill Strip */
+.sticky-category-nav > div {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  padding-inline: 0.25rem;
+}
+
+/* Softer Inactive Pills */
+.sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-christmas .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-yalda .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-nowruz .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-valentine .sticky-category-nav .cat-btn:not(.cat-btn-active) {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.74) !important;
 }
 
 /* Unified Matte Charcoal Background & Header Across All Seasonal Themes
