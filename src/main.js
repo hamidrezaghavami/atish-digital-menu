@@ -747,63 +747,34 @@ function selectDeliveryNeighborhood(placeId) {
     const isSel = btn.dataset.id === placeId;
     const thisPlace = neighborhoods.find(n => n.id === btn.dataset.id);
     const thisName = thisPlace ? thisPlace.name : '';
-    btn.className = `delivery-chip-btn text-[11px] px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 ${
+    btn.className = `delivery-chip-btn text-[11px] px-3 py-1.5 rounded-full font-semibold transition border whitespace-nowrap ${
       isSel 
-        ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-md shadow-orange-500/30 scale-105' 
-        : 'bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+        ? 'bg-white/[0.16] text-white border-white/[0.34] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]' 
+        : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100'
     }`;
-    btn.innerHTML = `<span>${isSel ? '✓' : '📍'}</span><span>${thisName}</span>`;
+    btn.textContent = thisName;
   });
 
-  // Update dynamic status card
+  // Update pure 1-line Info Table Strip (no duplicate call/snapp button)
   const statusCard = document.getElementById('delivery-status-card');
   if (statusCard) {
-    statusCard.className = `p-4 rounded-2xl border transition-all duration-300 mb-4 ${
-      isDirect 
-        ? 'bg-gradient-to-br from-emerald-950/40 via-[#18181c] to-emerald-950/20 border-emerald-500/40 shadow-lg shadow-emerald-950/30' 
-        : 'bg-gradient-to-br from-pink-950/40 via-[#18181c] to-pink-950/20 border-pink-500/40 shadow-lg shadow-pink-950/30'
-    }`;
+    statusCard.className = 'px-3 py-2.5 min-h-[58px] rounded-xl bg-white/[0.035] border border-white/[0.09] flex items-center justify-between gap-2 transition-all duration-200';
     
     const cardTitle = document.getElementById('delivery-card-title');
     if (cardTitle) cardTitle.textContent = `ارسال به ${place.name}`;
 
     const cardBadge = document.getElementById('delivery-card-badge');
     if (cardBadge) {
-      cardBadge.textContent = place.badge;
-      cardBadge.className = `text-[11px] font-bold px-2.5 py-1 rounded-full ${
+      cardBadge.textContent = place.badge.replace(/[⚡️🛵✨]/g, '').trim();
+      cardBadge.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
         isDirect 
-          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' 
-          : 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+          ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25' 
+          : 'bg-pink-500/12 text-pink-300 border-pink-500/25'
       }`;
     }
 
     const cardTime = document.getElementById('delivery-card-time');
     if (cardTime) cardTime.textContent = place.time;
-
-    const cardDesc = document.getElementById('delivery-card-desc');
-    if (cardDesc) cardDesc.textContent = place.desc;
-
-    const cardActions = document.getElementById('delivery-card-actions');
-    if (cardActions) {
-      if (isDirect) {
-        cardActions.innerHTML = `
-          <a id="delivery-action-link" href="tel:${restaurant.phone || CONFIG.phoneNumber}" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-[0.98]">
-            ${ICONS.phone}
-            <span>سفارش تلفنی به ${place.name}</span>
-            <span dir="ltr" class="inline-flex items-center tracking-wider mr-1 text-[11px]">
-              (<span>۰۲۱</span><span>-</span><span>۲۲۵۶۱۹۴۹</span>)
-            </span>
-          </a>
-        `;
-      } else {
-        cardActions.innerHTML = `
-          <a id="delivery-action-link" href="${restaurant.snappfoodUrl}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#ff00a6] hover:bg-[#e00092] text-white font-bold text-xs sm:text-sm shadow-md shadow-pink-500/25 transition active:scale-[0.98]">
-            ${ICONS.scooter}
-            <span>سفارش در اسنپ‌فود</span>
-          </a>
-        `;
-      }
-    }
   }
 
   // Update SVG active pulse position
@@ -838,12 +809,26 @@ function renderDeliveryArea(restaurant) {
   const isDirect = activePlace.zone === 'direct';
 
   return `
-    <section id="delivery-area" class="w-full rounded-2xl bg-white/[0.025] overflow-hidden mt-3 p-4 sm:p-5 border border-white/[0.07] text-right" aria-labelledby="delivery-title">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-        
-        <!-- Radar Map (6 cols on lg desktop) -->
-        <div class="lg:col-span-6 w-full flex justify-center">
-          <div class="relative w-full max-w-[500px] rounded-2xl overflow-hidden border border-white/[0.1] bg-[#16181b] shadow-xl">
+    <section id="delivery-area" class="w-full rounded-2xl bg-white/[0.025] overflow-hidden p-4 border border-white/[0.07] text-right" aria-labelledby="delivery-title">
+      <!-- Clean Header + Inline Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <h2 id="delivery-title" class="text-sm sm:text-base font-black text-white">محدوده ارسال پیک</h2>
+        <div class="flex items-center gap-3 text-[10.5px] text-zinc-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-500/90"></span>
+            <span>پیک اختصاصی</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full border border-dashed border-pink-400"></span>
+            <span>اسنپ‌فود</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-center">
+        <!-- Radar Map (Second on mobile so chips + result are instant, Left on desktop) -->
+        <div class="lg:col-span-5 order-2 lg:order-2 w-full flex justify-center">
+          <div class="relative w-full max-w-[420px] rounded-2xl overflow-hidden border border-white/[0.08] bg-[#121417]">
             <svg id="delivery-radar-svg" viewBox="0 0 520 420" class="w-full h-auto block select-none" role="img" aria-labelledby="delivery-map-title delivery-map-desc">
               <title id="delivery-map-title">نمای هوشمند محدوده ارسال آتیش</title>
               <desc id="delivery-map-desc">دایره قرمز محدوده پیک مستقیم و خط‌چین صورتی محدوده اسنپ‌فود است.</desc>
@@ -915,105 +900,44 @@ function renderDeliveryArea(restaurant) {
           </div>
         </div>
 
-        <!-- Info & Actions (6 cols on lg desktop) -->
-        <div class="lg:col-span-6 flex flex-col justify-center">
-          <div class="flex items-center justify-between gap-3 mb-2">
-            <span class="text-xs font-bold text-amber-400">🛵 استعلام هوشمند محدوده پیک</span>
-            <span class="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">شمال تهران</span>
-          </div>
-          <h2 id="delivery-title" class="text-xl lg:text-2xl font-black text-white mb-2">محله خود را انتخاب کنید</h2>
-          <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-3 font-light">
-            با لمس هر محله، وضعیت ارسال، زمان تقریبی و نوع پیک (پیک مستقیم یا اسنپ‌فود) را استعلام کنید:
-          </p>
-
-          <!-- Interactive Neighborhood Filter Chips -->
-          <div class="flex flex-wrap gap-1.5 mb-4 max-h-36 overflow-y-auto p-1.5 rounded-2xl bg-black/30 border border-white/[0.06]" id="delivery-chips-container">
+        <!-- Clean Neighborhood Selector & Minimal Result (First on mobile, Right on desktop) -->
+        <div class="lg:col-span-7 order-1 lg:order-1 flex flex-col gap-3">
+          <!-- Sleek Pill Chips (Zero Emojis, Zero Nested Box) -->
+          <div class="flex flex-wrap gap-1.5" id="delivery-chips-container">
             ${neighborhoods.map(place => {
               const isSelected = place.id === selectedNeighborhoodId;
               return `
                 <button 
                   type="button" 
                   data-id="${place.id}" 
-                  class="delivery-chip-btn text-[11px] px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 ${
+                  class="delivery-chip-btn text-[11px] px-3 py-1.5 rounded-full font-semibold transition border whitespace-nowrap ${
                     isSelected 
-                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-md shadow-orange-500/30 scale-105' 
-                      : 'bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] hover:text-white'
+                      ? 'bg-white/[0.16] text-white border-white/[0.34] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]' 
+                      : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100'
                   }"
                 >
-                  <span>${isSelected ? '✓' : '📍'}</span>
-                  <span>${place.name}</span>
+                  ${place.name}
                 </button>
               `;
             }).join('')}
           </div>
 
-          <!-- Dynamic Result Card -->
-          <div id="delivery-status-card" class="p-4 rounded-2xl border transition-all duration-300 mb-4 ${
-            isDirect 
-              ? 'bg-gradient-to-br from-emerald-950/40 via-[#18181c] to-emerald-950/20 border-emerald-500/40 shadow-lg shadow-emerald-950/30' 
-              : 'bg-gradient-to-br from-pink-950/40 via-[#18181c] to-pink-950/20 border-pink-500/40 shadow-lg shadow-pink-950/30'
-          }">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-base">${isDirect ? '⚡️' : '🛵'}</span>
-                <h3 class="text-sm sm:text-base font-black text-white" id="delivery-card-title">ارسال به ${activePlace.name}</h3>
-              </div>
-              <span id="delivery-card-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
+          <!-- Fixed-Height Info Table Strip (Zero Height Jump Across All Neighborhoods) -->
+          <div id="delivery-status-card" class="px-3 py-2.5 min-h-[58px] rounded-xl bg-white/[0.035] border border-white/[0.09] flex items-center justify-between gap-2 transition-all duration-200">
+            <div class="flex flex-col items-start gap-1 min-w-0">
+              <h3 class="text-xs sm:text-sm font-black text-white truncate max-w-full" id="delivery-card-title">ارسال به ${activePlace.name}</h3>
+              <span id="delivery-card-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap ${
                 isDirect 
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' 
-                  : 'bg-pink-500/20 text-pink-300 border border-pink-500/30'
+                  ? 'bg-emerald-500/12 text-emerald-300 border-emerald-500/25' 
+                  : 'bg-pink-500/12 text-pink-300 border-pink-500/25'
               }">
-                ${activePlace.badge}
+                ${activePlace.badge.replace(/[⚡️🛵✨]/g, '').trim()}
               </span>
             </div>
-            
-            <div class="flex items-center gap-2 text-xs font-bold text-amber-400 mb-2">
-              <span>⏱ زمان تقریبی تحویل:</span>
-              <span class="text-white" id="delivery-card-time">${activePlace.time}</span>
-            </div>
-
-            <p class="text-xs text-zinc-300 leading-relaxed font-light mb-3" id="delivery-card-desc">
-              ${activePlace.desc}
-            </p>
-
-            <!-- Actions (Single Contextual Button: Green Phone for Direct, Pink Snappfood for Express) -->
-            <div class="flex gap-2" id="delivery-card-actions">
-              ${isDirect ? `
-                <a id="delivery-action-link" href="tel:${restaurant.phone || CONFIG.phoneNumber}" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#22c55e] hover:bg-[#16a34a] text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-[0.98]">
-                  ${ICONS.phone}
-                  <span>سفارش تلفنی به ${activePlace.name}</span>
-                  <span dir="ltr" class="inline-flex items-center tracking-wider mr-1 text-[11px]">
-                    (<span>۰۲۱</span><span>-</span><span>۲۲۵۶۱۹۴۹</span>)
-                  </span>
-                </a>
-              ` : `
-                <a id="delivery-action-link" href="${restaurant.snappfoodUrl}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#ff00a6] hover:bg-[#e00092] text-white font-bold text-xs sm:text-sm shadow-md shadow-pink-500/25 transition active:scale-[0.98]">
-                  ${ICONS.scooter}
-                  <span>سفارش در اسنپ‌فود</span>
-                </a>
-              `}
-            </div>
+            <span class="text-xs font-extrabold text-amber-300 whitespace-nowrap flex-shrink-0" id="delivery-card-time">${activePlace.time}</span>
           </div>
 
-          <!-- Legend -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] mb-3 text-xs">
-            <div class="flex items-center gap-2.5">
-              <span class="w-3.5 h-3.5 rounded-full border-2 border-red-500 bg-red-500/20 flex-shrink-0"></span>
-              <div>
-                <strong class="text-white block font-bold text-[11px]">پیک اختصاصی رستوران</strong>
-                <span class="text-zinc-400 text-[10px]">دروس، دولت، قلهک، پاسداران</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="w-3.5 h-3.5 rounded-full border-2 border-dashed border-pink-500 bg-pink-500/20 flex-shrink-0"></span>
-              <div>
-                <strong class="text-white block font-bold text-[11px]">اسنپ‌فود و اکسپرس</strong>
-                <span class="text-zinc-400 text-[10px]">شعاع گسترده‌تر شمال تهران</span>
-              </div>
-            </div>
-          </div>
-
-          <p class="text-[11px] text-zinc-400 leading-relaxed border-t border-white/[0.06] pt-2.5">
+          <p class="text-[10.5px] text-zinc-500 leading-relaxed">
             ${note}
           </p>
         </div>
@@ -1090,17 +1014,6 @@ function renderApp() {
         <!-- Header Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 md:justify-self-end">
           
-          <!-- Desktop Location / Info Endpoint Button -->
-          <button
-            type="button"
-            id="open-info-btn"
-            class="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.09] text-zinc-300 hover:bg-amber-500/15 hover:border-amber-500/35 hover:text-amber-300 transition flex-shrink-0 [&_svg]:w-[17px] [&_svg]:h-[17px]"
-            title="آدرس، نقشه و ساعات کاری"
-            aria-label="آدرس، نقشه و ساعات کاری"
-          >
-            ${ICONS.location}
-          </button>
-
           <!-- Desktop Call Button (Minimal glass pill, emerald on hover) -->
           <a 
             href="tel:${restaurant.phone}"
@@ -1140,17 +1053,6 @@ function renderApp() {
 
           <!-- Subtle Divider on Desktop -->
           <span class="hidden md:block w-px h-5 bg-white/[0.1] mx-1" aria-hidden="true"></span>
-
-          <!-- PWA Install Button -->
-          <button 
-            id="btn-install-pwa" 
-            class="hidden items-center gap-1.5 px-3 h-9 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 text-xs font-bold transition flex-shrink-0"
-            title="نصب اپلیکیشن منوی آتیش"
-          >
-            <span>📲</span>
-            <span class="hidden sm:inline">نصب اپلیکیشن</span>
-            <span class="sm:hidden">نصب</span>
-          </button>
 
           <!-- Mobile Search Toggle Button -->
           <button 
@@ -1258,7 +1160,7 @@ function renderApp() {
               title="نصب وب‌اپلیکیشن منوی آتیش روی صفحه اصلی"
             >
               <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              <span>نصب وب‌اپلیکیشن</span>
+              <span>وب اپلیکیشن</span>
             </button>
           </div>
 
@@ -1347,22 +1249,27 @@ function renderApp() {
     </div>
 
     <!-- Dedicated Location, Map, Delivery Radar & Contact Endpoint Modal (#info) -->
-    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full max-w-4xl bg-[#141418] border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 text-right shadow-2xl max-h-[92vh] overflow-y-auto">
-        <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
-          <div class="flex items-center gap-2.5">
-            <img src="${logoImg}" alt="آتیش" class="w-8 h-8 object-contain" />
-            <div>
-              <h2 class="text-base font-black text-white">آدرس، محدوده پیک و تماس با آتیش</h2>
-              <p class="text-[11px] text-zinc-400">ارسال سریع دروس و دولت · سفارش تلفنی، اسنپ‌فود و تحویل حضوری</p>
+    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-4xl bg-[#131317] border-t sm:border border-white/[0.12] rounded-t-3xl sm:rounded-3xl text-right shadow-2xl max-h-[86dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden">
+        <!-- Pinned Header (Always Visible & Reachable on Any Phone Screen) -->
+        <div class="flex-shrink-0 px-4 sm:px-6 pt-3 sm:pt-4 pb-3.5 border-b border-white/[0.08] bg-[#131317]/95">
+          <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3 sm:hidden" aria-hidden="true"></div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${logoImg}" alt="آتیش" class="w-8 h-8 object-contain flex-shrink-0" />
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-base font-black text-white truncate">آدرس، محدوده پیک و تماس با آتیش</h2>
+                <p class="text-[11px] text-zinc-400 truncate">ارسال سریع دروس و دولت · سفارش تلفنی، اسنپ‌فود و تحویل حضوری</p>
+              </div>
             </div>
+            <button type="button" id="close-info-modal-btn" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.1] flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer flex-shrink-0" aria-label="بستن">
+              ${ICONS.close}
+            </button>
           </div>
-          <button type="button" id="close-info-modal-btn" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-300 hover:text-white transition cursor-pointer" aria-label="بستن">
-            ${ICONS.close}
-          </button>
         </div>
 
-        <div class="mt-4 space-y-3.5 text-xs sm:text-sm">
+        <!-- Scrollable Sheet Body -->
+        <div class="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-3.5 text-xs sm:text-sm">
           <!-- Unified Hours, Address & Navigation Box -->
           <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-3.5">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
@@ -1385,17 +1292,13 @@ function renderApp() {
               </div>
             </div>
 
-            <!-- Action Row: Phone, Google Maps, Neshan (Always 1 Line) -->
-            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.06]">
-              <a href="tel:${restaurant.phone}" class="flex items-center justify-center gap-1 h-10 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-[11px] sm:text-xs whitespace-nowrap transition [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-4 sm:[&_svg]:h-4">
-                ${ICONS.phone}
-                <span dir="ltr">۰۲۱-۲۲۵۶۱۹۴۹</span>
-              </a>
+            <!-- Action Row: Google Maps & Neshan -->
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.06]">
               <a
                 href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('پیتزا آتیش خیابان کلاهدوز دولت تهران')}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-[11px] sm:text-xs font-bold whitespace-nowrap transition"
+                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-bold whitespace-nowrap transition"
               >
                 <span>گوگل مپ</span>
               </a>
@@ -1403,7 +1306,7 @@ function renderApp() {
                 href="https://neshan.org/maps/search/${encodeURIComponent('پیتزا آتیش خیابان دولت تهران')}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-[11px] sm:text-xs font-bold whitespace-nowrap transition"
+                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-bold whitespace-nowrap transition"
               >
                 <span>مسیریاب نشان</span>
               </a>
