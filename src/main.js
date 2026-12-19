@@ -1041,8 +1041,7 @@ function renderApp() {
 
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
-    <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3 ${isValentine || isNowruz || isYalda || isXmas ? 'md:pt-4' : 'md:py-3.5'} md:pb-3.5">
-      ${isValentine ? renderValentineTopTrim() : isNowruz ? renderNowruzTopTrim() : isYalda ? renderYaldaTopTrim() : isXmas ? renderChristmasLightsGarland() : ''}
+    <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
       <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-3 md:grid md:grid-cols-[1fr_minmax(280px,460px)_1fr] md:items-center md:gap-6">
         
         <!-- Logo & Title -->
@@ -1053,7 +1052,6 @@ function renderApp() {
               alt="${restaurant.name}" 
               class="relative z-[1] w-full h-full object-contain cursor-pointer select-none"
             />
-            ${isXmas ? `<span class="xmas-santa-hat z-[2]">${SANTA_HAT_SVG}</span>` : ''}
           </div>
           <div class="flex flex-col text-right min-w-0">
             <div class="text-xs sm:text-sm md:text-[15px] font-black text-white tracking-tight flex items-center gap-1.5 truncate leading-snug">
@@ -1068,7 +1066,7 @@ function renderApp() {
 
         <!-- Desktop Persistent Search Bar (Centered on md and up) -->
         <div class="hidden md:flex w-full">
-          <div class="atish-search-aurora relative w-full rounded-full overflow-hidden">
+          <div class="relative w-full rounded-full overflow-hidden">
             <span class="z-[2] absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
               ${ICONS.search}
             </span>
@@ -1163,15 +1161,15 @@ function renderApp() {
             ${ICONS.search}
           </button>
 
-          <!-- Order Tray (List) Primary CTA -->
+          <!-- Order Tray (List) Sleek Glass Button -->
           <button 
             id="open-tray-btn" 
             aria-label="سبد سفارش"
-            class="header-tray-cta relative px-2.5 sm:px-3.5 md:px-4 h-9 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-300 hover:text-white md:from-amber-400 md:to-orange-500 md:border-amber-300/60 md:text-zinc-950 md:hover:text-zinc-950 md:shadow-[0_4px_20px_-4px_rgba(245,158,11,0.55)] md:hover:brightness-110 flex items-center gap-1.5 text-xs font-bold md:font-extrabold transition hover:bg-amber-500/30 flex-shrink-0 [&_svg]:w-4 [&_svg]:h-4"
+            class="header-tray-cta relative px-3 sm:px-3.5 md:px-4 h-9 rounded-full bg-white/[0.10] hover:bg-white/[0.17] border border-white/[0.20] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] flex items-center gap-1.5 text-xs font-bold transition flex-shrink-0 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-amber-400"
           >
             ${ICONS.tray}
             <span class="text-[11px] sm:text-xs">پیش‌فاکتور</span>
-            <span id="header-tray-badge" class="${trayCount > 0 ? '' : 'hidden'} bg-amber-500 text-black md:bg-zinc-950 md:text-amber-300 font-black text-[10px] px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
+            <span id="header-tray-badge" class="${trayCount > 0 ? '' : 'hidden'} bg-amber-400 text-zinc-950 font-black text-[10px] px-1.5 py-0.2 rounded-full min-w-[18px] text-center">
               ${toPersianDigits(trayCount)}
             </span>
           </button>
@@ -1180,7 +1178,7 @@ function renderApp() {
 
       <!-- Mobile Expandable Search Input -->
       <div id="search-container" class="${searchActive ? '' : 'hidden'} md:hidden w-full max-w-md mx-auto pt-3">
-        <div class="atish-search-aurora relative rounded-full overflow-hidden">
+        <div class="relative rounded-full overflow-hidden">
           <span class="z-[2] absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-400">
             ${ICONS.search}
           </span>
@@ -1213,8 +1211,8 @@ function renderApp() {
             alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'پیتزا پپرونی داغ آتیش با پنیر کشدار'}"
             class="atish-hero-feathered-img w-full h-full object-cover ${isValentine ? 'object-top' : 'object-left sm:object-[22%_center]'} group-hover:scale-[1.02] transition-transform duration-1000"
           />
-          <!-- Strong Smooth RTL Text Readability Scrim (Right Half Deep Matte Dark — Pizza 100% Crisp on Left) -->
-          <div class="absolute inset-0 bg-gradient-to-l from-[#0c0c0e] via-[#0c0c0e]/92 sm:via-[#0c0c0e]/85 to-transparent"></div>
+          <!-- Strong Smooth RTL Text Readability Scrim (Matches #0e0e10 Seamlessly) -->
+          <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10] via-[#0e0e10]/90 sm:via-[#0e0e10]/82 to-transparent"></div>
         </div>
 
         <!-- Hero Content -->
@@ -1434,12 +1432,16 @@ function renderApp() {
       </div>
     </div>
 
-    <!-- Floating Contact Bottom Pill Bar (MOBILE ONLY: md:hidden) -->
+    <!-- Floating 2-Piece iOS 26 Liquid Glass Bottom Dock (MOBILE ONLY: md:hidden) -->
     <nav class="contact-nav md:hidden" aria-label="دسترسی سریع">
-      <div class="contact-nav-inner">
-        <button id="nav-menu-btn" class="contact-nav-item contact-nav-menu" aria-label="منوی غذاها">
-          ${ICONS.menuIcon}<span>منو</span>
-        </button>
+      <!-- Detached Circular Liquid Glass Menu Button -->
+      <button id="nav-menu-btn" class="contact-nav-fab" aria-label="منوی غذاها">
+        ${ICONS.menuIcon}
+        <span>منو</span>
+      </button>
+
+      <!-- Main Liquid Glass Capsule -->
+      <div class="contact-nav-pill">
         <a href="${restaurant.instagramUrl || CONFIG.instagramUrl || 'https://instagram.com/atishfood'}" target="_blank" rel="noopener noreferrer" class="contact-nav-item contact-nav-instagram" aria-label="اینستاگرام آتیش">
           ${ICONS.instagram}<span>اینستاگرام</span>
         </a>
@@ -1451,19 +1453,6 @@ function renderApp() {
         </a>
       </div>
     </nav>
-
-    <!-- Calm Greeting Mascot (Online Only) -->
-    ${(typeof navigator === 'undefined' || navigator.onLine !== false) ? `
-      <div id="atish-mascot-greeting" class="mascot-container" aria-label="شخصیت آتیش">
-        <div id="mascot-speech-bubble" class="mascot-bubble">
-          <span>${isValentine ? 'سلام! ولنتاین و سپندارمذگان مبارک ❤️✨' : isNowruz ? 'سلام! نوروزتان پیروز و بهارتان گرم 🌸✨' : isYalda ? 'سلام! یلداتون مبارک و پر از گرما 🍉🔥' : isXmas ? 'سلام! زمستون و کریسمستون گرم و دلچسب 🎄🔥' : 'سلام! خوش اومدید 🔥'}</span>
-          <button id="close-mascot-bubble-btn" class="mascot-bubble-close" aria-label="بستن پیام">✕</button>
-        </div>
-        <div class="relative">
-          <img src="/images/atish-mascot-v2.webp" alt="شخصیت آتیش" class="mascot-avatar" draggable="false" />
-        </div>
-      </div>
-    ` : ''}
 
     <!-- Item Detail Sheet Modal -->
     <div id="item-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -2221,76 +2210,6 @@ function setupEventListeners() {
       stage.remove();
     }, { once: true });
   }
-
-  // Calm Side Mascot: delivers 3 theme-aware messages, then cleanly fades away
-  const mascotEl = document.getElementById('atish-mascot-greeting');
-  const mascotBubble = document.getElementById('mascot-speech-bubble');
-  const closeMascotBubbleBtn = document.getElementById('close-mascot-bubble-btn');
-
-  if (mascotEl && mascotBubble) {
-    const textSpan = mascotBubble.querySelector('span');
-    const messages = christmasState.isValentine
-      ? [
-          'سلام! ولنتاین و سپندارمذگان مبارک ❤️✨',
-          'پیتزا قلبی پپرونی و مخصوص آتیش رو دیدی؟ 🍕❤️',
-          'برای سفارش گرم تلفنی یا اسنپ‌فود در خدمتیم 🛵'
-        ]
-      : christmasState.isNowruz
-        ? [
-            'سلام! نوروزتان پیروز و بهارتان گرم 🌸✨',
-            'تعطیلات نوروز با پیتزاهای داغ آتیش می‌چسبه 🍕',
-            'برای سفارش تلفنی یا اسنپ‌فود در خدمتیم 🛵'
-          ]
-        : christmasState.isYalda
-          ? [
-              'سلام! یلداتون مبارک و پر از گرما 🍉🔥',
-              'بلندترین شب سال با پیتزا خانواده آتیش می‌چسبه 🍕',
-              'برای سفارش تلفنی یا اسنپ‌فود در خدمتیم 🛵'
-            ]
-          : christmasState.isActive
-            ? [
-                'سلام! زمستون و کریسمستون گرم و دلچسب 🎄🔥',
-                'پیتزاهای داغ آتیش تو هوای سرد می‌چسبه ❄️🍕',
-                'برای سفارش گرم تلفنی یا اسنپ‌فود در خدمتیم 🎅🛵'
-              ]
-            : [
-                'سلام! خوش اومدید 🔥',
-                'منوی تازه و داغ آتیش رو ببینید 🍕',
-                'برای سفارش تلفنی یا اسنپ‌فود در خدمتیم 🛵'
-              ];
-
-    const timeouts = [];
-    const setMessage = (text) => {
-      mascotBubble.style.opacity = '0';
-      mascotBubble.style.transform = 'scale(0.85)';
-      setTimeout(() => {
-        if (textSpan) textSpan.textContent = text;
-        mascotBubble.style.opacity = '1';
-        mascotBubble.style.transform = 'scale(1)';
-      }, 200);
-    };
-
-    timeouts.push(setTimeout(() => setMessage(messages[1]), 4500));
-    timeouts.push(setTimeout(() => setMessage(messages[2]), 9000));
-
-    const dismissMascot = () => {
-      timeouts.forEach(t => clearTimeout(t));
-      mascotEl.classList.add('mascot-leaving');
-      setTimeout(() => mascotEl.remove(), 700);
-    };
-
-    timeouts.push(setTimeout(() => dismissMascot(), 14500));
-
-    closeMascotBubbleBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismissMascot();
-    });
-    mascotEl.addEventListener('click', dismissMascot);
-  }
-
-  window.addEventListener('offline', () => {
-    document.getElementById('atish-mascot-greeting')?.remove();
-  });
 
   trayModal?.addEventListener('click', (e) => {
     if (e.target === trayModal) {
@@ -3812,10 +3731,10 @@ function openItemModal(item) {
                 <button 
                   type="button" 
                   data-modal-shape-btn="${s.id}"
-                  class="py-2 px-2.5 rounded-xl text-xs font-black flex flex-col items-center justify-center gap-0.5 border transition-colors duration-100 touch-manipulation select-none ${isActive ? 'bg-amber-500 text-black border-amber-400 shadow-lg' : 'bg-[#222228] text-zinc-300 border-white/[0.08] hover:text-white hover:bg-white/[0.08]'}"
+                  class="py-2 px-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-0.5 border transition-colors duration-100 touch-manipulation select-none ${isActive ? 'bg-white/[0.15] text-white border-white/[0.32] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]' : 'bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white hover:bg-white/[0.07]'}"
                 >
                   <span>${s.name}</span>
-                  ${s.price ? `<span data-shape-price class="text-[10px] font-bold ${isActive ? 'text-black/75' : 'text-amber-400/90'}">${formatPrice(s.price)}</span>` : ''}
+                  ${s.price ? `<span data-shape-price class="text-[10px] font-bold ${isActive ? 'text-amber-300' : 'text-zinc-400'}">${formatPrice(s.price)}</span>` : ''}
                 </button>
               `;
             }).join('')}
@@ -3835,11 +3754,11 @@ function openItemModal(item) {
       <div class="flex flex-col gap-2 mt-4">
         <button 
           id="modal-add-tray-btn"
-          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-black text-sm flex items-center justify-center gap-1.5 shadow-md shadow-orange-500/25 transition"
+          class="w-full py-3 rounded-xl bg-white/[0.12] hover:bg-white/[0.18] active:scale-[0.99] border border-white/[0.22] hover:border-amber-400/40 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition [&_svg]:text-amber-400"
         >
           ${ICONS.plus}
           <span id="modal-btn-label">
-            ${hasShapes ? `افزودن به لیست سفارش (${activeShape.name})` : 'افزودن به لیست سفارش'}
+            ${hasShapes ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش'}
           </span>
         </button>
       </div>
@@ -3898,16 +3817,16 @@ function openItemModal(item) {
       // Update buttons instantaneously (color-only transition, no layout/GPU thrash)
       for (const btn of modalButtons) {
         const isCurrent = btn.dataset.modalShapeBtn === newShapeId;
-        btn.className = `py-2 px-2.5 rounded-xl text-xs font-black flex flex-col items-center justify-center gap-0.5 border transition-colors duration-100 touch-manipulation select-none ${isCurrent ? 'bg-amber-500 text-black border-amber-400 shadow-lg' : 'bg-[#222228] text-zinc-300 border-white/[0.08] hover:text-white hover:bg-white/[0.08]'}`;
+        btn.className = `py-2 px-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center gap-0.5 border transition-colors duration-100 touch-manipulation select-none ${isCurrent ? 'bg-white/[0.15] text-white border-white/[0.32] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]' : 'bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white hover:bg-white/[0.07]'}`;
         const priceSpan = btn.querySelector('[data-shape-price]');
         if (priceSpan) {
-          priceSpan.className = `text-[10px] font-bold ${isCurrent ? 'text-black/75' : 'text-amber-400/90'}`;
+          priceSpan.className = `text-[10px] font-bold ${isCurrent ? 'text-amber-300' : 'text-zinc-400'}`;
         }
       }
 
       // Update button label
       if (btnLabel) {
-        btnLabel.textContent = `افزودن به لیست سفارش (${activeShape.name})`;
+        btnLabel.textContent = `افزودن به سفارش (${activeShape.name})`;
       }
 
       // Update price badge if price differs per shape
@@ -4173,16 +4092,16 @@ function renderFoodCard(item, isTop = false) {
           ${item.tag ? `<span class="text-[9px] font-bold text-red-400 bg-red-500/10 px-1.5 py-0.5 rounded-full border border-red-500/20">${item.tag}</span>` : ''}
         </div>
 
-        <!-- Single "افزودن به لیست سفارش" button only -->
+        <!-- Single "افزودن به سفارش" button only (Calm Luxury Dark-Glass) -->
         <div class="mt-auto pt-2 border-t border-white/[0.06]">
           <button 
             data-action="add-tray" 
             data-id="${item.id}"
-            class="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-black text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-sm transition"
+            class="w-full py-2 px-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] active:scale-[0.98] border border-white/[0.12] hover:border-amber-400/35 text-zinc-100 hover:text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition [&_svg]:text-amber-400"
           >
             ${ICONS.plus}
-            <span id="card-btn-text-${item.id}">
-              ${hasShapes ? `افزودن ${activeShape.shortName || activeShape.name}` : 'افزودن به لیست سفارش'}
+            <span id="card-btn-text-${item.id}" class="truncate">
+              ${hasShapes ? `افزودن ${activeShape.shortName || activeShape.name}` : 'افزودن به سفارش'}
             </span>
           </button>
         </div>

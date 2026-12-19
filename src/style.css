@@ -144,26 +144,85 @@
 .contact-nav {
   position: fixed;
   z-index: 40;
-  inset-inline: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  max-width: 420px;
+  inset-inline: 18px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  max-width: 390px;
   margin-inline: auto;
-  padding: 6px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  background: rgba(20, 20, 24, 0.94);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  overflow: visible;
 }
 
-.contact-nav-inner {
-  position: relative;
-  z-index: 2;
+.contact-nav::before,
+.contact-nav::after {
+  display: none !important;
+}
+
+/* Ultra-Clear macOS Tahoe / iOS 26 Liquid Glass Surface (High Refraction, Minimal Fog) */
+.contact-nav-fab,
+.contact-nav-pill {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(10, 10, 14, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.42),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.50),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.22),
+    inset 1px 0 1px rgba(255, 255, 255, 0.16),
+    inset -1px 0 1px rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(6px) saturate(195%) brightness(1.04);
+}
+
+/* Detached Circular Menu Button */
+.contact-nav-fab {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  transition: transform 0.2s ease, background 0.2s ease;
+  cursor: pointer;
+}
+
+.contact-nav-fab svg {
+  width: 19px;
+  height: 19px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+.contact-nav-fab:active {
+  transform: scale(0.94);
+}
+
+/* Main 3-Item Liquid Glass Capsule */
+.contact-nav-pill {
+  flex: 1;
+  height: 58px;
+  padding: 4px 8px;
+  border-radius: 999px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
 }
 
 .contact-nav-item {
@@ -171,35 +230,33 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 52px;
-  padding: 4px 2px;
+  gap: 3px;
+  height: 48px;
+  padding: 2px;
   border-radius: 999px;
   font-size: 10px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #a1a1aa;
-  transition: all 0.2s ease;
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .contact-nav-item svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
 }
 
-.contact-nav-menu { color: #f59e0b; }
-.contact-nav-instagram { color: #e1306c; }
-.contact-nav-call { color: #22c55e; }
-.contact-nav-snapp { color: #ff00a6; }
-.contact-nav-tray { color: #38bdf8; }
+.contact-nav-instagram { color: rgba(255, 255, 255, 0.78); }
+.contact-nav-call { color: #ffffff; font-weight: 700; }
+.contact-nav-snapp { color: rgba(255, 255, 255, 0.78); }
+.contact-nav-tray { color: rgba(255, 255, 255, 0.80); }
 
-.contact-nav-instagram:hover {
-  color: #f43f5e;
-}
-
-.contact-nav-item:hover {
-  background: rgba(255, 255, 255, 0.08);
-  transform: translateY(-1px);
+.contact-nav-item:hover,
+.contact-nav-item:active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* Animations */
@@ -2135,50 +2192,18 @@ html.theme-valentine article[data-id="ap-2"] {
 }
 
 /* =========================================================================
-   THEME-AWARE DESKTOP HEADER PRIMARY CTA & SEARCH FOCUS (ALL 5 THEMES)
-   (Normal & Christmas keep the approved warm Atish amber-gold CTA)
+   THEME-AWARE DESKTOP SEARCH FOCUS (ALL 5 THEMES)
+   (Header پیش‌فاکتور stays calm smoked-glass with subtle theme accent icon)
    ========================================================================= */
 @media (min-width: 768px) {
-  html.theme-yalda .header-tray-cta {
-    background: linear-gradient(135deg, #be123c 0%, #e11d48 56%, #d97706 100%) !important;
-    border-color: rgba(253, 224, 71, 0.55) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 20px -4px rgba(225, 29, 72, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  }
-  html.theme-yalda .header-tray-cta #header-tray-badge {
-    background-color: #ffffff !important;
-    color: #9f1239 !important;
-  }
   html.theme-yalda #desktop-search-input:focus {
-    border-color: rgba(244, 63, 94, 0.55) !important;
-  }
-
-  html.theme-nowruz .header-tray-cta {
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 52%, #d97706 100%) !important;
-    border-color: rgba(253, 224, 71, 0.52) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 20px -4px rgba(20, 184, 166, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  }
-  html.theme-nowruz .header-tray-cta #header-tray-badge {
-    background-color: #ffffff !important;
-    color: #0f766e !important;
+    border-color: rgba(244, 63, 94, 0.45) !important;
   }
   html.theme-nowruz #desktop-search-input:focus {
-    border-color: rgba(45, 212, 191, 0.55) !important;
-  }
-
-  html.theme-valentine .header-tray-cta {
-    background: linear-gradient(135deg, #9333ea 0%, #db2777 56%, #f472b6 100%) !important;
-    border-color: rgba(251, 207, 232, 0.58) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 20px -4px rgba(219, 39, 119, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-  }
-  html.theme-valentine .header-tray-cta #header-tray-badge {
-    background-color: #ffffff !important;
-    color: #9d174d !important;
+    border-color: rgba(45, 212, 191, 0.45) !important;
   }
   html.theme-valentine #desktop-search-input:focus {
-    border-color: rgba(244, 114, 182, 0.55) !important;
+    border-color: rgba(244, 114, 182, 0.45) !important;
   }
 }
 
@@ -2433,16 +2458,49 @@ html.theme-valentine .sticky-category-nav {
   box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.68) !important;
 }
 
-/* Calm Elevated Gray Active Category Pill (All Themes — Zero Loud Gradient/Glow) */
+/* Unified Matte Charcoal Background & Header Across All Seasonal Themes
+   (Events shine through their opening intro, floating particles, and hero copy) */
+html.theme-christmas body,
+html.theme-yalda body,
+html.theme-nowruz body,
+html.theme-valentine body {
+  background: #0e0e10 !important;
+}
+
+html.theme-christmas .glass-header,
+html.theme-yalda .glass-header,
+html.theme-nowruz .glass-header,
+html.theme-valentine .glass-header {
+  background: rgba(14, 14, 16, 0.88) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+}
+
+html.theme-christmas .contact-nav,
+html.theme-yalda .contact-nav,
+html.theme-nowruz .contact-nav,
+html.theme-valentine .contact-nav {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Calm Elevated Gray Active Category Pill (Normal, Christmas, Nowruz, Valentine) */
 .cat-btn.cat-btn-active,
 html.theme-christmas .cat-btn.cat-btn-active,
-html.theme-yalda .cat-btn.cat-btn-active,
 html.theme-nowruz .cat-btn.cat-btn-active,
 html.theme-valentine .cat-btn.cat-btn-active {
   background: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Yalda Royal Deep Pomegranate-Wine + Antique Gold Active Pill */
+html.theme-yalda .cat-btn.cat-btn-active {
+  background: rgba(62, 16, 27, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(217, 155, 67, 0.62) !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.16) !important;
 }
 
 /* =========================================================================
