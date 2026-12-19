@@ -1259,7 +1259,7 @@ function renderApp() {
               <img src="${logoImg}" alt="آتیش" class="w-8 h-8 object-contain flex-shrink-0" />
               <div class="min-w-0">
                 <h2 class="text-sm sm:text-base font-black text-white truncate">آدرس، محدوده پیک و تماس با آتیش</h2>
-                <p class="text-[11px] text-zinc-400 truncate">ارسال سریع دروس و دولت · سفارش تلفنی، اسنپ‌فود و تحویل حضوری</p>
+                <p class="text-[11px] text-zinc-400 truncate">ارسال سریع دروس و دولت · سفارش تلفنی و تحویل حضوری</p>
               </div>
             </div>
             <button type="button" id="close-info-modal-btn" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.1] flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer flex-shrink-0" aria-label="بستن">
@@ -1286,7 +1286,7 @@ function renderApp() {
               <div class="md:col-span-7 flex items-start gap-2.5 md:border-r md:border-white/[0.07] md:pr-4">
                 <span class="text-amber-400 mt-0.5 flex-shrink-0">${ICONS.location}</span>
                 <div class="flex-1">
-                  <div class="text-[11px] text-zinc-400 mb-0.5">نشانی فست‌فود آتیش (تحویل حضوری)</div>
+                  <div class="text-[11px] text-zinc-400 mb-0.5">نشانی فست‌فود آتیش</div>
                   <div class="text-zinc-100 font-bold leading-relaxed">${toPersianDigits(restaurant.address)}</div>
                 </div>
               </div>
@@ -1319,19 +1319,21 @@ function renderApp() {
       </div>
     </div>
 
-    <!-- Floating Sticky Order Tray Bar (Responsive Mobile/Desktop) -->
+    <!-- Floating Sticky Order Tray Bar (Smoked Liquid Glass — Matches Bottom Dock) -->
     <div 
       id="floating-tray-bar" 
-      class="${trayCount > 0 ? '' : 'hidden'} fixed bottom-20 md:bottom-6 inset-x-4 md:inset-x-auto md:left-6 max-w-sm md:w-80 z-40 bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black px-4 py-2.5 rounded-2xl shadow-2xl flex items-center justify-between cursor-pointer animate-pulse-glow"
+      class="${trayCount > 0 ? '' : 'hidden'} fixed bottom-[82px] md:bottom-6 inset-x-4 md:inset-x-auto md:left-6 max-w-sm md:w-80 mx-auto z-40 bg-[#141418]/80 backdrop-blur-xl border border-white/[0.22] text-white px-4 py-2.5 rounded-full shadow-[0_12px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-between cursor-pointer hover:bg-[#1a1a20]/90 transition"
     >
-      <div class="flex items-center gap-2">
-        <span class="text-base">📋</span>
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-white/[0.08] border border-white/[0.12] flex items-center justify-center text-amber-400 [&_svg]:w-4 [&_svg]:h-4">
+          ${ICONS.tray}
+        </span>
         <div class="flex flex-col text-right leading-tight">
-          <span class="text-xs font-black">سفارش شما: <span id="floating-tray-count">${toPersianDigits(trayCount)}</span> قلم</span>
-          <span id="floating-tray-total" class="text-[10px] font-bold opacity-90">${getTrayTotalPrice() > 0 ? formatPrice(getTrayTotalPrice()) : ''}</span>
+          <span class="text-xs font-black text-white">سفارش شما: <span id="floating-tray-count">${toPersianDigits(trayCount)}</span> قلم</span>
+          <span id="floating-tray-total" class="text-[11px] font-bold text-amber-300 mt-0.5">${getTrayTotalPrice() > 0 ? formatPrice(getTrayTotalPrice()) : ''}</span>
         </div>
       </div>
-      <div class="flex items-center gap-1 text-[11px] bg-black/20 px-2.5 py-1 rounded-xl">
+      <div class="flex items-center gap-1 text-[11px] font-bold bg-white/[0.10] border border-white/[0.14] text-zinc-100 px-3 py-1.5 rounded-full">
         <span>مشاهده لیست</span>
         <span>←</span>
       </div>
@@ -3263,7 +3265,7 @@ function renderTrayModal() {
         <p class="text-xs text-zinc-400 mb-5">غذاهای مورد علاقه خود را با کلیک روی علامت (+) اضافه کنید.</p>
         <button 
           id="close-empty-tray-btn"
-          class="w-full py-2.5 rounded-xl bg-amber-500 text-black font-black text-xs"
+          class="w-full py-2.5 rounded-xl bg-white/[0.12] hover:bg-white/[0.18] border border-white/[0.20] text-white font-bold text-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.20)] transition"
         >
           مشاهده منو و افزودن غذا
         </button>
