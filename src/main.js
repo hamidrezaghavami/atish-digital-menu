@@ -1292,10 +1292,10 @@ function renderApp() {
               </div>
             </div>
 
-            <!-- Action Row: Google Maps & Neshan -->
+            <!-- Action Row: Google Maps & Neshan (Direct Exact Pins) -->
             <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/[0.06]">
               <a
-                href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('پیتزا آتیش خیابان کلاهدوز دولت تهران')}"
+                href="https://www.google.com/maps/search/?api=1&query=35.781,51.464"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-bold whitespace-nowrap transition"
@@ -1303,7 +1303,7 @@ function renderApp() {
                 <span>گوگل مپ</span>
               </a>
               <a
-                href="https://neshan.org/maps/search/${encodeURIComponent('پیتزا آتیش خیابان دولت تهران')}"
+                href="https://neshan.org/maps/places/41d7cfbf46050dd4a21b1ff7696970a3#c35.781-51.464-18z-0p"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-bold whitespace-nowrap transition"
