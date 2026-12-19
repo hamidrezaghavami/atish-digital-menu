@@ -556,19 +556,10 @@ html.theme-christmas .contact-nav {
   isolation: isolate;
 }
 
-.xmas-logo-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    circle,
-    rgba(245, 158, 11, 0.28) 0%,
-    rgba(234, 88, 12, 0.1) 42%,
-    rgba(234, 88, 12, 0) 70%
-  );
-  pointer-events: none;
-  z-index: 0;
+.xmas-logo-wrap img {
+  filter:
+    drop-shadow(0 0 5px rgba(251, 191, 36, 0.50))
+    drop-shadow(0 0 12px rgba(249, 115, 22, 0.26));
 }
 
 .xmas-santa-hat {
@@ -729,7 +720,7 @@ html.theme-yalda .yalda-hero-card::before {
 }
 
 html.theme-yalda .text-gradient-fire {
-  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 38%, #f43f5e 82%, #fda4af 100%);
+  background: linear-gradient(135deg, #fecdd3 0%, #fb7185 30%, #e11d48 70%, #9f1239 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -2484,15 +2475,20 @@ html.theme-valentine .contact-nav {
   border-color: transparent !important;
 }
 
-/* Calm Elevated Gray Active Category Pill (Normal, Christmas, Nowruz, Valentine) */
-.cat-btn.cat-btn-active,
-html.theme-christmas .cat-btn.cat-btn-active,
-html.theme-nowruz .cat-btn.cat-btn-active,
-html.theme-valentine .cat-btn.cat-btn-active {
+/* Calm Elevated Gray Active Category Pill (Normal Theme) */
+.cat-btn.cat-btn-active {
   background: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Christmas Luxury Deep Evergreen Pine + Champagne Gold Active Pill */
+html.theme-christmas .cat-btn.cat-btn-active {
+  background: rgba(14, 42, 34, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(217, 168, 78, 0.58) !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.14) !important;
 }
 
 /* Yalda Royal Deep Pomegranate-Wine + Antique Gold Active Pill */
@@ -2501,6 +2497,22 @@ html.theme-yalda .cat-btn.cat-btn-active {
   color: #ffffff !important;
   border: 1px solid rgba(217, 155, 67, 0.62) !important;
   box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.16) !important;
+}
+
+/* Nowruz Royal Persian Teal + Spring Gold Active Pill */
+html.theme-nowruz .cat-btn.cat-btn-active {
+  background: rgba(11, 46, 52, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(217, 168, 78, 0.60) !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.16) !important;
+}
+
+/* Valentine Midnight Velvet Plum + Rose-Gold Active Pill */
+html.theme-valentine .cat-btn.cat-btn-active {
+  background: rgba(52, 16, 48, 0.92) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(236, 114, 178, 0.58) !important;
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 207, 232, 0.16) !important;
 }
 
 /* =========================================================================
@@ -2526,5 +2538,135 @@ html.theme-yalda .cat-btn.cat-btn-active {
 @media (min-width: 640px) {
   .atish-seamless-hero + .sticky-category-nav {
     margin-top: -2.25rem;
+  }
+}
+
+/* =========================================================================
+   NOWRUZ PERSIAN TURQUOISE & GOLD RING IGNITION (MATCHES FIRE INTRO, 60FPS)
+   ========================================================================= */
+.nowruz-ring-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: atishFireStageOut 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.40s forwards;
+  will-change: opacity;
+}
+
+.nowruz-ring-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(10, 32, 36, 0.90) 0%, rgba(10, 12, 14, 0.96) 58%, rgba(6, 7, 9, 0.99) 100%);
+  animation: atishFireVeilFade 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1.85s forwards;
+  will-change: opacity;
+}
+
+.nowruz-ring-glow-floor {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  bottom: -22%;
+  height: 60%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(45, 212, 191, 0.44) 0%, rgba(251, 191, 36, 0.22) 40%, transparent 72%);
+  animation: atishFireFloor 2.90s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.nowruz-ring-aura {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.42) 0%, rgba(251, 191, 36, 0.22) 38%, rgba(13, 148, 136, 0.08) 64%, transparent 75%);
+  animation: atishFireAura 2.60s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 768px) {
+  .nowruz-ring-aura {
+    width: 390px;
+    height: 390px;
+  }
+}
+
+.nowruz-ring-circle {
+  position: absolute;
+  width: 144px;
+  height: 144px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(45, 212, 191, 0.72);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.nowruz-ring-1 {
+  animation: atishFireRing 2.05s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.nowruz-ring-2 {
+  border-color: rgba(251, 191, 36, 0.65);
+  animation: atishFireRing 2.25s cubic-bezier(0.16, 1, 0.3, 1) 0.48s both;
+}
+
+.nowruz-ring-petals {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.nowruz-ring-petal {
+  position: absolute;
+  width: var(--ps, 12px);
+  height: calc(var(--ps, 12px) * 1.22);
+  opacity: 0;
+  animation: nowruzRingPetal var(--pdur, 1.9s) cubic-bezier(0.16, 1, 0.3, 1) var(--pdelay, 0.3s) both;
+  will-change: transform, opacity;
+}
+
+.nowruz-ring-title {
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #5eead4 0%, #fde68a 50%, #5eead4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: atishFireWordmark 2.40s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  will-change: transform, opacity;
+}
+
+.nowruz-ring-wordmark {
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.44em;
+  padding-left: 0.44em;
+  color: rgba(255, 255, 255, 0.62);
+  animation: atishFireWordmark 2.35s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+  will-change: transform, opacity;
+}
+
+@keyframes nowruzRingPetal {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.35); }
+  18% { opacity: 0.92; }
+  75% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(var(--pdx, 120px), var(--pdy, -90px), 0) rotate(var(--prot, 180deg)) scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nowruz-ring-stage {
+    display: none !important;
   }
 }

@@ -1207,9 +1207,9 @@ function renderApp() {
         <!-- Feathered Borderless Food Backdrop (Edges Dissolve Seamlessly Into Page Background) -->
         <div class="atish-hero-media-wrap absolute -inset-x-4 sm:-inset-x-6 lg:-inset-x-8 -top-4 bottom-0 pointer-events-none overflow-hidden">
           <img
-            src="${isValentine ? '/images/atish-hero-valentine.webp?v=2' : '/images/atish-hero-cheese-pull.webp?v=2'}"
+            src="${isValentine ? '/images/atish-hero-valentine.webp?v=3' : '/images/atish-hero-cheese-pull.webp?v=2'}"
             alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'پیتزا پپرونی داغ آتیش با پنیر کشدار'}"
-            class="atish-hero-feathered-img w-full h-full object-cover ${isValentine ? 'object-top' : 'object-left sm:object-[22%_center]'} group-hover:scale-[1.02] transition-transform duration-1000"
+            class="atish-hero-feathered-img w-full h-full object-cover object-left sm:object-[22%_center] group-hover:scale-[1.02] transition-transform duration-1000"
           />
           <!-- Strong Smooth RTL Text Readability Scrim (Matches #0e0e10 Seamlessly) -->
           <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10] via-[#0e0e10]/90 sm:via-[#0e0e10]/82 to-transparent"></div>
@@ -1231,11 +1231,13 @@ function renderApp() {
 
           <!-- Bold Editorial Headline -->
           <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-[1.18] mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
-            ${isValentine ? 'عشق و طعم داغ با <span class="text-gradient-fire">پیتزا قلبی آتیش</span>' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span>' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span>' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span>' : 'طعم واقعی پیتزا و برگر در <span class="text-gradient-fire">آتیش</span>'}
+            ${isValentine ? 'طعم عشق با <span class="text-gradient-fire">آتیش</span>' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span>' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span>' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span>' : 'طعم واقعی پیتزا و برگر در <span class="text-gradient-fire">آتیش</span>'}
           </h1>
 
           <p class="text-zinc-100/95 text-xs sm:text-sm lg:text-[15px] leading-relaxed font-normal max-w-md mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-            پیتزاهای پرملات آمریکایی و ایتالیایی پخته‌شده در فر لینکولن و برگرهای دست‌ساز با گوشت خالص. سفارش آنلاین دلیوری با اسنپ‌فود یا سفارش مستقیم تلفنی با پیک گرم.
+            ${isValentine
+              ? 'پیتزاهای قلبی پرملات و برگرهای دست‌ساز آتیش؛ سفارش مستقیم تلفنی یا اسنپ‌فود با پیک گرم.'
+              : 'پیتزاهای پرملات در فر لینکولن و برگرهای دست‌ساز با گوشت خالص؛ سفارش تلفنی یا اسنپ‌فود با پیک گرم.'}
           </p>
 
           <!-- Clean Hero Action Row (Location & Delivery Radar + PWA Install) -->
@@ -1994,85 +1996,60 @@ function setupEventListeners() {
       }, { once: true });
     }, 350);
   } else if (canPlayIntro && christmasState.isNowruz) {
+    // Luxury Nowruz Persian Turquoise & Gold Ring Ignition — matches Fire Intro rhythm, 100% GPU, ~3.0s
     document.getElementById('nowruz-intro-stage')?.remove();
 
     const stage = document.createElement('div');
     stage.id = 'nowruz-intro-stage';
-    stage.className = 'nowruz-gate-stage';
+    stage.className = 'nowruz-ring-stage';
     stage.setAttribute('aria-hidden', 'true');
 
-    const petalSvg = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C13.5 4.5 16 10 14 16C12.5 19.5 9 21 9 21C9 21 5.5 19.5 4 16C2 10 4.5 4.5 9 1Z" fill="url(#np-g)"/><defs><radialGradient id="np-g" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="60%" stop-color="#f472b6"/><stop offset="100%" stop-color="#db2777"/></radialGradient></defs></svg>`;
+    const petalSvg = `<svg viewBox="0 0 18 22" fill="none"><path d="M9 1C13.5 4.5 16 10 14 16C12.5 19.5 9 21 9 21C9 21 5.5 19.5 4 16C2 10 4.5 4.5 9 1Z" fill="url(#np-g)"/><defs><radialGradient id="np-g" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#fce7f3"/><stop offset="60%" stop-color="#f472b6"/><stop offset="100%" stop-color="#db2777"/></radialGradient></defs></svg>`;
 
+    // Gentle 360-degree burst of cherry blossom petals expanding from center
     const petalsHtml = Array.from({ length: 16 }, (_, i) => {
-      const angle = (i / 16) * Math.PI * 2;
-      const dist = 100 + (i % 4) * 44;
+      const angle = (i / 16) * Math.PI * 2 + (i % 3) * 0.14;
+      const dist = 120 + (i % 4) * 52;
       const dx = Math.round(Math.cos(angle) * dist);
-      const dy = Math.round(Math.sin(angle) * dist - 28);
-      const s = 12 + (i % 4) * 3;
-      const h = Math.round(s * 1.22);
-      const rot = (i % 2 === 0 ? 1 : -1) * (125 + (i % 5) * 40);
-      const dur = (0.85 + (i % 3) * 0.09).toFixed(2);
-      const delay = (0.76 + (i % 3) * 0.025).toFixed(3);
-      return `<span class="yalda-splash-seed" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sh:${h}px; --srot:${rot}deg; --sdur:${dur}s; --sdelay:${delay}s;">${petalSvg}</span>`;
+      const dy = Math.round(Math.sin(angle) * dist - 24);
+      const s = 11 + (i % 4) * 3;
+      const rot = (i % 2 === 0 ? 1 : -1) * (110 + (i % 5) * 36);
+      const delay = (0.28 + (i % 4) * 0.08).toFixed(2);
+      const dur = (1.85 + (i % 3) * 0.25).toFixed(2);
+      return `<span class="nowruz-ring-petal" style="--pdx:${dx}px; --pdy:${dy}px; --ps:${s}px; --prot:${rot}deg; --pdelay:${delay}s; --pdur:${dur}s;">${petalSvg}</span>`;
     }).join('');
 
-    const dropColors = ['#2dd4bf', '#fde047', '#f472b6', '#fbbf24'];
-    const dropsHtml = Array.from({ length: 12 }, (_, i) => {
-      const angle = ((i + 0.5) / 12) * Math.PI * 2;
-      const dist = 80 + (i % 3) * 46;
-      const dx = Math.round(Math.cos(angle) * dist);
-      const dy = Math.round(Math.sin(angle) * dist - 22);
-      const s = 5 + (i % 3) * 2;
-      const dur = (0.72 + (i % 3) * 0.08).toFixed(2);
-      const delay = (0.78 + (i % 3) * 0.02).toFixed(3);
-      const col = dropColors[i % dropColors.length];
-      return `<span class="yalda-splash-drop" style="--sdx:${dx}px; --sdy:${dy}px; --ss:${s}px; --sc:${col}; --sdur:${dur}s; --sdelay:${delay}s;"></span>`;
+    // Rising Persian turquoise & champagne-gold sparks
+    const sparkColors = ['#2dd4bf', '#5eead4', '#fde68a', '#fbbf24', '#f9a8d4'];
+    const sparksHtml = Array.from({ length: 20 }, (_, i) => {
+      const left = Math.round(6 + ((i * 37) % 88));
+      const size = 2.5 + (i % 4) * 1.3;
+      const drift = (i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 12);
+      const delay = ((i % 7) * 0.15).toFixed(2);
+      const dur = (1.95 + (i % 4) * 0.28).toFixed(2);
+      const col = sparkColors[i % sparkColors.length];
+      return `<span class="atish-fire-ember" style="--ex:${left}%; --es:${size}px; --edx:${drift}px; --edelay:${delay}s; --edur:${dur}s; --ec:${col};"></span>`;
     }).join('');
-
-    const knockerSvg = `
-      <svg class="nowruz-wood-knocker" viewBox="0 0 44 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="brass-g" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="48%" stop-color="#d97706"/>
-            <stop offset="100%" stop-color="#78350f"/>
-          </linearGradient>
-        </defs>
-        <circle cx="22" cy="14" r="9" fill="url(#brass-g)" stroke="#fef3c7" stroke-width="1.2"/>
-        <circle cx="22" cy="14" r="3.5" fill="#451a03"/>
-        <circle cx="22" cy="36" r="14" stroke="url(#brass-g)" stroke-width="5.5"/>
-        <circle cx="22" cy="36" r="14" stroke="#fef08a" stroke-width="1" opacity="0.55"/>
-      </svg>
-    `;
-    const studsRow = `<span class="nowruz-stud"></span><span class="nowruz-stud"></span><span class="nowruz-stud"></span><span class="nowruz-stud"></span>`;
 
     stage.innerHTML = `
-      <div class="nowruz-gate-panel nowruz-gate-left">
-        <div class="nowruz-wood-studs nowruz-wood-studs-top">${studsRow}</div>
-        ${knockerSvg}
-        <div class="nowruz-wood-studs nowruz-wood-studs-bot">${studsRow}</div>
-      </div>
-      <div class="nowruz-gate-panel nowruz-gate-right">
-        <div class="nowruz-wood-studs nowruz-wood-studs-top">${studsRow}</div>
-        ${knockerSvg}
-        <div class="nowruz-wood-studs nowruz-wood-studs-bot">${studsRow}</div>
-      </div>
-      <div class="nowruz-gate-seal">
-        <div class="nowruz-gate-crest">
-          <img src="${logoImg}" alt="آتیش" class="w-20 h-20 object-contain" draggable="false" />
-        </div>
-        <div class="nowruz-gate-title">🌸 نوروزتان پیروز · آتیش ✨</div>
-      </div>
-      <div class="nowruz-gate-burst">
-        ${dropsHtml}
-        ${petalsHtml}
+      <div class="nowruz-ring-veil"></div>
+      <div class="nowruz-ring-glow-floor"></div>
+      <div class="atish-fire-embers">${sparksHtml}</div>
+      <div class="atish-fire-core">
+        <div class="nowruz-ring-aura"></div>
+        <div class="nowruz-ring-circle nowruz-ring-1"></div>
+        <div class="nowruz-ring-circle nowruz-ring-2"></div>
+        <div class="nowruz-ring-petals">${petalsHtml}</div>
+        <img src="${logoImg}" alt="" class="atish-fire-logo" draggable="false" />
+        <div class="nowruz-ring-title">نوروزتان پیروز</div>
+        <div class="nowruz-ring-wordmark" dir="ltr">ATISH</div>
       </div>
     `;
     document.body.appendChild(stage);
 
     const cleanupTimer = setTimeout(() => {
       stage.remove();
-    }, 1950);
+    }, 3300);
 
     window.addEventListener('offline', () => {
       clearTimeout(cleanupTimer);
