@@ -838,7 +838,7 @@ function renderDeliveryArea(restaurant) {
   const isDirect = activePlace.zone === 'direct';
 
   return `
-    <section id="delivery-area" class="w-full max-w-7xl mx-auto rounded-3xl glass-card overflow-hidden mt-10 p-4 sm:p-6 lg:p-8 border border-white/[0.08] shadow-2xl text-right" aria-labelledby="delivery-title">
+    <section id="delivery-area" class="w-full rounded-2xl bg-white/[0.025] overflow-hidden mt-3 p-4 sm:p-5 border border-white/[0.07] text-right" aria-labelledby="delivery-title">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         
         <!-- Radar Map (6 cols on lg desktop) -->
@@ -1092,6 +1092,17 @@ function renderApp() {
         <!-- Header Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 md:justify-self-end">
           
+          <!-- Desktop Location / Info Endpoint Button -->
+          <button
+            type="button"
+            id="open-info-btn"
+            class="hidden md:flex items-center justify-center w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.09] text-zinc-300 hover:bg-amber-500/15 hover:border-amber-500/35 hover:text-amber-300 transition flex-shrink-0 [&_svg]:w-[17px] [&_svg]:h-[17px]"
+            title="آدرس، نقشه و ساعات کاری"
+            aria-label="آدرس، نقشه و ساعات کاری"
+          >
+            ${ICONS.location}
+          </button>
+
           <!-- Desktop Call Button (Minimal glass pill, emerald on hover) -->
           <a 
             href="tel:${restaurant.phone}"
@@ -1193,107 +1204,100 @@ function renderApp() {
     <!-- Main Responsive Container (Mobile Phone + Desktop) -->
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
-      <!-- Hero Section (Clean & Responsive: 2 cols on Desktop, NO duplicate call/snapp buttons) -->
-      <section class="relative rounded-3xl overflow-hidden glass-card ${isValentine ? 'valentine-hero-card' : isNowruz ? 'nowruz-hero-card' : isYalda ? 'yalda-hero-card' : isXmas ? 'xmas-hero-card' : ''} p-4 sm:p-6 lg:p-8 mb-6 border border-white/[0.08] shadow-2xl text-right">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-          
-          <!-- Hero Text & Concept Info (7 cols on desktop, RTL Right) -->
-          <div class="md:col-span-7 flex flex-col justify-center order-2 md:order-1">
-            <!-- Badges Bar -->
-            <div class="flex flex-wrap items-center gap-2 mb-3">
-              <span id="restaurant-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${openStatus.badgeClass}" title="${openStatus.tooltip}">
-                <span id="restaurant-status-dot" class="w-1.5 h-1.5 rounded-full ${openStatus.dotClass}"></span>
-                <span id="restaurant-status-text">${openStatus.text}</span>
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-pink-500/15 border border-pink-500/30 text-pink-400">
-                ⭐ ${restaurant.rating || '۴.۵'} در اسنپ‌فود
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                🛵 ارسال سریع دروس و دولت
-              </span>
-            </div>
+      <!-- Borderless Seamless Editorial Hero (No Visible Box — Melted Cheese Pull Blends Into Background & Category Bar) -->
+      <section class="atish-seamless-hero relative overflow-visible mb-0 pb-10 sm:pb-12 text-right min-h-[300px] sm:min-h-[360px] lg:min-h-[410px] flex items-center group">
+        <!-- Feathered Borderless Food Backdrop (Edges Dissolve Seamlessly Into Page Background) -->
+        <div class="atish-hero-media-wrap absolute -inset-x-4 sm:-inset-x-6 lg:-inset-x-8 -top-4 bottom-0 pointer-events-none overflow-hidden">
+          <img
+            src="${isValentine ? '/images/atish-hero-valentine.webp?v=2' : '/images/atish-hero-cheese-pull.webp?v=2'}"
+            alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'پیتزا پپرونی داغ آتیش با پنیر کشدار'}"
+            class="atish-hero-feathered-img w-full h-full object-cover ${isValentine ? 'object-top' : 'object-left sm:object-[22%_center]'} group-hover:scale-[1.02] transition-transform duration-1000"
+          />
+          <!-- Strong Smooth RTL Text Readability Scrim (Right Half Deep Matte Dark — Pizza 100% Crisp on Left) -->
+          <div class="absolute inset-0 bg-gradient-to-l from-[#0c0c0e] via-[#0c0c0e]/92 sm:via-[#0c0c0e]/85 to-transparent"></div>
+        </div>
 
-            <!-- Big Title -->
-            <h1 class="text-xl sm:text-2xl lg:text-4xl font-black text-white leading-tight mb-2.5">
-              ${isValentine ? 'عشق و طعم داغ با <span class="text-gradient-fire">پیتزا قلبی آتیش</span> ❤️' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span> 🌸' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span> 🍉✨' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span> ❄️' : 'طعم اصیل و لذیذ <span class="text-gradient-fire">آتیش</span>'}
-            </h1>
-            
-            <p class="text-zinc-300 text-xs sm:text-sm lg:text-base leading-relaxed font-light max-w-2xl">
-              پیتزاهای پرملات آمریکایی و ایتالیایی پخته‌شده در فر لینکولن و برگرهای دست‌ساز با گوشت خالص. سفارش آنلاین دلیوری با اسنپ‌فود یا سفارش مستقیم تلفنی با پیک گرم.
-            </p>
+        <!-- Hero Content -->
+        <div class="relative z-[2] w-full py-6 sm:py-8 lg:py-10 max-w-md lg:max-w-lg">
+          <!-- Single Minimal Status Line (No Rainbow Badges) -->
+          <div class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-zinc-200 font-medium mb-3.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            <span id="restaurant-status-badge" class="inline-flex items-center gap-1.5 text-white font-semibold" title="${openStatus.tooltip}">
+              <span id="restaurant-status-dot" class="w-1.5 h-1.5 rounded-full ${openStatus.dotClass}"></span>
+              <span id="restaurant-status-text">${openStatus.text}</span>
+            </span>
+            <span class="text-zinc-500" aria-hidden="true">•</span>
+            <span>★ ${restaurant.rating || '۴.۵'} اسنپ‌فود</span>
+            <span class="text-zinc-500 hidden sm:inline" aria-hidden="true">•</span>
+            <span class="hidden sm:inline text-zinc-300">ارسال سریع دروس و دولت</span>
+          </div>
 
-            <!-- Shiny Interactive Spin-the-Wheel Hero Box (hidden by default; shown ONLY when Owner turns wheel ON in staff.pizzaatish.ir) -->
+          <!-- Bold Editorial Headline -->
+          <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-[1.18] mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+            ${isValentine ? 'عشق و طعم داغ با <span class="text-gradient-fire">پیتزا قلبی آتیش</span>' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span>' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span>' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span>' : 'طعم واقعی پیتزا و برگر در <span class="text-gradient-fire">آتیش</span>'}
+          </h1>
+
+          <p class="text-zinc-100/95 text-xs sm:text-sm lg:text-[15px] leading-relaxed font-normal max-w-md mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+            پیتزاهای پرملات آمریکایی و ایتالیایی پخته‌شده در فر لینکولن و برگرهای دست‌ساز با گوشت خالص. سفارش آنلاین دلیوری با اسنپ‌فود یا سفارش مستقیم تلفنی با پیک گرم.
+          </p>
+
+          <!-- Clean Hero Action Row (Location & Delivery Radar + PWA Install) -->
+          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
-              id="btn-open-spin-wheel"
-              class="hidden spin-hero-box mt-4 w-full sm:w-auto sm:max-w-lg rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 cursor-pointer group"
+              id="hero-info-btn"
+              class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-zinc-100 text-xs sm:text-sm font-semibold backdrop-blur-md transition cursor-pointer [&_svg]:w-4 [&_svg]:h-4"
             >
-              <span class="spin-hero-sheen" aria-hidden="true"></span>
-              <div class="relative z-[1] flex items-center gap-3 min-w-0">
-                <div class="relative flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center">
-                  <svg class="spin-mini-wheel w-full h-full drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]" viewBox="0 0 64 64" aria-hidden="true">
-                    <circle cx="32" cy="32" r="29" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/>
-                    <path d="M32 32 L32 6 A26 26 0 0 1 50.4 13.6 Z" fill="#dc2626"/>
-                    <path d="M32 32 L50.4 13.6 A26 26 0 0 1 58 32 Z" fill="#fff7ed"/>
-                    <path d="M32 32 L58 32 A26 26 0 0 1 50.4 50.4 Z" fill="#dc2626"/>
-                    <path d="M32 32 L50.4 50.4 A26 26 0 0 1 32 58 Z" fill="#fff7ed"/>
-                    <path d="M32 32 L32 58 A26 26 0 0 1 13.6 50.4 Z" fill="#dc2626"/>
-                    <path d="M32 32 L13.6 50.4 A26 26 0 0 1 6 32 Z" fill="#fff7ed"/>
-                    <path d="M32 32 L6 32 A26 26 0 0 1 13.6 13.6 Z" fill="#f59e0b"/>
-                    <path d="M32 32 L13.6 13.6 A26 26 0 0 1 32 6 Z" fill="#fff7ed"/>
-                    <circle cx="32" cy="32" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
-                  </svg>
-                  <span class="spin-hero-sparkle absolute -top-1 -right-1 text-amber-300 text-xs" aria-hidden="true">✦</span>
-                  <span class="spin-hero-sparkle absolute -bottom-0.5 -left-1 text-yellow-200 text-[10px]" aria-hidden="true">✨</span>
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs sm:text-sm font-black text-white">گردونه شانس آتیش</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-sm">تا ۳۰٪ تخفیف</span>
-                  </div>
-                  <p class="text-[11px] text-amber-100/85 mt-0.5 truncate">بچرخون و کد تخفیف اختصاصی سفارش بعدی رو بگیر!</p>
-                </div>
-              </div>
-              <span class="relative z-[1] flex-shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 text-white font-black text-[11px] sm:text-xs shadow-lg shadow-red-600/30 group-hover:scale-105 transition">
-                بچرخون ✨
-              </span>
+              ${ICONS.location}
+              <span>آدرس و محدوده پیک</span>
+            </button>
+
+            <button
+              type="button"
+              id="pwa-banner-install-btn"
+              class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-zinc-100 text-xs sm:text-sm font-semibold backdrop-blur-md transition cursor-pointer"
+              title="نصب وب‌اپلیکیشن منوی آتیش روی صفحه اصلی"
+            >
+              <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <span>نصب وب‌اپلیکیشن</span>
             </button>
           </div>
 
-          <!-- 3D Hero Artwork Showcase (5 cols on desktop, Left Side) -->
-          <div class="md:col-span-5 order-1 md:order-2">
-            <div class="relative w-full rounded-2xl overflow-hidden shadow-2xl border ${(isXmas || isYalda || isNowruz || isValentine) ? 'border-amber-400/25' : 'border-white/[0.1]'} ${isValentine ? 'aspect-video md:aspect-[16/11]' : 'aspect-[16/10] md:aspect-square'} bg-[#121314] group">
-              <img 
-                src="${isValentine ? '/images/atish-hero-valentine.webp?v=2' : '/images/atish-hero-3d.jpg'}" 
-                alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'کانسپت سه بعدی آتیش برگر'}"
-                class="w-full h-full object-cover ${isValentine ? 'object-top' : ''} group-hover:scale-105 transition-transform duration-700"
-              />
-              ${isValentine ? `
-                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-fuchsia-700/90 border border-pink-200/55 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
-                  ❤️ ویژه ولنتاین · پیتزا قلبی
+          <!-- Shiny Interactive Spin-the-Wheel Hero Box (hidden by default; shown ONLY when Owner turns wheel ON) -->
+          <button
+            type="button"
+            id="btn-open-spin-wheel"
+            class="hidden spin-hero-box mt-4 w-full sm:w-auto sm:max-w-lg rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 cursor-pointer group"
+          >
+            <span class="spin-hero-sheen" aria-hidden="true"></span>
+            <div class="relative z-[1] flex items-center gap-3 min-w-0">
+              <div class="relative flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center">
+                <svg class="spin-mini-wheel w-full h-full drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="29" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/>
+                  <path d="M32 32 L32 6 A26 26 0 0 1 50.4 13.6 Z" fill="#dc2626"/>
+                  <path d="M32 32 L50.4 13.6 A26 26 0 0 1 58 32 Z" fill="#fff7ed"/>
+                  <path d="M32 32 L58 32 A26 26 0 0 1 50.4 50.4 Z" fill="#dc2626"/>
+                  <path d="M32 32 L50.4 50.4 A26 26 0 0 1 32 58 Z" fill="#fff7ed"/>
+                  <path d="M32 32 L32 58 A26 26 0 0 1 13.6 50.4 Z" fill="#dc2626"/>
+                  <path d="M32 32 L13.6 50.4 A26 26 0 0 1 6 32 Z" fill="#fff7ed"/>
+                  <path d="M32 32 L6 32 A26 26 0 0 1 13.6 13.6 Z" fill="#f59e0b"/>
+                  <path d="M32 32 L13.6 13.6 A26 26 0 0 1 32 6 Z" fill="#fff7ed"/>
+                  <circle cx="32" cy="32" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+                </svg>
+                <span class="spin-hero-sparkle absolute -top-1 -right-1 text-amber-300 text-xs" aria-hidden="true">✦</span>
+                <span class="spin-hero-sparkle absolute -bottom-0.5 -left-1 text-yellow-200 text-[10px]" aria-hidden="true">✨</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-black text-white">گردونه شانس آتیش</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-sm">تا ۳۰٪ تخفیف</span>
                 </div>
-              ` : isNowruz ? `
-                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-teal-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
-                  🌸 ویژه تعطیلات نوروز
-                </div>
-              ` : isYalda ? `
-                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-rose-700/90 border border-amber-300/50 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
-                  🍉 ویژه بلندترین شب سال
-                </div>
-              ` : isXmas ? `
-                <div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-red-600/85 border border-amber-300/45 text-white text-[10px] font-black shadow-lg backdrop-blur-sm">
-                  🎄 ویژه شب‌های زمستانی
-                </div>
-              ` : ''}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
-                <div class="text-right">
-                  <span class="text-[11px] font-bold ${isValentine ? 'text-pink-300' : 'text-amber-400'}">${isValentine ? 'امضای ولنتاین آتیش' : 'امضای فست‌فود آتیش'}</span>
-                  <p class="text-sm md:text-base font-black text-white">${isValentine ? 'پیتزا پپرونی با خمیر قلبی' : 'راز طعم برگر با پنیر گودا'}</p>
-                </div>
+                <p class="text-[11px] text-amber-100/85 mt-0.5 truncate">بچرخون و کد تخفیف اختصاصی سفارش بعدی رو بگیر!</p>
               </div>
             </div>
-          </div>
-
+            <span class="relative z-[1] flex-shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 text-white font-black text-[11px] sm:text-xs shadow-lg shadow-red-600/30 group-hover:scale-105 transition">
+              بچرخون ✨
+            </span>
+          </button>
         </div>
       </section>
 
@@ -1322,79 +1326,94 @@ function renderApp() {
       <!-- Main Food Menu Container (Responsive Grid: 2 cols mobile, 3 tablet, 4 desktop) -->
       <main id="menu-container"></main>
 
-      <!-- Delivery Area Radar Section (Responsive Split Card) -->
-      ${renderDeliveryArea(restaurant)}
+      <!-- Minimal Hairline Footer (Address, Map & Hours live in dedicated #info sheet) -->
+      <footer id="about-section" class="w-full max-w-7xl mx-auto border-t border-white/[0.08] mt-12 pt-5 pb-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+        <div class="flex items-center gap-2">
+          <img src="${logoImg}" alt="آتیش" class="w-5 h-5 object-contain opacity-90" />
+          <span class="text-zinc-300 font-bold">${restaurant.brandTitle}</span>
+          <span class="text-zinc-600">·</span>
+          <span>${toPersianDigits(restaurant.workingHours)}</span>
+        </div>
+        <button
+          type="button"
+          id="footer-info-btn"
+          class="inline-flex items-center gap-1.5 text-zinc-300 hover:text-amber-300 font-semibold transition cursor-pointer [&_svg]:w-4 [&_svg]:h-4"
+        >
+          ${ICONS.location}
+          <span>آدرس، نقشه و اطلاعات تماس</span>
+          <span aria-hidden="true">←</span>
+        </button>
+      </footer>
+    </div>
 
-      <!-- PWA Dedicated Install Banner -->
-      <div id="pwa-install-banner" class="w-full max-w-7xl mx-auto rounded-3xl p-5 sm:p-6 bg-gradient-to-r from-amber-500/10 via-[#18181c] to-orange-500/10 border border-amber-500/20 shadow-xl mt-8 text-right">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0e0e10] border border-amber-500/30 p-2 flex-shrink-0 shadow-lg flex items-center justify-center">
-              <img src="/icons/icon-192.png" alt="آتیش" class="w-full h-full object-contain" />
-            </div>
+    <!-- Dedicated Location, Map, Delivery Radar & Contact Endpoint Modal (#info) -->
+    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-4xl bg-[#141418] border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 text-right shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+          <div class="flex items-center gap-2.5">
+            <img src="${logoImg}" alt="آتیش" class="w-8 h-8 object-contain" />
             <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm sm:text-base font-black text-white">نصب وب‌اپلیکیشن منوی آتیش</h3>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">PWA</span>
-              </div>
-              <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
-                دسترسی فوق‌سریع بدون فیلترشکن، عملکرد آفلاین و دسترسی مستقیم با یک لمس روی صفحه گوشی
-              </p>
+              <h2 class="text-base font-black text-white">آدرس، محدوده پیک و تماس با آتیش</h2>
+              <p class="text-[11px] text-zinc-400">ارسال سریع دروس و دولت · سفارش تلفنی، اسنپ‌فود و تحویل حضوری</p>
             </div>
           </div>
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <button id="pwa-banner-install-btn" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-black font-black text-xs shadow-md shadow-orange-500/30 flex items-center justify-center gap-2 hover:opacity-95 transition">
-              <span>📲</span>
-              <span>نصب آسان روی صفحه اصلی</span>
-            </button>
-            <button id="pwa-banner-close-btn" class="w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="بستن">
-              ✕
-            </button>
+          <button type="button" id="close-info-modal-btn" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-300 hover:text-white transition cursor-pointer" aria-label="بستن">
+            ${ICONS.close}
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-3.5 text-xs sm:text-sm">
+          <!-- Unified Hours, Address & Navigation Box -->
+          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-3.5">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
+              <!-- Hours -->
+              <div class="md:col-span-5 flex items-start gap-2.5">
+                <span class="text-amber-400 mt-0.5 flex-shrink-0">${ICONS.clock}</span>
+                <div>
+                  <div class="text-[11px] text-zinc-400 mb-0.5">ساعات کاری</div>
+                  <div class="text-zinc-100 font-bold">${toPersianDigits(restaurant.workingHours)}</div>
+                </div>
+              </div>
+
+              <!-- Address -->
+              <div class="md:col-span-7 flex items-start gap-2.5 md:border-r md:border-white/[0.07] md:pr-4">
+                <span class="text-amber-400 mt-0.5 flex-shrink-0">${ICONS.location}</span>
+                <div class="flex-1">
+                  <div class="text-[11px] text-zinc-400 mb-0.5">نشانی فست‌فود آتیش (تحویل حضوری)</div>
+                  <div class="text-zinc-100 font-bold leading-relaxed">${toPersianDigits(restaurant.address)}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Row: Phone, Google Maps, Neshan (Always 1 Line) -->
+            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.06]">
+              <a href="tel:${restaurant.phone}" class="flex items-center justify-center gap-1 h-10 px-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-[11px] sm:text-xs whitespace-nowrap transition [&_svg]:w-3.5 [&_svg]:h-3.5 sm:[&_svg]:w-4 sm:[&_svg]:h-4">
+                ${ICONS.phone}
+                <span dir="ltr">۰۲۱-۲۲۵۶۱۹۴۹</span>
+              </a>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('پیتزا آتیش خیابان کلاهدوز دولت تهران')}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-[11px] sm:text-xs font-bold whitespace-nowrap transition"
+              >
+                <span>گوگل مپ</span>
+              </a>
+              <a
+                href="https://neshan.org/maps/search/${encodeURIComponent('پیتزا آتیش خیابان دولت تهران')}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 h-10 px-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-[11px] sm:text-xs font-bold whitespace-nowrap transition"
+              >
+                <span>مسیریاب نشان</span>
+              </a>
+            </div>
           </div>
+
+          <!-- Interactive Delivery Coverage Radar Map -->
+          ${renderDeliveryArea(restaurant)}
         </div>
       </div>
-
-      <!-- Restaurant Info Card (Responsive Footer Section) -->
-      <footer id="about-section" class="w-full max-w-7xl mx-auto bg-[#141417] border border-white/[0.08] rounded-3xl p-6 lg:p-8 mt-10 text-right shadow-xl">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          
-          <!-- Column 1: Brand & Bio -->
-          <div>
-            <div class="flex items-center gap-2.5 mb-2.5">
-              <div class="w-9 h-9 rounded-xl ${isValentine ? 'bg-gradient-to-br from-rose-500 via-pink-600 to-amber-400 text-white' : isNowruz ? 'bg-gradient-to-br from-teal-500 via-teal-600 to-amber-500 text-white' : isYalda ? 'bg-gradient-to-br from-rose-600 via-red-700 to-amber-500 text-white' : isXmas ? 'bg-gradient-to-br from-red-600 via-red-700 to-emerald-700 text-white' : 'bg-gradient-to-br from-amber-500 to-orange-600 text-black'} flex items-center justify-center font-black text-base shadow-md">
-                ${isValentine ? '❤️' : isNowruz ? '🌸' : isYalda ? '🍉' : isXmas ? '🎄' : '🔥'}
-              </div>
-              <div>
-                <h3 class="text-sm md:text-base font-black text-white">${restaurant.brandTitle}</h3>
-                <span class="text-[11px] text-zinc-400">${restaurant.tagline}</span>
-              </div>
-            </div>
-            <p class="text-xs text-zinc-400 leading-relaxed font-light">
-              منوی دیجیتال رستوران آتیش. ارائه پیتزاها و برگرهای باکیفیت و تازه در محله‌های شمال تهران با امکان سفارش آنلاین در اسنپ‌فود و سفارش تلفنی.
-            </p>
-          </div>
-
-          <!-- Column 2: Hours & Address -->
-          <div class="flex flex-col gap-2.5 text-xs text-zinc-300">
-            <div class="flex items-start gap-2">
-              ${ICONS.clock}
-              <div>
-                <span class="text-zinc-400 font-normal">ساعات کاری:</span>
-                <span class="text-zinc-100 font-bold mr-1">${toPersianDigits(restaurant.workingHours)}</span>
-              </div>
-            </div>
-
-            <div class="flex items-start gap-2">
-              ${ICONS.location}
-              <div>
-                <span class="text-zinc-400 font-normal">آدرس:</span>
-                <span class="text-zinc-100 font-bold mr-1">${toPersianDigits(restaurant.address)}</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </footer>
     </div>
 
     <!-- Floating Sticky Order Tray Bar (Responsive Mobile/Desktop) -->
@@ -1869,6 +1888,35 @@ function setupEventListeners() {
   openTrayBtn?.addEventListener('click', openTrayModal);
   floatingTrayBar?.addEventListener('click', openTrayModal);
 
+  // Dedicated Location, Map & Contact Endpoint (#info)
+  const infoModal = document.getElementById('info-modal');
+  const openInfoModal = () => {
+    if (!infoModal) return;
+    infoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (window.location.hash !== '#info') {
+      history.replaceState(null, '', '#info');
+    }
+  };
+  const closeInfoModal = () => {
+    if (!infoModal) return;
+    infoModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (window.location.hash === '#info') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+  ['open-info-btn', 'hero-info-btn', 'footer-info-btn'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('click', openInfoModal);
+  });
+  document.getElementById('close-info-modal-btn')?.addEventListener('click', closeInfoModal);
+  infoModal?.addEventListener('click', (e) => {
+    if (e.target === infoModal) closeInfoModal();
+  });
+  if (window.location.hash === '#info') {
+    openInfoModal();
+  }
+
   // Live updater for restaurant open/closed status based on Iran standard time
   setInterval(() => {
     const badgeEl = document.getElementById('restaurant-status-badge');
@@ -1877,7 +1925,7 @@ function setupEventListeners() {
     const headerDot = document.getElementById('header-status-dot');
     if (badgeEl && textEl && dotEl) {
       const st = getRestaurantOpenStatus();
-      badgeEl.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${st.badgeClass}`;
+      badgeEl.className = 'inline-flex items-center gap-1.5 text-zinc-100 font-semibold';
       badgeEl.title = st.tooltip;
       dotEl.className = `w-1.5 h-1.5 rounded-full ${st.dotClass}`;
       textEl.textContent = st.text;
@@ -4236,9 +4284,10 @@ function attachCardEvents() {
 // PWA Installation & Service Worker Setup
 function initPWA() {
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    // When a new Service Worker takes over, reload once to ensure fresh assets
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    // Only reload on SW update when a previous SW was already controlling (prevents double-reload on first visit!)
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!window._swReloading) {
+      if (hadController && !window._swReloading) {
         window._swReloading = true;
         window.location.reload();
       }
@@ -4255,6 +4304,7 @@ function initPWA() {
 
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   if (isStandalone) {
+    document.getElementById('pwa-banner-install-btn')?.classList.add('hidden');
     return;
   }
 

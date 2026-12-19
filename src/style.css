@@ -2191,6 +2191,7 @@ html.theme-valentine article[data-id="ap-2"] {
   z-index: 90;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2212,14 +2213,12 @@ html.theme-valentine article[data-id="ap-2"] {
   right: -15%;
   bottom: -22%;
   height: 62%;
-  background: radial-gradient(ellipse at 50% 100%, rgba(251, 146, 60, 0.72) 0%, rgba(220, 38, 38, 0.42) 38%, transparent 72%);
-  mix-blend-mode: screen;
-  filter: blur(28px);
+  background: radial-gradient(ellipse at 50% 100%, rgba(251, 146, 60, 0.56) 0%, rgba(220, 38, 38, 0.30) 38%, transparent 72%);
   animation: atishFireFloor 3.15s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
-/* Smooth organic flame waves sweeping gently upward */
+/* Smooth organic flame waves sweeping gently upward (zero GPU blur filter — radial-gradient is already soft!) */
 .atish-fire-wave {
   position: absolute;
   left: -20%;
@@ -2227,8 +2226,6 @@ html.theme-valentine article[data-id="ap-2"] {
   bottom: -55%;
   height: 78%;
   border-radius: 48% 52% 0 0 / 34% 38% 0 0;
-  mix-blend-mode: screen;
-  filter: blur(36px);
   will-change: transform, opacity;
 }
 
@@ -2257,11 +2254,10 @@ html.theme-valentine article[data-id="ap-2"] {
   position: absolute;
   left: var(--ex, 50%);
   bottom: -10px;
-  width: var(--es, 4px);
-  height: var(--es, 4px);
+  width: calc(var(--es, 4px) * 1.8);
+  height: calc(var(--es, 4px) * 1.8);
   border-radius: 9999px;
-  background: var(--ec, #fbbf24);
-  box-shadow: 0 0 8px 1px var(--ec, #fbbf24);
+  background: radial-gradient(circle, var(--ec, #fbbf24) 0%, var(--ec, #fbbf24) 38%, transparent 72%);
   opacity: 0;
   animation: atishFireEmber var(--edur, 1.2s) cubic-bezier(0.16, 1, 0.3, 1) var(--edelay, 0s) both;
   will-change: transform, opacity;
@@ -2282,9 +2278,7 @@ html.theme-valentine article[data-id="ap-2"] {
   width: 300px;
   height: 300px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.58) 0%, rgba(249, 115, 22, 0.34) 36%, rgba(220, 38, 38, 0.14) 62%, transparent 74%);
-  mix-blend-mode: screen;
-  filter: blur(18px);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.48) 0%, rgba(249, 115, 22, 0.26) 36%, rgba(220, 38, 38, 0.10) 62%, transparent 74%);
   animation: atishFireAura 2.75s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
@@ -2294,8 +2288,7 @@ html.theme-valentine article[data-id="ap-2"] {
   width: 144px;
   height: 144px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(251, 191, 36, 0.72);
-  box-shadow: 0 0 18px rgba(249, 115, 22, 0.55);
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -2315,7 +2308,6 @@ html.theme-valentine article[data-id="ap-2"] {
   width: 118px;
   height: 118px;
   object-fit: contain;
-  filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.78));
   animation: atishFireLogo 2.80s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
@@ -2407,5 +2399,74 @@ html.theme-valentine article[data-id="ap-2"] {
 @media (prefers-reduced-motion: reduce) {
   .atish-fire-stage {
     display: none !important;
+  }
+}
+
+/* =========================================================================
+   CALM NEUTRAL BORDERS ON HERO & CATEGORY BAR (ALL SEASONAL THEMES)
+   ========================================================================= */
+html.theme-christmas .xmas-hero-card,
+html.theme-yalda .yalda-hero-card,
+html.theme-nowruz .nowruz-hero-card,
+html.theme-valentine .valentine-hero-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 20px 48px -18px rgba(0, 0, 0, 0.78) !important;
+}
+
+html.theme-christmas .xmas-hero-card::before,
+html.theme-yalda .yalda-hero-card::before,
+html.theme-nowruz .nowruz-hero-card::before,
+html.theme-valentine .valentine-hero-card::before,
+html.theme-christmas .sticky-category-nav::before,
+html.theme-yalda .sticky-category-nav::before,
+html.theme-nowruz .sticky-category-nav::before,
+html.theme-valentine .sticky-category-nav::before {
+  display: none !important;
+}
+
+html.theme-christmas .sticky-category-nav,
+html.theme-yalda .sticky-category-nav,
+html.theme-nowruz .sticky-category-nav,
+html.theme-valentine .sticky-category-nav {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(16, 16, 19, 0.84) !important;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.68) !important;
+}
+
+/* Calm Elevated Gray Active Category Pill (All Themes — Zero Loud Gradient/Glow) */
+.cat-btn.cat-btn-active,
+html.theme-christmas .cat-btn.cat-btn-active,
+html.theme-yalda .cat-btn.cat-btn-active,
+html.theme-nowruz .cat-btn.cat-btn-active,
+html.theme-valentine .cat-btn.cat-btn-active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* =========================================================================
+   BORDERLESS SEAMLESS HERO + OVERLAPPED CATEGORY BAR
+   ========================================================================= */
+.atish-hero-media-wrap {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.atish-seamless-hero + .sticky-category-nav {
+  margin-top: -1.75rem;
+  position: sticky;
+  z-index: 30;
+}
+
+@media (min-width: 640px) {
+  .atish-seamless-hero + .sticky-category-nav {
+    margin-top: -2.25rem;
   }
 }

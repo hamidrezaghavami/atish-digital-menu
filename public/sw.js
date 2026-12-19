@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atish-menu-v58';
+const CACHE_NAME = 'atish-menu-v59';
 
 // Core shell + self-hosted Persian font (~80KB total) to pre-cache immediately on install.
 // Menu dish images are cached on-demand as the user scrolls so first load stays ultra-light on mobile data.
@@ -13,7 +13,7 @@ const PRECACHE_ASSETS = [
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
   '/images/logo.webp',
-  '/images/atish-hero-3d.jpg'
+  '/images/atish-hero-cheese-pull.webp'
 ];
 
 self.addEventListener('install', (event) => {
