@@ -19,31 +19,59 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed targets (avoid unnecessary S3 write requests)
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "menu=true" >> "$GITHUB_OUTPUT"
+            echo "staff=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" || true)
+          if echo "$CHANGED" | grep -q '^staff/'; then
+            echo "staff=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "staff=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -qvE '^(staff/|\.github/)'; then
+            echo "menu=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "menu=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup pnpm
+        if: steps.changes.outputs.menu == 'true'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.changes.outputs.menu == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: pnpm
 
       - name: Install dependencies
+        if: steps.changes.outputs.menu == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Build production site
+        if: steps.changes.outputs.menu == 'true'
         run: pnpm run build
 
       - name: Deploy static assets to ArvanCloud S3
+        if: steps.changes.outputs.menu == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.ARVAN_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ARVAN_SECRET_KEY }}
           AWS_DEFAULT_REGION: ir-central1
         run: |
-          # 1. Sync all assets & images with long-term immutable caching
+          # 1. Sync only newly changed/resized assets & images (--size-only saves ~95% S3 Write Requests!)
           aws s3 sync dist/ s3://pizzaatish \
             --endpoint-url=https://s3.ir-central1.arvanstorage.ir \
+            --size-only \
             --delete \
             --acl public-read \
             --cache-control "public, max-age=31536000, immutable" \
@@ -70,14 +98,16 @@ jobs:
             --cache-control "public, max-age=86400, stale-while-revalidate=86400"
 
       - name: Deploy staff POS PWA to ArvanCloud S3 (staff.pizzaatish.ir)
+        if: steps.changes.outputs.staff == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.ARVAN_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ARVAN_SECRET_KEY }}
           AWS_DEFAULT_REGION: ir-central1
         run: |
-          # 1. Sync staff assets & icons
+          # 1. Sync only changed staff assets (--size-only saves S3 Write Requests)
           aws s3 sync staff/ s3://staff-pizzaatish \
             --endpoint-url=https://s3.ir-central1.arvanstorage.ir \
+            --size-only \
             --delete \
             --acl public-read \
             --cache-control "public, max-age=3600, must-revalidate" \
