@@ -2181,14 +2181,19 @@ function setupEventListeners() {
   // Live Spin-the-Wheel Promo System (connected to ArvanCloud Edge Function)
   initSpinWheelSystem();
 
-  // Lightweight privacy-friendly menu telemetry (Owner-only analytics on staff.pizzaatish.ir)
-  initMenuAnalytics();
+  // Lightweight menu telemetry disabled by default to guarantee 0 customer S3 Read/Write requests
+  if (MENU_ANALYTICS_ENABLED) {
+    initMenuAnalytics();
+  }
 
   // [DISABLED UNTIL FURTHER NOTICE - QR Discount & 5-Tap Cashier System]
   // initVipOfferSystem();
 }
 
+const MENU_ANALYTICS_ENABLED = false;
+
 function trackMenuEvent(type, label = '') {
+  if (!MENU_ANALYTICS_ENABLED) return;
   try {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1') return;
@@ -3072,19 +3077,25 @@ function initSpinWheelSystem() {
   });
   centerBtn?.addEventListener('click', startSpin);
 
-  // Hidden by default — only reveal when Owner has turned Spin-the-Wheel ON in staff.pizzaatish.ir
-  fetch(`${SPIN_API_BASE}/api/wheel-status`)
-    .then(r => r.json())
-    .then(status => {
-      if (status && status.wheelEnabled === true) {
-        openBtn?.classList.remove('hidden');
-      } else {
+  // Keep zero idle Edge Compute / S3 reads while Spin-the-Wheel is disabled.
+  // Flip SPIN_WHEEL_POLLING_ENABLED to true only when launching a Spin-the-Wheel campaign.
+  const SPIN_WHEEL_POLLING_ENABLED = false;
+  if (SPIN_WHEEL_POLLING_ENABLED) {
+    fetch(`${SPIN_API_BASE}/api/wheel-status`)
+      .then(r => r.json())
+      .then(status => {
+        if (status && status.wheelEnabled === true) {
+          openBtn?.classList.remove('hidden');
+        } else {
+          openBtn?.classList.add('hidden');
+        }
+      })
+      .catch(() => {
         openBtn?.classList.add('hidden');
-      }
-    })
-    .catch(() => {
-      openBtn?.classList.add('hidden');
-    });
+      });
+  } else {
+    openBtn?.classList.add('hidden');
+  }
 }
 
 let itemSelectedShape = {}; // itemId -> shapeId ('normal' | 'heart')
@@ -4170,55 +4181,7 @@ function initPWA() {
   });
 }
 
-// Progressive background image cache pre-warming for instant, zero-delay scrolling
-function prewarmMenuImages() {
-  if (typeof window === 'undefined') return;
-
-  const imagesToWarm = [];
-  (menuData.items || []).forEach(item => {
-    if (item.image) {
-      imagesToWarm.push(getThumbSrc(item.image));
-    }
-    if (item.shapes) {
-      item.shapes.forEach(s => {
-        if (s.image) imagesToWarm.push(getThumbSrc(s.image));
-      });
-    }
-  });
-
-  const uniqueImages = [...new Set(imagesToWarm)];
-  let idx = 0;
-
-  function fetchNextChunk() {
-    if (idx >= uniqueImages.length) return;
-    const chunk = uniqueImages.slice(idx, idx + 4);
-    idx += 4;
-
-    chunk.forEach(url => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-    });
-
-    if (idx < uniqueImages.length) {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(fetchNextChunk, { timeout: 1000 });
-      } else {
-        setTimeout(fetchNextChunk, 200);
-      }
-    }
-  }
-
-  // Start pre-fetching after initial view is fully rendered
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(fetchNextChunk, { timeout: 1500 });
-  } else {
-    setTimeout(fetchNextChunk, 350);
-  }
-}
-
-// Initialize Application
+// Initialize Application (images load strictly on-demand via native lazy loading to keep S3/CDN requests minimal)
 renderApp();
 updateTrayUI();
 initPWA();
-prewarmMenuImages();

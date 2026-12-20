@@ -79,17 +79,17 @@ jobs:
             --exclude "sw.js" \
             --exclude "manifest.json"
 
-          # 2. Upload index.html with no-cache so users always get the freshest version
+          # 2. Upload index.html with 30-min CDN edge cache (s-maxage=1800) so traffic hits CDN, NOT S3 Origin
           aws s3 cp dist/index.html s3://pizzaatish/index.html \
             --endpoint-url=https://s3.ir-central1.arvanstorage.ir \
             --acl public-read \
-            --cache-control "public, max-age=0, must-revalidate"
+            --cache-control "public, max-age=60, s-maxage=1800, stale-while-revalidate=86400"
 
-          # 3. Upload Service Worker with no-cache
+          # 3. Upload Service Worker with 30-min CDN edge cache (browser revalidates, CDN shields S3 Origin)
           aws s3 cp dist/sw.js s3://pizzaatish/sw.js \
             --endpoint-url=https://s3.ir-central1.arvanstorage.ir \
             --acl public-read \
-            --cache-control "public, max-age=0, must-revalidate"
+            --cache-control "public, max-age=0, s-maxage=1800, must-revalidate"
 
           # 4. Upload manifest.json
           aws s3 cp dist/manifest.json s3://pizzaatish/manifest.json \

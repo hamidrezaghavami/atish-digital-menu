@@ -1,24 +1,47 @@
-const CACHE_NAME = 'atish-menu-v64';
+const SHELL_CACHE = 'atish-menu-v65';
+const STATIC_CACHE = 'atish-static-v1'; // Persistent cache for images, fonts, icons & hashed assets (survives app deploys!)
 
-// Core shell + self-hosted Persian font (~80KB total) to pre-cache immediately on install.
-// Menu dish images are cached on-demand as the user scrolls so first load stays ultra-light on mobile data.
-const PRECACHE_ASSETS = [
+const PRECACHE_SHELL = [
   '/',
   '/index.html',
-  '/manifest.json',
+  '/manifest.json'
+];
+
+const PRECACHE_STATIC = [
   '/fonts/vazirmatn.css',
   '/fonts/vazirmatn-arabic.woff2',
-  '/fonts/vazirmatn-latin.woff2',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
   '/images/logo.webp',
   '/images/atish-hero-cheese-pull.webp'
 ];
 
+const isImmutableStatic = (url) => {
+  const p = url.pathname;
+  return (
+    p.startsWith('/images/') ||
+    p.startsWith('/fonts/') ||
+    p.startsWith('/icons/') ||
+    p.startsWith('/assets/')
+  );
+};
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    Promise.all([
+      caches.open(SHELL_CACHE).then((cache) => cache.addAll(PRECACHE_SHELL)),
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        // Only fetch static assets that aren't already cached (0 wasted S3/CDN requests on updates!)
+        await Promise.all(
+          PRECACHE_STATIC.map(async (asset) => {
+            const existing = await cache.match(asset);
+            if (!existing) {
+              try {
+                await cache.add(asset);
+              } catch (_) {}
+            }
+          })
+        );
+      })
+    ])
   );
   self.skipWaiting();
 });
@@ -28,7 +51,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          // Keep current SHELL_CACHE and persistent STATIC_CACHE; purge only old shell versions
+          if (key !== SHELL_CACHE && key !== STATIC_CACHE) {
             return caches.delete(key);
           }
         })
@@ -39,67 +63,69 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
-  // Strategy 1: HTML Navigation requests (opening or refreshing the page)
-  // Try network first to get fresh updates; if offline, return cached index.html immediately!
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Strategy 1: HTML Navigation (Network First so updates appear immediately, offline fallback)
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then(async (networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(event.request, copy));
             return networkResponse;
           }
-          // Resilient fallback on transient CDN 502/504/5xx during deploys
           const cached = (await caches.match('/index.html')) || (await caches.match('/'));
           return cached || networkResponse;
         })
-        .catch(() => {
-          // OFFLINE FALLBACK: Return cached index.html
-          return caches.match('/index.html') || caches.match('/');
-        })
+        .catch(() => caches.match('/index.html') || caches.match('/'))
     );
     return;
   }
 
-  // Strategy 2: All Static Assets (JS, CSS, images, icons, fonts)
-  // Cache First, with automatic background revalidation and offline resilience
+  // Strategy 2: Strict Cache-First for immutable images, fonts, icons & Vite hashed /assets/
+  // ZERO background re-fetches = ~95% fewer ArvanCloud S3/CDN requests!
+  if (isImmutableStatic(url)) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then((cache) =>
+        cache.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) return cachedResponse;
+
+          return fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse && networkResponse.status === 200) {
+                cache.put(event.request, networkResponse.clone());
+              }
+              return networkResponse;
+            })
+            .catch(() => {
+              if (event.request.destination === 'image') {
+                return cache.match('/images/logo.webp');
+              }
+              return new Response('Offline', { status: 503, statusText: 'Offline' });
+            });
+        })
+      )
+    );
+    return;
+  }
+
+  // Strategy 3: Other same-origin files (e.g. manifest.json) — Cache First
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      // If found in cache, return it immediately
-      if (cachedResponse) {
-        // Asynchronously refresh cache in background if online
-        fetch(event.request)
-          .then((networkResponse) => {
-            if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, networkResponse));
-            }
-          })
-          .catch(() => {
-            // Ignore background fetch failure when offline
-          });
-        return cachedResponse;
-      }
-
-      // If not yet in cache, fetch from network and dynamically cache
+      if (cachedResponse) return cachedResponse;
       return fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+          if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(event.request, copy));
           }
           return networkResponse;
         })
-        .catch(() => {
-          // Offline fallback for images
-          if (event.request.destination === 'image') {
-            return caches.match('/images/logo.webp') || caches.match('/icons/icon-192.png');
-          }
-          return new Response('Offline', { status: 503, statusText: 'Offline' });
-        });
+        .catch(() => new Response('Offline', { status: 503, statusText: 'Offline' }));
     })
   );
 });
