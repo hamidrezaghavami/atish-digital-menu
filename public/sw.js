@@ -1,3 +1,4 @@
+// Strict Cache-First Service Worker (minimizes ArvanCloud S3/CDN requests)
 const SHELL_CACHE = 'atish-menu-v65';
 const STATIC_CACHE = 'atish-static-v1'; // Persistent cache for images, fonts, icons & hashed assets (survives app deploys!)
 
