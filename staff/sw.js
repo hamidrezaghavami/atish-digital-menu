@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atish-staff-pos-v11';
+const CACHE_NAME = 'atish-staff-pos-v12';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

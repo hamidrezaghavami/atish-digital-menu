@@ -37,6 +37,15 @@ function toPersianDigits(num) {
   return String(num).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function formatCodeInput(raw) {
   const mapped = toEnglishDigits(raw)
     .split('')
@@ -332,10 +341,10 @@ async function refreshDashboardData() {
         (item) => `
         <div class="log-row">
           <div class="log-row-main">
-            <span class="log-discount">${toPersianDigits(item.percent)}٪</span>
-            <span class="log-code">${item.code}</span>
+            <span class="log-discount">${escapeHtml(toPersianDigits(item.percent))}٪</span>
+            <span class="log-code">${escapeHtml(item.code)}</span>
           </div>
-          <span class="log-time">ثبت‌شده در ${formatTimeFa(item.redeemedAt)}</span>
+          <span class="log-time">ثبت‌شده در ${escapeHtml(formatTimeFa(item.redeemedAt))}</span>
         </div>`
       )
       .join('');
@@ -401,9 +410,9 @@ function renderValidResult(res) {
   resultPanel.className = 'result-panel result-panel--valid';
   resultPanel.innerHTML = `
     <span class="result-badge">✅ کد معتبر است</span>
-    <div class="result-big-value">${toPersianDigits(res.percent)}٪ تخفیف</div>
-    <div class="result-code-tag">${res.code}</div>
-    <p class="result-detail">${formatRemainingDays(res.expiresAt)} · یک‌بار مصرف</p>
+    <div class="result-big-value">${escapeHtml(toPersianDigits(res.percent))}٪ تخفیف</div>
+    <div class="result-code-tag">${escapeHtml(res.code)}</div>
+    <p class="result-detail">${escapeHtml(formatRemainingDays(res.expiresAt))} · یک‌بار مصرف</p>
     <div class="result-actions">
       <button type="button" id="confirm-redeem-btn" class="btn btn-success btn-xl">
         ✅ تایید و ثبت مصرف کد
@@ -444,8 +453,8 @@ function renderRedeemedSuccess(res) {
   resultPanel.className = 'result-panel result-panel--redeemed';
   resultPanel.innerHTML = `
     <span class="result-badge">🎉 با موفقیت ثبت شد</span>
-    <div class="result-big-value">تخفیف ${toPersianDigits(res.percent)}٪ اعمال شد</div>
-    <div class="result-code-tag">${res.code}</div>
+    <div class="result-big-value">تخفیف ${escapeHtml(toPersianDigits(res.percent))}٪ اعمال شد</div>
+    <div class="result-code-tag">${escapeHtml(res.code)}</div>
     <p class="result-detail">این کد مصرف شد و دیگر قابل استفاده مجدد نیست.</p>
     <div class="result-actions">
       <button type="button" id="next-code-btn" class="btn btn-primary btn-lg">
@@ -481,10 +490,10 @@ function renderErrorResult(res) {
   resultPanel.hidden = false;
   resultPanel.className = 'result-panel result-panel--error';
   resultPanel.innerHTML = `
-    <span class="result-badge">${badge}</span>
-    <div class="result-big-value">${headline}</div>
-    <div class="result-code-tag">${res.code}</div>
-    <p class="result-detail">${detail}</p>
+    <span class="result-badge">${escapeHtml(badge)}</span>
+    <div class="result-big-value">${escapeHtml(headline)}</div>
+    <div class="result-code-tag">${escapeHtml(res.code || '')}</div>
+    <p class="result-detail">${escapeHtml(detail)}</p>
     <div class="result-actions">
       <button type="button" id="retry-code-btn" class="btn btn-ghost btn-lg">
         بررسی کد جدید
@@ -560,12 +569,12 @@ document.addEventListener('keydown', (e) => {
 
 // Clear PIN server error immediately on typing & auto-normalize Persian digits
 cashierPinInput.addEventListener('input', () => {
-  cashierPinInput.value = toEnglishDigits(cashierPinInput.value).replace(/\D/g, '').slice(0, 4);
+  cashierPinInput.value = toEnglishDigits(cashierPinInput.value).replace(/\D/g, '').slice(0, 12);
   authServerError.hidden = true;
 });
 
 ownerPinInput.addEventListener('input', () => {
-  ownerPinInput.value = toEnglishDigits(ownerPinInput.value).replace(/\D/g, '').slice(0, 4);
+  ownerPinInput.value = toEnglishDigits(ownerPinInput.value).replace(/\D/g, '').slice(0, 12);
   ownerPinServerError.hidden = true;
 });
 
@@ -755,9 +764,9 @@ async function refreshOwnerMetrics() {
       const pct = Math.max(5, Math.round(((d.visits || 0) / maxDay) * 100));
       return `
         <div class="bar-col">
-          <span class="bar-val">${toPersianDigits(d.visits || 0)}</span>
+          <span class="bar-val">${escapeHtml(toPersianDigits(d.visits || 0))}</span>
           <div class="bar-stick" style="height: ${pct}%"></div>
-          <span class="bar-date">${d.label}</span>
+          <span class="bar-date">${escapeHtml(d.label)}</span>
         </div>`;
     })
     .join('');
@@ -790,8 +799,8 @@ async function refreshOwnerMetrics() {
         return `
           <div class="top-item-row">
             <div class="top-item-meta">
-              <span>${item.name}</span>
-              <span>${toPersianDigits(item.count)} بار</span>
+              <span>${escapeHtml(item.name)}</span>
+              <span>${escapeHtml(toPersianDigits(item.count))} بار</span>
             </div>
             <div class="top-item-track">
               <div class="top-item-fill" style="width: ${pct}%"></div>

@@ -92,6 +92,12 @@ function xmlEsc(v) {
     .replace(/"/g, '&quot;');
 }
 
+// Prevent Excel/Sheets formula injection on untrusted/OCR text cells
+function safeExcelText(v) {
+  const s = String(v ?? '');
+  return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+
 function colLetter(idx) {
   let s = '';
   let n = idx + 1;
@@ -136,12 +142,12 @@ function buildSheetXml(rows, colWidths = []) {
             if (typeof cell.v === 'number') {
               return `<c r="${ref}" s="${s}"><v>${cell.v}</v></c>`;
             }
-            return `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(cell.v)}</t></is></c>`;
+            return `<c r="${ref}" t="inlineStr" s="${s}"><is><t>${xmlEsc(safeExcelText(cell.v))}</t></is></c>`;
           }
           if (typeof cell === 'number') {
             return `<c r="${ref}" s="2"><v>${cell}</v></c>`;
           }
-          return `<c r="${ref}" t="inlineStr" s="0"><is><t>${xmlEsc(cell)}</t></is></c>`;
+          return `<c r="${ref}" t="inlineStr" s="0"><is><t>${xmlEsc(safeExcelText(cell))}</t></is></c>`;
         })
         .join('');
       return `<row r="${rNum}" ht="${rIdx === 0 ? 26 : 22}" customHeight="1">${cellsXml}</row>`;

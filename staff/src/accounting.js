@@ -41,6 +41,14 @@ const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 function toFa(v) {
   return String(v ?? '').replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
 }
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 function toEnDigits(str) {
   return String(str ?? '')
     .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
@@ -375,17 +383,17 @@ export function initAccountingTab({ announce }) {
             <span class="acc-badge ${e.section === 'overhead' ? 'acc-badge--ov' : 'acc-badge--cogs'}">
               ${e.section === 'overhead' ? 'سربار' : 'مواد مصرفی'}
             </span>
-            <span class="acc-cat-pill">${e.category}</span>
+            <span class="acc-cat-pill">${escapeHtml(e.category)}</span>
             <span class="acc-doc-pill">${e.docType === 'pos' ? '💳 کارتخوان' : '🧾 فاکتور'}</span>
-            <span class="acc-date" dir="ltr">${toFa(e.date || '')}</span>
+            <span class="acc-date" dir="ltr">${escapeHtml(toFa(e.date || ''))}</span>
           </div>
-          <div class="acc-vendor">${e.vendor || 'بدون نام فروشنده'}</div>
-          ${e.items ? `<div class="acc-items">${e.items}</div>` : ''}
+          <div class="acc-vendor">${escapeHtml(e.vendor || 'بدون نام فروشنده')}</div>
+          ${e.items ? `<div class="acc-items">${escapeHtml(e.items)}</div>` : ''}
         </div>
         <div class="acc-row-side">
-          <div class="acc-amount">${formatRial(e.amountRial)}</div>
-          <div class="acc-toman-sub">${formatToman(e.amountRial)}</div>
-          <button type="button" class="acc-del-btn" data-acc-del="${e.id}" aria-label="حذف سند">حذف</button>
+          <div class="acc-amount">${escapeHtml(formatRial(e.amountRial))}</div>
+          <div class="acc-toman-sub">${escapeHtml(formatToman(e.amountRial))}</div>
+          <button type="button" class="acc-del-btn" data-acc-del="${escapeHtml(e.id)}" aria-label="حذف سند">حذف</button>
         </div>
       </div>
     `

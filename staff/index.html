@@ -16,7 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/src/styles.css?v=11" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="stylesheet" href="/src/styles.css?v=12" />
 </head>
 <body>
   <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
@@ -38,16 +39,16 @@
 
       <form id="auth-form" class="auth-form" novalidate>
         <div class="field">
-          <label for="cashier-pin" class="field-label">رمز ۴ رقمی صندوق</label>
-          <span id="cashier-pin-hint" class="field-hint">۴ رقم عددی (فارسی یا انگلیسی)</span>
+          <label for="cashier-pin" class="field-label">رمز صندوق</label>
+          <span id="cashier-pin-hint" class="field-hint">رمز عددی (فارسی یا انگلیسی)</span>
           <input
             id="cashier-pin"
             name="pin"
             type="password"
             inputmode="numeric"
             autocomplete="one-time-code"
-            maxlength="4"
-            pattern="[0-9۰-۹]{4}"
+            maxlength="12"
+            pattern="[0-9۰-۹]{4,12}"
             required
             placeholder="••••"
             dir="ltr"
@@ -56,7 +57,7 @@
             class="pin-input"
           />
           <div id="cashier-pin-error" class="error-msg">
-            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز ۴ رقمی معتبر وارد کنید.
+            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز معتبر وارد کنید (حداقل ۴ رقم).
           </div>
         </div>
 
@@ -512,13 +513,13 @@
       <form id="owner-pin-form" class="owner-pin-form" novalidate>
         <div class="field">
           <label for="owner-pin-input" class="field-label">رمز مدیریت</label>
-          <span id="owner-pin-hint" class="field-hint">۴ رقم عددی</span>
+          <span id="owner-pin-hint" class="field-hint">رمز عددی مدیریت</span>
           <input
             id="owner-pin-input"
             type="password"
             inputmode="numeric"
-            maxlength="4"
-            pattern="[0-9۰-۹]{4}"
+            maxlength="12"
+            pattern="[0-9۰-۹]{4,12}"
             required
             autofocus
             placeholder="••••"
@@ -528,7 +529,7 @@
             class="pin-input"
           />
           <div id="owner-pin-error" class="error-msg">
-            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز ۴ رقمی مدیریت را وارد کنید.
+            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز معتبر مدیریت را وارد کنید (حداقل ۴ رقم).
           </div>
         </div>
         <div id="owner-pin-server-error" class="inline-alert inline-alert--error" hidden></div>
@@ -720,6 +721,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="/src/app.js"></script>
+  <script type="module" src="/src/app.js?v=12"></script>
 </body>
 </html>
