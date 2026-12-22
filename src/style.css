@@ -608,6 +608,7 @@ html.theme-christmas .contact-nav {
   z-index: 0;
   overflow: hidden;
   contain: strict;
+  opacity: 0.62;
 }
 
 .xmas-snowflake {
@@ -849,6 +850,7 @@ html.theme-yalda .contact-nav {
   z-index: 0;
   overflow: hidden;
   contain: strict;
+  opacity: 0.62;
 }
 
 .yalda-particle {
@@ -1187,6 +1189,7 @@ html.theme-nowruz .contact-nav {
   z-index: 0;
   overflow: hidden;
   contain: strict;
+  opacity: 0.62;
 }
 
 .nowruz-particle {
