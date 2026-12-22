@@ -1577,15 +1577,13 @@ function renderApp() {
       </div>
     </div>
 
-    <!-- Floating Matte Circular-Disc Bottom Dock (MOBILE ONLY: md:hidden) -->
+    <!-- Floating Unified Matte 4-Disc Bottom Dock (MOBILE ONLY: md:hidden) -->
     <nav class="contact-nav md:hidden" aria-label="دسترسی سریع">
-      <!-- Detached Ember-Orange Circular Menu Button -->
-      <button id="nav-menu-btn" class="contact-nav-fab" aria-label="منوی غذاها" title="منو">
-        ${ICONS.menuIcon}
-      </button>
-
-      <!-- Matte Dark Capsule with Soft Circular Icon Discs -->
+      <!-- Single Unified Matte Dark Capsule with Menu (Orange-Red) + 3 Action Discs -->
       <div class="contact-nav-pill">
+        <button id="nav-menu-btn" class="contact-nav-fab" aria-label="منوی غذاها" title="منو">
+          ${ICONS.menuIcon}
+        </button>
         <a href="${restaurant.instagramUrl || CONFIG.instagramUrl || 'https://instagram.com/atishfood'}" target="_blank" rel="noopener noreferrer" class="contact-nav-item contact-nav-instagram" aria-label="اینستاگرام آتیش" title="اینستاگرام">
           ${ICONS.instagram}
         </a>
@@ -3118,25 +3116,21 @@ function updateTrayModalInPlace(itemId) {
   if (subtotalEl) {
     if (itemPrice > 0) {
       subtotalEl.innerHTML = `
-        <span class="text-[11px] font-black text-amber-400 whitespace-nowrap">${formatPrice(itemPrice * qty)}</span>
-        ${qty > 1 ? `<span class="text-[9px] sm:text-[10px] text-zinc-400 whitespace-nowrap leading-tight">(${formatPrice(itemPrice)} هر عدد)</span>` : ''}
+        <span class="text-xs font-black text-amber-400 whitespace-nowrap">${formatPrice(itemPrice * qty)}</span>
+        ${qty > 1 ? `<span class="text-[10px] text-zinc-500 whitespace-nowrap">× ${toPersianDigits(qty)}</span>` : ''}
       `;
     } else {
-      subtotalEl.innerHTML = `<span class="text-[10px] text-zinc-400 font-light truncate max-w-[120px] block">${item.ingredients || 'آتیش'}</span>`;
+      subtotalEl.innerHTML = `<span class="text-[10px] text-zinc-400 font-light truncate max-w-[140px] block">${item.ingredients || 'آتیش'}</span>`;
     }
   }
 
-  // 3. Update modal header total
+  // 3. Update modal header count
   const headerTotals = document.getElementById('tray-header-totals');
   if (headerTotals) {
-    headerTotals.textContent = `${toPersianDigits(totalCount)} قلم غذا${totalPrice > 0 ? ` · ${formatPrice(totalPrice)}` : ''}`;
+    headerTotals.textContent = `${toPersianDigits(totalCount)} قلم غذا`;
   }
 
-  // 4. Update total summary card
-  const totalCard = document.getElementById('tray-total-card');
-  if (totalCard) {
-    totalCard.className = `${totalPrice > 0 ? 'flex' : 'hidden'} mx-3 my-2 p-3 rounded-2xl bg-[#1b1b22] border border-amber-500/25 items-center justify-between shadow-md`;
-  }
+  // 4. Update total summary panel
   const totalCountEl = document.getElementById('tray-total-card-count');
   if (totalCountEl) {
     totalCountEl.textContent = `${toPersianDigits(totalCount)} قلم غذا`;
@@ -3246,92 +3240,85 @@ function renderTrayModal() {
   const totalPrice = getTrayTotalPrice();
 
   box.innerHTML = `
-    <!-- Modal Header -->
-    <div class="p-4 border-b border-white/[0.08] flex items-center justify-between bg-[#18181c]">
-      <div class="flex items-center gap-2">
-        <span class="text-xl">📋</span>
-        <div>
-          <h2 class="text-sm font-black text-white">لیست سفارش شما</h2>
-          <span id="tray-header-totals" class="text-[11px] text-amber-400 font-bold">${toPersianDigits(totalCount)} قلم غذا${totalPrice > 0 ? ` · ${formatPrice(totalPrice)}` : ''}</span>
-        </div>
-      </div>
-      <button id="close-tray-btn" class="w-7 h-7 rounded-full bg-[#24242c] flex items-center justify-center text-zinc-400 hover:text-white transition">
+    <!-- Clean 3-Slot Minimal Header (Close · Title · Clear All) -->
+    <div class="px-5 pt-4 pb-3 flex items-center justify-between">
+      <button 
+        type="button"
+        id="close-tray-btn" 
+        aria-label="بستن"
+        class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer"
+      >
         ${ICONS.close}
+      </button>
+
+      <div class="text-center">
+        <h2 class="text-[15px] font-black text-white tracking-tight">پیش‌فاکتور</h2>
+        <span id="tray-header-totals" class="text-[11px] text-zinc-400 font-medium block">${toPersianDigits(totalCount)} قلم غذا</span>
+      </div>
+
+      <button 
+        type="button"
+        id="btn-clear-tray"
+        aria-label="خالی کردن لیست"
+        title="خالی کردن لیست"
+        class="w-9 h-9 rounded-full bg-red-500/12 hover:bg-red-500/22 active:scale-90 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer"
+      >
+        ${ICONS.trash}
       </button>
     </div>
 
-    <!-- Friendly Notice for Iranian Customers -->
-    <div class="m-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 leading-relaxed flex items-start gap-2">
-      <span class="text-sm flex-shrink-0">💡</span>
-      <p>
-        لیست و قیمت‌های زیر برای آماده‌سازی سریع سفارش شماست. می‌توانید لیست را کپی کرده یا مستقیماً تماس بگیرید.
-      </p>
-    </div>
-
-    <!-- Items List -->
-    <div class="px-3 py-1 flex flex-col gap-2 max-h-60 overflow-y-auto">
+    <!-- Airy Borderless Item Rows (Floating Studio Cutouts + Compact Matte Stepper) -->
+    <div class="px-4 pb-3 flex flex-col gap-2.5 max-h-[44vh] overflow-y-auto no-scrollbar">
       ${itemIds.map(id => {
         const item = getTrayItemDetails(id);
         if (!item) return '';
         const qty = orderTray[id];
-        const imgSrc = getThumbSrc(item.image);
+        const cutout = getCutoutSrc(item.image);
+        const imgSrc = cutout || getThumbSrc(item.image);
         const itemPrice = item.price ? Number(item.price) : 0;
         return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#202026] border border-white/[0.06]">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-lg overflow-hidden bg-black/40 flex-shrink-0 border border-white/[0.08]">
-                <img src="${imgSrc}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='/images/atish-burger.jpg'" />
+          <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[22px] bg-white/[0.035]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-12 flex-shrink-0 flex items-center justify-center ${cutout ? '' : 'rounded-2xl overflow-hidden bg-black/30'}">
+                <img src="${imgSrc}" alt="${item.title}" class="${cutout ? 'w-full h-full object-contain studio-card-img' : 'w-full h-full object-cover'}" onerror="this.src='/images/atish-burger.jpg'" />
               </div>
               <div class="text-right min-w-0">
-                <h4 class="text-xs font-bold text-white truncate">${item.title}</h4>
-                <div id="tray-item-subtotal-${id}" class="flex flex-col sm:flex-row sm:items-center items-start gap-0.5 sm:gap-1.5 mt-0.5">
+                <h4 class="text-[13px] font-black text-white truncate">${item.title}</h4>
+                <div id="tray-item-subtotal-${id}" class="flex items-center gap-1.5 mt-1">
                   ${itemPrice > 0 ? `
-                    <span class="text-[11px] font-black text-amber-400 whitespace-nowrap">
+                    <span class="text-xs font-black text-amber-400 whitespace-nowrap">
                       ${formatPrice(itemPrice * qty)}
                     </span>
-                    ${qty > 1 ? `<span class="text-[9px] sm:text-[10px] text-zinc-400 whitespace-nowrap leading-tight">(${formatPrice(itemPrice)} هر عدد)</span>` : ''}
+                    ${qty > 1 ? `<span class="text-[10px] text-zinc-500 whitespace-nowrap">× ${toPersianDigits(qty)}</span>` : ''}
                   ` : `
-                    <span class="text-[10px] text-zinc-400 font-light truncate max-w-[120px] block">${item.ingredients || 'آتیش'}</span>
+                    <span class="text-[10px] text-zinc-400 font-light truncate max-w-[140px] block">${item.ingredients || 'آتیش'}</span>
                   `}
                 </div>
               </div>
             </div>
 
-            <!-- Quantity Counter Controls (Matte Layered Capsule + Circular Discs) -->
-            <div class="flex items-center gap-1.5 flex-shrink-0">
-              <div class="inline-flex items-center bg-[#26262e] rounded-full p-1 gap-1.5">
-                <button 
-                  type="button"
-                  data-action="increase" 
-                  data-id="${id}" 
-                  class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
-                  aria-label="افزایش تعداد"
-                >
-                  <span class="pointer-events-none">${ICONS.plus}</span>
-                </button>
-                <span id="tray-item-qty-${id}" class="text-xs sm:text-sm font-black text-white min-w-[18px] text-center select-none pointer-events-none">
-                  ${toPersianDigits(qty)}
-                </span>
-                <button 
-                  type="button"
-                  data-action="decrease" 
-                  data-id="${id}" 
-                  class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
-                  aria-label="کاهش تعداد"
-                >
-                  <span class="pointer-events-none">${ICONS.minus}</span>
-                </button>
-              </div>
-
-              <!-- Delete (Trash) Circular Disc -->
+            <!-- Compact Matte Layered Stepper Capsule -->
+            <div class="inline-flex items-center bg-[#26262e] rounded-full p-1 gap-1.5 flex-shrink-0">
               <button 
                 type="button"
-                data-action="delete" 
+                data-action="increase" 
                 data-id="${id}" 
-                class="w-8 h-8 rounded-full bg-red-500/12 hover:bg-red-500/22 active:scale-90 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer"
-                aria-label="حذف این آیتم"
+                class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+                aria-label="افزایش تعداد"
               >
-                <span class="pointer-events-none">${ICONS.trash}</span>
+                <span class="pointer-events-none">${ICONS.plus}</span>
+              </button>
+              <span id="tray-item-qty-${id}" class="text-xs font-black text-white min-w-[16px] text-center select-none pointer-events-none">
+                ${toPersianDigits(qty)}
+              </span>
+              <button 
+                type="button"
+                data-action="decrease" 
+                data-id="${id}" 
+                class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+                aria-label="کاهش تعداد"
+              >
+                <span class="pointer-events-none">${ICONS.minus}</span>
               </button>
             </div>
           </div>
@@ -3339,26 +3326,25 @@ function renderTrayModal() {
       }).join('')}
     </div>
 
-    <!-- Total Price Summary Box: Solid dark theme with zero flicker -->
-    <div id="tray-total-card" class="${totalPrice > 0 ? 'flex' : 'hidden'} mx-3 my-2 p-3 rounded-2xl bg-[#1c1c22] border border-amber-500/30 items-center justify-between shadow-md">
-      <div class="flex items-center gap-2">
-        <span class="text-base">💳</span>
-        <div>
-          <span class="text-xs font-black text-white block">مجموع مبلغ سفارش:</span>
-          <span id="tray-total-card-count" class="text-[10px] text-zinc-400 font-light">${toPersianDigits(totalCount)} قلم غذا</span>
-        </div>
+    <!-- Grounded Minimalist Summary Sheet (Dashed Divider + Total + Clean Actions) -->
+    <div id="tray-total-card" class="mt-auto bg-[#111115] rounded-t-[28px] px-5 pt-4 pb-5 flex flex-col">
+      <div class="flex items-center justify-between text-xs text-zinc-400">
+        <span>تعداد اقلام</span>
+        <span id="tray-total-card-count" class="text-zinc-200 font-semibold">${toPersianDigits(totalCount)} قلم غذا</span>
       </div>
-      <div class="text-left">
-        <span id="tray-total-card-price" class="text-sm sm:text-base font-black text-amber-400">${formatPrice(totalPrice)}</span>
-      </div>
-    </div>
 
-    <!-- Action Buttons: Borderless Matte Pill Footer -->
-    <div class="p-3.5 mt-auto bg-[#141418] flex flex-col gap-2">
-      <div class="grid grid-cols-2 gap-2">
+      <div class="border-t border-dashed border-white/[0.10] my-3.5"></div>
+
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm font-bold text-zinc-200">جمع کل</span>
+        <span id="tray-total-card-price" class="text-lg sm:text-xl font-black text-amber-400 tracking-tight">${totalPrice > 0 ? formatPrice(totalPrice) : '-'}</span>
+      </div>
+
+      <!-- Primary Useful Actions (2 Clean Pills) -->
+      <div class="grid grid-cols-2 gap-2.5">
         <a 
           href="tel:${restaurant.phone}"
-          class="py-3 px-3 rounded-full bg-[#22c55e] hover:bg-[#16a34a] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 transition whitespace-nowrap"
+          class="py-3 px-4 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-emerald-400"
         >
           ${ICONS.phone}
           <span>تماس و سفارش</span>
@@ -3368,30 +3354,22 @@ function renderTrayModal() {
           href="${restaurant.snappfoodUrl}" 
           target="_blank" 
           rel="noopener noreferrer"
-          class="py-3 px-3 rounded-full bg-[#ff00a6] hover:bg-[#e00092] text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-pink-500/20 active:scale-95 transition whitespace-nowrap"
+          class="py-3 px-4 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-pink-400"
         >
           ${ICONS.scooter}
-          <span>سفارش اسنپ‌فود</span>
+          <span>اسنپ‌فود</span>
         </a>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 pt-0.5">
-        <button 
-          id="btn-copy-order" 
-          class="py-2.5 rounded-full bg-[#24242c] hover:bg-[#2f2f39] text-[11px] font-bold text-zinc-200 hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
-        >
-          ${ICONS.copy}
-          <span>کپی لیست سفارش</span>
-        </button>
-
-        <button 
-          id="btn-clear-tray"
-          class="py-2.5 rounded-full bg-[#24242c] hover:bg-red-500/15 text-[11px] font-bold text-red-400 hover:text-red-300 flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
-        >
-          ${ICONS.trash}
-          <span>خالی کردن لیست</span>
-        </button>
-      </div>
+      <!-- Lightweight Copy Action Link (Zero Extra Box Clutter) -->
+      <button 
+        type="button"
+        id="btn-copy-order" 
+        class="mt-3 mx-auto py-1 px-3 rounded-full text-[11px] font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+      >
+        ${ICONS.copy}
+        <span>کپی متن پیش‌فاکتور</span>
+      </button>
     </div>
   `;
 
@@ -3440,6 +3418,36 @@ function getThumbSrc(img) {
   return full;
 }
 
+const BADGE_STAR_SVG = `<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.92 6.08 6.68.92-4.86 4.66 1.18 6.64L12 17.32 6.08 20.5l1.18-6.64L2.4 9.2l6.68-.92L12 2.2z"/></svg>`;
+const BADGE_HEART_SVG = `<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-500 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+
+function formatBadgeHtml(text) {
+  if (!text) return '';
+  if (text.includes('❤️')) {
+    const clean = text.replace(/❤️/g, '').trim();
+    return `<span>${clean}</span>${BADGE_HEART_SVG}`;
+  }
+  return text;
+}
+
+const STUDIO_CUTOUT_MAP = {
+  'Makhsos-American.webp': '/images/studio-Makhsos-American.webp',
+  'Peperoni-American-Pizza.webp': '/images/test-studio-pepperoni-pizza.webp',
+  'Chicken-American-Pizza.webp': '/images/studio-Chicken-American-Pizza.webp',
+  'meat-American-Pizza.webp': '/images/test-studio-meat-pizza.webp',
+  'Sabzi-American.webp': '/images/studio-Sabzi-American.webp',
+  'american-Sosis-mashroom.webp': '/images/studio-american-Sosis-mashroom.webp',
+  'Mashroom-Pizza.webp': '/images/studio-Mashroom-Pizza.webp',
+  'heart-normal.webp': '/images/studio-heart-normal.webp',
+  'heart-peperoni.webp': '/images/studio-heart-peperoni.webp'
+};
+
+function getCutoutSrc(rawPath) {
+  if (!rawPath) return null;
+  const filename = String(rawPath).split('/').pop();
+  return STUDIO_CUTOUT_MAP[filename] || null;
+}
+
 function updateCardShapeUI(item, shapeId) {
   if (!item) return;
   itemSelectedShape[item.id] = shapeId;
@@ -3448,18 +3456,30 @@ function updateCardShapeUI(item, shapeId) {
 
   const cardImg = document.getElementById(`card-img-${item.id}`);
   if (cardImg && shape.image) {
-    const nextThumb = getThumbSrc(shape.image);
+    const cutout = getCutoutSrc(shape.image);
+    const nextThumb = cutout || getThumbSrc(shape.image);
     if (cardImg.dataset.thumb !== nextThumb) {
       cardImg.dataset.thumb = nextThumb;
       cardImg.src = nextThumb;
+      cardImg.className = cutout
+        ? 'studio-card-img w-[98%] h-[96%] object-contain group-hover:scale-[1.07] transition-transform duration-300'
+        : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105 transition-transform duration-300';
+      const stageEl = cardImg.closest('[data-photo-container]');
+      if (stageEl) {
+        stageEl.classList.toggle('pt-2', !!cutout);
+        stageEl.classList.toggle('px-1', !!cutout);
+        stageEl.classList.toggle('overflow-visible', !!cutout);
+        stageEl.classList.toggle('overflow-hidden', !cutout);
+        stageEl.classList.toggle('rounded-[20px]', !cutout);
+      }
     }
   }
 
   const badgeEl = document.getElementById(`card-badge-${item.id}`);
   if (badgeEl) {
     const text = shape.badge || item.badge || '';
-    badgeEl.textContent = text;
-    badgeEl.className = text ? 'inline-flex items-center text-[10px] sm:text-[11px] font-bold text-amber-200/90 whitespace-nowrap drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]' : 'hidden';
+    badgeEl.innerHTML = formatBadgeHtml(text);
+    badgeEl.className = text ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden';
   }
 
   const btnText = document.getElementById(`card-btn-text-${item.id}`);
@@ -3493,10 +3513,11 @@ function openItemModal(item) {
   const hasShapes = item.shapes && item.shapes.length > 1;
   let activeShapeId = hasShapes ? (itemSelectedShape[item.id] || item.shapes[0].id) : null;
   let activeShape = hasShapes ? (item.shapes.find(s => s.id === activeShapeId) || item.shapes[0]) : null;
-  const isCutout = item.id === 'ap-4';
   const initialImg = activeShape ? activeShape.image : item.image;
-  const fullSrc = isCutout ? '/images/test-studio-meat-pizza.webp' : getImgSrc(initialImg);
-  const thumbSrc = isCutout ? '/images/test-studio-meat-pizza.webp' : getThumbSrc(initialImg);
+  const cutoutSrc = getCutoutSrc(initialImg);
+  const isCutout = !!cutoutSrc;
+  const fullSrc = cutoutSrc || getImgSrc(initialImg);
+  const thumbSrc = cutoutSrc || getThumbSrc(initialImg);
   let currentPrice = activeShape?.price || item.price;
   let modalQty = 1;
   const initialBadge = activeShape?.badge || item.badge || '';
@@ -3702,10 +3723,18 @@ function openItemModal(item) {
       itemSelectedShape[item.id] = newShapeId;
       activeShape = item.shapes.find(s => s.id === newShapeId) || item.shapes[0];
 
-      const shapeThumb = getThumbSrc(activeShape.image);
+      const nextCutout = getCutoutSrc(activeShape.image);
+      const shapeThumb = nextCutout || getThumbSrc(activeShape.image);
       if (imgEl && shapeThumb && imgEl.dataset.thumb !== shapeThumb) {
         imgEl.dataset.thumb = shapeThumb;
         imgEl.src = shapeThumb;
+        imgEl.className = nextCutout
+          ? 'studio-card-img w-[92%] h-[92%] object-contain transition-opacity duration-300'
+          : 'w-full h-full object-cover rounded-[20px] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.85)] transition-opacity duration-300';
+        const modalStage = document.getElementById('modal-photo-container');
+        if (modalStage) {
+          modalStage.className = `${nextCutout ? 'studio-modal-stage h-60 sm:h-64 px-6' : 'h-56 sm:h-60 px-5 pt-1 pb-2'} relative w-full flex items-center justify-center select-none`;
+        }
       }
 
       if (badgeEl) {
@@ -3889,9 +3918,11 @@ function renderFoodCard(item, isTop = false) {
   const hasShapes = item.shapes && item.shapes.length > 1;
   const activeShapeId = hasShapes ? (itemSelectedShape[item.id] || item.shapes[0].id) : 'normal';
   const activeShape = hasShapes ? (item.shapes.find(s => s.id === activeShapeId) || item.shapes[0]) : null;
-  const isCutout = item.id === 'ap-4';
-  const fullImgSrc = isCutout ? '/images/test-studio-meat-pizza.webp' : getImgSrc(activeShape ? activeShape.image : item.image);
-  const imgSrc = isCutout ? '/images/test-studio-meat-pizza.webp' : getThumbSrc(activeShape ? activeShape.image : item.image);
+  const rawImg = activeShape ? activeShape.image : item.image;
+  const cutoutSrc = getCutoutSrc(rawImg);
+  const isCutout = !!cutoutSrc;
+  const fullImgSrc = cutoutSrc || getImgSrc(rawImg);
+  const imgSrc = cutoutSrc || getThumbSrc(rawImg);
   const displayPrice = (activeShape && activeShape.price) ? activeShape.price : item.price;
   const badgeText = activeShape?.badge || item.badge;
   const isChef = !!item.isChefRecommendation;
@@ -3908,11 +3939,27 @@ function renderFoodCard(item, isTop = false) {
   return `
     <article 
       data-id="${item.id}" 
-      class="food-card studio-modern-card rounded-[24px] overflow-hidden flex flex-col group transition-all duration-300 hover:-translate-y-1 cursor-pointer text-right"
+      class="food-card studio-modern-card rounded-[24px] ${isCutout ? 'overflow-visible' : 'overflow-hidden'} flex flex-col group transition-all duration-300 hover:-translate-y-1 cursor-pointer text-right"
     >
-      <!-- Borderless Dish Stage (Transparent Card, Zero Box Lines) -->
+      <!-- Dedicated Unboxed Top Badge Row Above Dish (RTL-Aligned, Zero Overlap) -->
+      <div class="flex items-center justify-between gap-2 px-2.5 mb-1 min-h-[20px] select-none pointer-events-none">
+        ${isChef ? `
+          <span class="inline-flex items-center gap-1 min-w-0 text-[9px] sm:text-[11px] font-bold text-amber-300 whitespace-nowrap">
+            ${BADGE_STAR_SVG}
+            <span>پیشنهاد سرآشپز</span>
+          </span>
+        ` : ''}
+        <span 
+          id="card-badge-${item.id}"
+          class="${badgeText ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden'}"
+        >
+          ${formatBadgeHtml(badgeText || '')}
+        </span>
+      </div>
+
+      <!-- Borderless Dish Stage (Transparent Card, Zero Box Lines, Cutouts Pop Slightly Proud) -->
       <div 
-        class="compact-photo-frame studio-card-stage relative w-full overflow-hidden flex items-center justify-center select-none ${isCutout ? 'pt-3 px-2' : 'rounded-[20px]'}"
+        class="compact-photo-frame studio-card-stage relative w-full ${isCutout ? 'overflow-visible px-1' : 'overflow-hidden rounded-[20px]'} flex items-center justify-center select-none"
         data-photo-container="${item.id}"
       >
         ${imgSrc ? `
@@ -3922,34 +3969,17 @@ function renderFoodCard(item, isTop = false) {
             alt="${item.title}" 
             ${loadingAttrs}
             decoding="async"
-            class="${isCutout ? 'studio-card-img w-[92%] h-[90%] object-contain group-hover:scale-[1.06]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} transition-transform duration-300"
+            class="${isCutout ? 'studio-card-img w-[98%] h-[96%] object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} transition-transform duration-300"
             onerror="if(this.src !== '${fullImgSrc}' && '${fullImgSrc}'){this.src='${fullImgSrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
           />
           <div style="display:none;" class="w-full h-full flex flex-col items-center justify-center rounded-[20px] bg-white/[0.03]">
             <span class="text-3xl filter drop-shadow">${item.placeholderIcon || '🍔'}</span>
           </div>
-          ${!isCutout && (isChef || badgeText) ? '<div class="absolute inset-x-0 top-0 h-14 rounded-t-[20px] bg-gradient-to-b from-black/55 via-black/15 to-transparent pointer-events-none z-[5]"></div>' : ''}
         ` : `
           <div class="w-full h-full flex flex-col items-center justify-center relative overflow-hidden rounded-[20px]" style="background: radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(234, 88, 12, 0.05) 48%, rgba(24, 24, 28, 0.65) 100%);">
             <span class="text-4xl md:text-5xl filter drop-shadow group-hover:scale-110 transition-transform duration-300">${item.placeholderIcon || '🔥'}</span>
           </div>
         `}
-
-        <!-- Top Badges (Clean Unboxed Gold Chef Text + Minimal Shape Badge) -->
-        <div class="absolute top-2.5 right-3 flex flex-col gap-1 items-start pointer-events-none z-10">
-          ${isChef ? `
-            <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-300/95 whitespace-nowrap drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-              <span>⭐</span>
-              <span>پیشنهاد سرآشپز</span>
-            </span>
-          ` : ''}
-          <span 
-            id="card-badge-${item.id}"
-            class="${badgeText ? 'inline-flex items-center text-[10px] sm:text-[11px] font-bold text-amber-200/90 whitespace-nowrap drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]' : 'hidden'}"
-          >
-            ${badgeText || ''}
-          </span>
-        </div>
 
         ${hasShapes ? `
           <!-- Minimal Dots Indicator showing available photo shapes -->
