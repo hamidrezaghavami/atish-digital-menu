@@ -1367,13 +1367,11 @@ function renderApp() {
             </span>
             <span class="text-zinc-500" aria-hidden="true">•</span>
             <span>★ ${restaurant.rating || '۴.۵'} اسنپ‌فود</span>
-            <span class="text-zinc-500 hidden sm:inline" aria-hidden="true">•</span>
-            <span class="hidden sm:inline text-zinc-300">دروس و دولت</span>
           </div>
 
           <!-- Bold Editorial Headline -->
-          <h1 class="text-xl sm:text-3xl lg:text-[40px] font-black text-white tracking-tight leading-[1.2] mb-3.5 sm:mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
-            ${isValentine ? 'طعم عشق با <span class="text-gradient-fire">آتیش</span>' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span>' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span>' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span>' : 'طعم واقعی پیتزا و برگر در <span class="text-gradient-fire">آتیش</span>'}
+          <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-3.5 sm:mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+            پیتزا <span class="text-gradient-fire">آتیش</span>
           </h1>
 
           <!-- Compact Side-by-Side Matte Action Pills (Borderless Velvet Capsule DNA) -->
@@ -3446,34 +3444,46 @@ const STUDIO_CUTOUT_MAP = {
   'Chicken-family.webp': '/images/studio-Chicken-family.webp',
   'Makhsos-Peperoni-Family.webp': '/images/studio-Makhsos-Peperoni-Family.webp',
   'Vegtables-Family-Pizza.webp': '/images/studio-Vegtables-Family-Pizza.webp',
-  // Italian Pizzas (6 of 7 — Crunchy pending)
+  // Italian Pizzas (all 7 complete!)
   'Atish-Italian.webp': '/images/studio-Atish-Italian.webp',
   'Peperoni-Italian.webp': '/images/studio-Peperoni-Italian.webp',
   'Chicken-Italian.webp': '/images/studio-Chicken-Italian.webp',
+  'Italian-pizza-crunchy.webp': '/images/studio-Italian-pizza-crunchy.webp',
   'Steak-Italian-Pizza.webp': '/images/studio-Steak-Italian-Pizza.webp',
   'Sosis-Mushroom-Italian.webp': '/images/studio-Sosis-Mushroom-Italian.webp',
   'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp',
-  // Burgers (4 of 8)
+  // Burgers (all 8 complete!)
   'burger.webp': '/images/studio-burger.webp',
   'cheese-burger.webp': '/images/studio-cheese-burger.webp',
   'mashroom-burger.webp': '/images/studio-mashroom-burger.webp',
+  'double-cheese-burger.webp': '/images/studio-double-cheese-burger.webp',
+  'double-burger.webp': '/images/studio-double-burger.webp',
+  'double-Mashroom-burger.webp': '/images/studio-double-Mashroom-burger.webp',
+  'atish-burger.webp': '/images/studio-atish-burger.webp',
   'Zinger.webp': '/images/studio-Zinger.webp',
-  // Sandwiches (5 of 6 — file.webp pending)
+  // Sandwiches (all 6 complete!)
   'Giril.webp': '/images/studio-Giril.webp',
   'Hotdog.webp': '/images/studio-Hotdog.webp',
   'Jambon-Meat.webp': '/images/studio-Jambon-Meat.webp',
   'jambon-sandwhich.webp': '/images/studio-jambon-sandwhich.webp',
   'RoastBeef.webp': '/images/studio-RoastBeef.webp',
-  // Sides & Salads (4 of 6)
+  'file.webp': '/images/studio-file.webp',
+  // Fried Chicken (all 3 complete!)
+  'Crispy-Chicken-Tenders.webp': '/images/studio-Crispy-Chicken-Tenders.webp',
+  '4-Crispe.webp': '/images/studio-4-Crispe.webp',
+  'Mashroom.webp': '/images/studio-Mashroom.webp',
+  // Sides & Salads (all 5 complete!)
   'French-Fries.webp': '/images/studio-French-Fries.webp',
   'Fries-Special.webp': '/images/studio-Fries-Special.webp',
   'Garlic-Bread.webp': '/images/studio-Garlic-Bread.webp',
   'Salad-Crispy.webp': '/images/studio-Salad-Crispy.webp',
-  // Drinks (4 of 5 — Water.webp pending)
+  'Coleslaw-v2.webp': '/images/studio-Coleslaw-v2.webp',
+  // Drinks (all 5 complete!)
   'Big-Coke.webp': '/images/studio-Big-Coke.webp',
   'Coke.webp': '/images/studio-Coke.webp',
   'Dogh.webp': '/images/studio-Dogh.webp',
-  'HeyDay-Lemon.webp': '/images/studio-HeyDay-Lemon.webp'
+  'HeyDay-Lemon.webp': '/images/studio-HeyDay-Lemon.webp',
+  'Water.webp': '/images/studio-Water.webp'
 };
 
 function getCutoutSrc(rawPath) {

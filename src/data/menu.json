@@ -1,7 +1,7 @@
 {
   "restaurant": {
     "name": "آتیش",
-    "brandTitle": "آتیش | Menu",
+    "brandTitle": "آتیش",
     "brandSubtitle": "طعم اصیل و لذیذ رستوران آتیش",
     "tagline": "منوی دیجیتال آتیش",
     "statusBadge": "هم‌اکنون باز است",
@@ -778,7 +778,7 @@
           "id": "grilled",
           "name": "با مرغ گریل",
           "shortName": "مرغ گریل",
-          "image": "./images/Salad-Grilled.webp",
+          "image": "./images/Salad-Crispy.webp",
           "badge": "🔥 مرغ گریل",
           "price": 650000
         }
