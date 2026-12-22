@@ -18,7 +18,17 @@ let count = 0;
 
 for (const file of files) {
   if (!/\.(webp|jpg|jpeg|png)$/i.test(file)) continue;
-  if (file === 'logo.webp') continue;
+  // All studio cutouts, hero banners, mascot & logo are already optimized lightweight WebPs —
+  // skip thumbnail duplication to avoid wasting ArvanCloud S3 write requests and storage.
+  if (
+    file === 'logo.webp' ||
+    file.startsWith('studio-') ||
+    file.startsWith('test-studio-') ||
+    file.startsWith('atish-hero-') ||
+    file.startsWith('atish-mascot-')
+  ) {
+    continue;
+  }
 
   const srcPath = path.join(imagesDir, file);
   if (fs.statSync(srcPath).isDirectory()) continue;

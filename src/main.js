@@ -1235,7 +1235,7 @@ function renderApp() {
             <input 
               type="text" 
               id="desktop-search-input" 
-              value="${searchQuery}"
+              value="${escapeHtml(searchQuery)}"
               placeholder="جستجوی سریع (پیتزا، برگر، پپرونی، استیک...)" 
               class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.11] hover:border-white/[0.2] focus:border-amber-400/40 text-white text-xs rounded-full pr-10 pl-9 h-10 focus:outline-none placeholder-zinc-500 transition shadow-inner"
             />
@@ -1322,7 +1322,7 @@ function renderApp() {
           <input 
             type="text" 
             id="menu-search-input" 
-            value="${searchQuery}"
+            value="${escapeHtml(searchQuery)}"
             placeholder="جستجوی پیتزا، برگر، ساندویچ، سوخاری..." 
             class="relative z-[1] w-full bg-[#16161a]/95 border border-white/[0.12] text-white text-xs rounded-full pr-10 pl-9 py-2.5 focus:outline-none placeholder-zinc-500 shadow-inner"
           />
@@ -1621,7 +1621,7 @@ function renderApp() {
 
         <div class="mb-4 text-center">
           <div class="inline-block relative rounded-xl overflow-hidden border border-white/[0.1] shadow-lg max-h-48">
-            <img src="/images/atish-hero-3d.jpg" alt="برگر آتیش" class="w-full h-auto object-cover max-w-xs mx-auto" />
+            <img src="/images/studio-atish-burger.webp" alt="برگر آتیش" class="w-full h-auto object-contain max-w-xs mx-auto" />
           </div>
         </div>
 
@@ -3278,7 +3278,7 @@ function renderTrayModal() {
           <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[22px] bg-white/[0.035]">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-14 h-12 flex-shrink-0 flex items-center justify-center ${cutout ? '' : 'rounded-2xl overflow-hidden bg-black/30'}">
-                <img src="${imgSrc}" alt="${item.title}" class="${cutout ? 'w-full h-full object-contain studio-card-img' : 'w-full h-full object-cover'}" onerror="this.src='/images/atish-burger.jpg'" />
+                <img src="${imgSrc}" alt="${item.title}" class="${cutout ? 'w-full h-full object-contain studio-card-img' : 'w-full h-full object-cover'}" onerror="this.src='/images/logo.webp'" />
               </div>
               <div class="text-right min-w-0">
                 <h4 class="text-[13px] font-black text-white truncate">${item.title}</h4>
@@ -3406,14 +3406,9 @@ function getImgSrc(img) {
 }
 
 function getThumbSrc(img) {
-  const full = getImgSrc(img);
-  if (!full) return '';
-  const filename = full.split('/').pop();
-  if (filename && filename !== 'logo.webp') {
-    const thumbName = filename.replace(/\.(jpg|jpeg|png)$/i, '.webp');
-    return `/images/thumbs/${thumbName}`;
-  }
-  return full;
+  const cutout = getCutoutSrc(img);
+  if (cutout) return cutout;
+  return getImgSrc(img);
 }
 
 const BADGE_STAR_SVG = `<svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l2.92 6.08 6.68.92-4.86 4.66 1.18 6.64L12 17.32 6.08 20.5l1.18-6.64L2.4 9.2l6.68-.92L12 2.2z"/></svg>`;
