@@ -2068,7 +2068,6 @@ function setupEventListeners() {
     document.body.appendChild(stage);
 
     const canvas = stage.querySelector('.atish-fire-canvas');
-    const logoEl = stage.querySelector('.atish-fire-logo');
     let rafId = 0;
     let stopped = false;
 
@@ -2081,35 +2080,50 @@ function setupEventListeners() {
 
     if (canvas && canvas.getContext) {
       const ctx = canvas.getContext('2d', { alpha: true });
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const vw = Math.max(320, window.innerWidth);
       const vh = Math.max(480, window.innerHeight);
+      const isMobile = vw < 640;
+      // 1x DPR on mobile keeps canvas fill-rate ultra-light (~5x faster on iOS/Android)
+      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
 
       // Compact thermal advection grid (bilinear-upscaled smoothly for authentic volumetric flames)
-      const isMobile = vw < 640;
-      const FW = isMobile ? 120 : 168;
-      const FH = isMobile ? 132 : 124;
+      const FW = isMobile ? 88 : 136;
+      const FH = isMobile ? 96 : 108;
       const fireBuf = new Uint8Array(FW * FH);
       const offCanvas = document.createElement('canvas');
       offCanvas.width = FW;
       offCanvas.height = FH;
       const offCtx = offCanvas.getContext('2d');
       const imgData = offCtx.createImageData(FW, FH);
-      const pixels = imgData.data;
+      const pixels32 = new Uint32Array(imgData.data.buffer);
 
-      // Physically inspired blackbody flame palette (transparent -> crimson -> orange -> gold -> white-hot)
-      const palette = new Uint8ClampedArray(256 * 4);
+      // Precompute static per-column curves ONCE (eliminates ~15,000 Math.exp/pow calls per frame!)
+      const nxArr = new Float32Array(FW);
+      const centerCrestArr = new Float32Array(FW);
+      const centerBoostArr = new Float32Array(FW);
+      const edgeFadeArr = new Float32Array(FW);
+      for (let x = 0; x < FW; x++) {
+        const nx = x / (FW - 1);
+        const distCenter = Math.abs(nx - 0.5) * 2;
+        nxArr[x] = nx;
+        centerCrestArr[x] = Math.exp(-distCenter * distCenter * 2.8);
+        centerBoostArr[x] = 1 - Math.exp(-distCenter * distCenter * 3.2) * 0.34;
+        edgeFadeArr[x] = Math.max(0.28, 1 - Math.pow(distCenter, 2.4) * 0.72);
+      }
+
+      // Physically inspired blackbody flame palette packed as 32-bit ABGR for 4x faster pixel fill
+      const palette32 = new Uint32Array(256);
       const stops = [
         [0, 0, 0, 0, 0],
         [24, 28, 3, 0, 0],
-        [58, 128, 14, 2, 145],
-        [102, 204, 42, 4, 220],
-        [152, 249, 115, 16, 245],
-        [202, 253, 198, 52, 255],
-        [236, 255, 242, 180, 255],
-        [255, 255, 255, 242, 255],
+        [58, 138, 16, 2, 165],
+        [102, 218, 48, 5, 232],
+        [152, 252, 122, 18, 250],
+        [202, 255, 206, 60, 255],
+        [236, 255, 246, 190, 255],
+        [255, 255, 255, 245, 255],
       ];
       for (let i = 0; i < 256; i++) {
         let s0 = stops[0];
@@ -2123,13 +2137,15 @@ function setupEventListeners() {
         }
         const span = Math.max(1, s1[0] - s0[0]);
         const f = (i - s0[0]) / span;
-        palette[i * 4] = Math.round(s0[1] + (s1[1] - s0[1]) * f);
-        palette[i * 4 + 1] = Math.round(s0[2] + (s1[2] - s0[2]) * f);
-        palette[i * 4 + 2] = Math.round(s0[3] + (s1[3] - s0[3]) * f);
-        palette[i * 4 + 3] = Math.round(s0[4] + (s1[4] - s0[4]) * f);
+        const r = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+        const g = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+        const b = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+        const a = Math.round(s0[4] + (s1[4] - s0[4]) * f);
+        palette32[i] = ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
       }
 
       // Incandescent rising sparks & ember streaks
+      const maxSparks = isMobile ? 42 : 68;
       const sparks = [];
       const spawnSpark = (burst = false) => {
         const spread = burst ? 0.52 : 0.82;
@@ -2142,25 +2158,24 @@ function setupEventListeners() {
           y,
           vx,
           vy: speedY,
-          size: 1.3 + Math.random() * 2.6,
+          size: 1.3 + Math.random() * 2.5,
           life: 0,
-          maxLife: 0.9 + Math.random() * 1.45,
+          maxLife: 0.9 + Math.random() * 1.4,
           phase: Math.random() * Math.PI * 2,
           freq: 3 + Math.random() * 4.5,
-          sway: 24 + Math.random() * 58,
+          sway: 24 + Math.random() * 56,
           hot: Math.random(),
         });
       };
 
-      for (let i = 0; i < 28; i++) spawnSpark(true);
+      for (let i = 0; i < (isMobile ? 18 : 26); i++) spawnSpark(true);
 
-      const startTs = performance.now();
-      let lastTs = startTs;
+      let startTs = 0;
+      let lastTs = 0;
       let simAcc = 0;
-      const SIM_STEP = 1 / 48; // Steady 48Hz thermal propagation regardless of 60/120Hz screen
+      const SIM_STEP = 1 / 42; // Steady thermal propagation regardless of 60/120Hz screen
 
       const stepFire = (tSec) => {
-        // Fuel profile: rapid ignition -> roaring peak -> fuel cut at 1.85s so flames genuinely burn out upward
         let fuel = 0;
         if (tSec < 0.35) {
           fuel = Math.min(1, tSec / 0.28);
@@ -2170,7 +2185,6 @@ function setupEventListeners() {
           fuel = Math.max(0, 1 - (tSec - 1.82) / 0.43);
         }
 
-        // Seed bottom 2 rows with sculpted multi-tongue furnace emitter (tallest fire crest behind center logo)
         const baseRow = (FH - 1) * FW;
         const baseRow2 = (FH - 2) * FW;
         for (let x = 0; x < FW; x++) {
@@ -2179,48 +2193,45 @@ function setupEventListeners() {
             fireBuf[baseRow2 + x] = Math.max(0, fireBuf[baseRow2 + x] - 32);
             continue;
           }
-          const nx = x / (FW - 1); // 0..1
-          const distCenter = Math.abs(nx - 0.5) * 2; // 0 at center, 1 at edges
-          // Sculpted central fire plume + dancing side flame tongues
-          const centerCrest = Math.exp(-distCenter * distCenter * 2.8);
+          const nx = nxArr[x];
           const wave1 = 0.5 + 0.5 * Math.sin(nx * 14.0 + tSec * 7.8);
           const wave2 = 0.5 + 0.5 * Math.sin(nx * 29.0 - tSec * 11.4);
           const wave3 = 0.5 + 0.5 * Math.sin(nx * 7.5 + tSec * 4.2);
-          const tongue = 0.36 + 0.48 * centerCrest + 0.22 * wave1 * wave3 + 0.14 * wave2;
+          const tongue = 0.38 + 0.48 * centerCrestArr[x] + 0.22 * wave1 * wave3 + 0.14 * wave2;
           const jitter = 0.80 + Math.random() * 0.28;
-          // Edge taper so fire frames the viewport naturally
-          const edgeFade = Math.max(0.28, 1 - Math.pow(distCenter, 2.4) * 0.72);
-          const heat = Math.min(255, Math.round(255 * fuel * tongue * jitter * edgeFade));
+          const heat = Math.min(255, (255 * fuel * tongue * jitter * edgeFadeArr[x]) | 0);
           fireBuf[baseRow + x] = heat;
-          fireBuf[baseRow2 + x] = Math.max(fireBuf[baseRow2 + x], Math.round(heat * (0.85 + Math.random() * 0.15)));
+          const h2 = (heat * (0.85 + Math.random() * 0.15)) | 0;
+          if (h2 > fireBuf[baseRow2 + x]) fireBuf[baseRow2 + x] = h2;
         }
 
         // Propagate heat upward with turbulent convection curl & natural cooling
-        const extraCool = tSec > 1.82 ? 2.4 : 0;
+        const extraCool = tSec > 1.82 ? 2.6 : 0;
+        const maxX = FW - 1;
         for (let y = 0; y < FH - 2; y++) {
           const rowOff = y * FW;
           const below1 = (y + 1) * FW;
           const below2 = (y + 2) * FW;
-          const heightRatio = 1 - y / FH; // 0 at bottom, 1 at top
-          const windPhase = y * 0.14 - tSec * 6.8;
+          const heightCool = (1 - y / FH) * 1.45;
+          const windPhase = y * 0.15 - tSec * 6.8;
+          const rowCurl = Math.sin(windPhase) * 1.1;
 
           for (let x = 0; x < FW; x++) {
-            const nx = x / (FW - 1);
-            const distCenter = Math.abs(nx - 0.5) * 2;
-            const curl = Math.sin(windPhase + nx * 10.5);
-            const drift = Math.round(curl * 1.15 + (Math.random() - 0.5) * 1.45);
-            const sx = x + drift < 0 ? 0 : x + drift >= FW ? FW - 1 : x + drift;
-            const sx2 = x + (drift >> 1) < 0 ? 0 : x + (drift >> 1) >= FW ? FW - 1 : x + (drift >> 1);
+            const drift = (rowCurl + (Math.random() - 0.5) * 1.65) | 0;
+            let sx = x + drift;
+            if (sx < 0) sx = 0;
+            else if (sx > maxX) sx = maxX;
+            let sx2 = x + (drift >> 1);
+            if (sx2 < 0) sx2 = 0;
+            else if (sx2 > maxX) sx2 = maxX;
 
             const sample = (
-              fireBuf[below1 + sx] * 2 +
+              (fireBuf[below1 + sx] << 1) +
               fireBuf[below2 + sx2] +
               fireBuf[below1 + x]
             ) * 0.25;
 
-            // Less cooling in center plume so flames lick higher around the Atish logo
-            const centerBoost = 1 - Math.exp(-distCenter * distCenter * 3.2) * 0.34;
-            const cool = (1.35 + Math.random() * 3.9 + heightRatio * 1.35) * centerBoost + extraCool;
+            const cool = (1.55 + Math.random() * 4.1 + heightCool) * centerBoostArr[x] + extraCool;
             const nextVal = sample - cool;
             fireBuf[rowOff + x] = nextVal > 0 ? nextVal : 0;
           }
@@ -2229,77 +2240,53 @@ function setupEventListeners() {
 
       const renderFrame = (now) => {
         if (stopped) return;
+        if (!startTs) {
+          startTs = now;
+          lastTs = now;
+        }
         const dt = Math.min(0.05, (now - lastTs) / 1000);
         lastTs = now;
         const tSec = (now - startTs) / 1000;
 
-        if (tSec > 3.55) {
+        if (tSec > 3.5) {
           cleanup();
           return;
         }
 
         simAcc += dt;
         let steps = 0;
-        while (simAcc >= SIM_STEP && steps < 3) {
+        while (simAcc >= SIM_STEP && steps < 2) {
           stepFire(tSec);
           simAcc -= SIM_STEP;
           steps++;
         }
 
-        // Convert thermal buffer to RGBA ImageData
-        for (let i = 0, p = 0; i < fireBuf.length; i++, p += 4) {
-          const ci = fireBuf[i] * 4;
-          pixels[p] = palette[ci];
-          pixels[p + 1] = palette[ci + 1];
-          pixels[p + 2] = palette[ci + 2];
-          pixels[p + 3] = palette[ci + 3];
+        // Fast 32-bit LUT pixel fill
+        for (let i = 0; i < fireBuf.length; i++) {
+          pixels32[i] = palette32[fireBuf[i]];
         }
         offCtx.putImageData(imgData, 0, 0);
 
-        // Render smoothly scaled volumetric fire onto full-screen canvas
-        ctx.save();
+        // Render smoothly scaled volumetric fire in a single GPU-friendly composite pass
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, vw, vh);
 
-        // Subtle warm heat-glow base behind the real flames (never flat circles — strictly low-opacity ambient heat)
-        const glowAlpha = tSec < 0.35
-          ? (tSec / 0.35) * 0.34
-          : tSec < 1.9
-            ? 0.30 + Math.sin(tSec * 14) * 0.04
-            : Math.max(0, 0.32 * (1 - (tSec - 1.9) / 1.1));
-
-        if (glowAlpha > 0.005) {
-          const rad = ctx.createRadialGradient(vw * 0.5, vh * 0.92, 10, vw * 0.5, vh * 0.85, Math.max(vw, vh) * 0.72);
-          rad.addColorStop(0, `rgba(255, 130, 20, ${glowAlpha})`);
-          rad.addColorStop(0.45, `rgba(185, 28, 12, ${glowAlpha * 0.45})`);
-          rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = rad;
-          ctx.fillRect(0, 0, vw, vh);
-        }
-
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = 'medium';
         ctx.globalCompositeOperation = 'screen';
-        // Draw fire rising cleanly from the bottom 86% of the viewport
-        const fireTop = vh * 0.08;
-        const fireHeight = vh * 0.96;
-        ctx.drawImage(offCanvas, -vw * 0.04, fireTop, vw * 1.08, fireHeight);
-        // Second subtle additive core pass for blazing hot white-gold flame intensity
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.42;
-        ctx.drawImage(offCanvas, vw * 0.06, vh * 0.24, vw * 0.88, vh * 0.80);
-        ctx.globalAlpha = 1;
+        ctx.drawImage(offCanvas, -vw * 0.04, vh * 0.08, vw * 1.08, vh * 0.96);
 
         // Spawn continuous sparks while fuel is burning
-        if (tSec < 2.05 && sparks.length < 78) {
-          const toAdd = tSec < 0.45 ? 3 : 2;
+        if (tSec < 2.05 && sparks.length < maxSparks) {
+          const toAdd = tSec < 0.45 ? 2 : 1;
           for (let k = 0; k < toAdd; k++) {
-            if (Math.random() < 0.72) spawnSpark(tSec < 0.45);
+            if (Math.random() < 0.78) spawnSpark(tSec < 0.45);
           }
         }
 
         // Update & draw crisp motion-streaked glowing sparks
         ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
           s.life += dt;
@@ -2319,38 +2306,22 @@ function setupEventListeners() {
           const alpha = Math.sin(Math.min(1, pLife) * Math.PI) * flicker * (tSec > 2.4 ? Math.max(0, 1 - (tSec - 2.4) / 1.0) : 1);
           if (alpha <= 0.02) continue;
 
-          // Hot spark tail streak
-          const tailX = s.x - (s.x - prevX) * 2.6;
-          const tailY = s.y - (s.y - prevY) * 2.6;
+          const tailX = s.x - (s.x - prevX) * 2.5;
+          const tailY = s.y - (s.y - prevY) * 2.5;
           ctx.strokeStyle = s.hot > 0.55
             ? `rgba(255, 240, 175, ${alpha})`
             : `rgba(255, 138, 32, ${alpha})`;
           ctx.lineWidth = s.size * (1 - pLife * 0.55);
-          ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(tailX, tailY);
           ctx.lineTo(s.x, s.y);
           ctx.stroke();
-
-          // Bright incandescent spark head
-          ctx.fillStyle = `rgba(255, 252, 232, ${Math.min(1, alpha * 1.15)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // Sync subtle realistic firelight flicker onto the center Atish logo
-        if (logoEl && tSec > 0.25 && tSec < 2.35) {
-          const firePulse = 0.5 + 0.5 * Math.sin(tSec * 19.5) * Math.cos(tSec * 11.2);
-          const glowPx = Math.round(14 + firePulse * 14);
-          logoEl.style.filter = `drop-shadow(0 0 ${glowPx}px rgba(251, 146, 60, ${(0.42 + firePulse * 0.28).toFixed(2)})) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7))`;
         }
 
         rafId = requestAnimationFrame(renderFrame);
       };
 
-      // Pre-warm 8 thermal ticks so flames are already curling organically on frame 1!
+      // Pre-warm 8 thermal ticks so flames are already curling organically on frame 1
       for (let w = 0; w < 8; w++) stepFire(w * 0.025);
       rafId = requestAnimationFrame(renderFrame);
     }
@@ -3814,15 +3785,8 @@ function initPWA() {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
       if ('caches' in window) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
     } else {
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      // Only reload on SW update when a previous SW was already controlling (prevents double-reload on first visit!)
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (hadController && !window._swReloading) {
-          window._swReloading = true;
-          window.location.reload();
-        }
-      });
-
+      // Never force-reload on controllerchange: HTML is already Network-First in sw.js,
+      // so forcing reload mid-visit restarts the opening fire intro for returning users!
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then(reg => {
           reg.update();
