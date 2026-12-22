@@ -1109,23 +1109,26 @@ function renderApp() {
     <!-- Main Responsive Container (Mobile Phone + Desktop) -->
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
-      <!-- Borderless Seamless Editorial Hero (No Visible Box — Melted Cheese Pull Blends Into Background & Category Bar) -->
-      <section class="atish-seamless-hero relative overflow-visible mb-0 pb-10 sm:pb-12 text-right min-h-[300px] sm:min-h-[360px] lg:min-h-[410px] flex items-center group">
-        <!-- Feathered Borderless Food Backdrop (Edges Dissolve Seamlessly Into Page Background) -->
-        <div class="atish-hero-media-wrap absolute -inset-x-4 sm:-inset-x-6 lg:-inset-x-8 -top-4 bottom-0 pointer-events-none overflow-hidden">
+      <!-- Compact Food-Forward Hero (Real Atish Pizza Shines Uncovered, Menu Cards Visible Above the Fold) -->
+      <section class="atish-seamless-hero relative overflow-hidden mb-0 text-right min-h-[190px] sm:min-h-[250px] lg:min-h-[285px] flex items-center group">
+        <!-- Real Atish Food Backdrop: Bright & Vivid on Left, Smooth Scrim ONLY Under Right Headline -->
+        <div class="atish-hero-media-wrap absolute -inset-x-4 sm:-inset-x-6 lg:-inset-x-8 top-0 bottom-0 pointer-events-none overflow-hidden">
           <img
             src="${isValentine ? '/images/atish-hero-valentine.webp?v=3' : '/images/atish-hero-cheese-pull.webp?v=2'}"
             alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'پیتزا پپرونی داغ آتیش با پنیر کشدار'}"
-            class="atish-hero-feathered-img w-full h-full object-cover object-left sm:object-[22%_center] group-hover:scale-[1.02] transition-transform duration-1000"
+            fetchpriority="high"
+            class="atish-hero-feathered-img w-full h-full object-cover object-[14%_55%] sm:object-[20%_52%] group-hover:scale-[1.03] transition-transform duration-1000"
           />
-          <!-- Strong Smooth RTL Text Readability Scrim (Matches #0e0e10 Seamlessly) -->
-          <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10] via-[#0e0e10]/90 sm:via-[#0e0e10]/82 to-transparent"></div>
+          <!-- Focused RTL Scrim: Dark Behind Right Text Only, Keeps Left Pizza Bright & Mouth-Watering -->
+          <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10] via-[#0e0e10]/72 sm:via-[#0e0e10]/58 via-[46%] to-transparent"></div>
+          <!-- Soft Bottom Blend Into #0e0e10 So Category Bar Never Cuts Across the Pizza -->
+          <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0e0e10] to-transparent"></div>
         </div>
 
-        <!-- Hero Content -->
-        <div class="relative z-[2] w-full py-6 sm:py-8 lg:py-10 max-w-md lg:max-w-lg">
-          <!-- Single Minimal Status Line (No Rainbow Badges) -->
-          <div class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs text-zinc-200 font-medium mb-3.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+        <!-- Compact Hero Content (No Bio Paragraph Over Food; Tight Buttons; Cards Stay Visible Below) -->
+        <div class="relative z-[2] w-full py-5 sm:py-7 lg:py-8 max-w-[66%] sm:max-w-md lg:max-w-lg">
+          <!-- Single Minimal Status Line -->
+          <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-xs text-zinc-200 font-medium mb-2 sm:mb-2.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
             <span id="restaurant-status-badge" class="inline-flex items-center gap-1.5 text-white font-semibold" title="${openStatus.tooltip}">
               <span id="restaurant-status-dot" class="w-1.5 h-1.5 rounded-full ${openStatus.dotClass}"></span>
               <span id="restaurant-status-text">${openStatus.text}</span>
@@ -1133,39 +1136,33 @@ function renderApp() {
             <span class="text-zinc-500" aria-hidden="true">•</span>
             <span>★ ${restaurant.rating || '۴.۵'} اسنپ‌فود</span>
             <span class="text-zinc-500 hidden sm:inline" aria-hidden="true">•</span>
-            <span class="hidden sm:inline text-zinc-300">ارسال سریع دروس و دولت</span>
+            <span class="hidden sm:inline text-zinc-300">دروس و دولت</span>
           </div>
 
           <!-- Bold Editorial Headline -->
-          <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-black text-white tracking-tight leading-[1.18] mb-3 drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)]">
+          <h1 class="text-xl sm:text-3xl lg:text-[40px] font-black text-white tracking-tight leading-[1.2] mb-3.5 sm:mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
             ${isValentine ? 'طعم عشق با <span class="text-gradient-fire">آتیش</span>' : isNowruz ? 'بهار و نوروز با طعم <span class="text-gradient-fire">آتیش</span>' : isYalda ? 'گرمای شب یلدا با <span class="text-gradient-fire">آتیش</span>' : isXmas ? 'گرمای زمستون با <span class="text-gradient-fire">آتیش</span>' : 'طعم واقعی پیتزا و برگر در <span class="text-gradient-fire">آتیش</span>'}
           </h1>
 
-          <p class="text-zinc-100/95 text-xs sm:text-sm lg:text-[15px] leading-relaxed font-normal max-w-md mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
-            ${isValentine
-              ? 'پیتزاهای قلبی پرملات و برگرهای دست‌ساز آتیش؛ سفارش مستقیم تلفنی یا اسنپ‌فود با پیک گرم.'
-              : 'پیتزاهای پرملات در فر لینکولن و برگرهای دست‌ساز با گوشت خالص؛ سفارش تلفنی یا اسنپ‌فود با پیک گرم.'}
-          </p>
-
-          <!-- Clean Hero Action Row (Location & Delivery Radar + PWA Install) -->
-          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <!-- Compact Side-by-Side Action Pills (Smaller & Tightly Grouped) -->
+          <div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               id="hero-info-btn"
-              class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-zinc-100 text-xs sm:text-sm font-semibold backdrop-blur-md transition cursor-pointer [&_svg]:w-4 [&_svg]:h-4"
+              class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-[#121215]/80 hover:bg-white/[0.14] active:scale-[0.98] border border-white/[0.14] text-zinc-100 text-[10.5px] sm:text-xs font-semibold backdrop-blur-md whitespace-nowrap transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
             >
               ${ICONS.location}
-              <span>آدرس و محدوده پیک</span>
+              <span>آدرس و پیک</span>
             </button>
 
             <button
               type="button"
               id="pwa-banner-install-btn"
-              class="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.12] text-zinc-100 text-xs sm:text-sm font-semibold backdrop-blur-md transition cursor-pointer"
-              title="نصب وب‌اپلیکیشن منوی آتیش روی صفحه اصلی"
+              class="inline-flex items-center gap-1 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-[#121215]/80 hover:bg-white/[0.14] active:scale-[0.98] border border-white/[0.14] text-zinc-100 text-[10.5px] sm:text-xs font-semibold backdrop-blur-md whitespace-nowrap transition cursor-pointer"
+              title="نصب اپلیکیشن منوی آتیش روی صفحه اصلی"
             >
-              <svg class="w-4 h-4 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              <span>وب اپلیکیشن</span>
+              <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              <span>نصب اپ</span>
             </button>
           </div>
 
@@ -1173,7 +1170,7 @@ function renderApp() {
           <button
             type="button"
             id="btn-open-spin-wheel"
-            class="hidden spin-hero-box mt-4 w-full sm:w-auto sm:max-w-lg rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 cursor-pointer group"
+            class="hidden spin-hero-box mt-3.5 w-full sm:w-auto sm:max-w-lg rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 cursor-pointer group"
           >
             <span class="spin-hero-sheen" aria-hidden="true"></span>
             <div class="relative z-[1] flex items-center gap-3 min-w-0">
@@ -3811,23 +3808,29 @@ function attachCardEvents() {
 
 // PWA Installation & Service Worker Setup
 function initPWA() {
+  const isLocalDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    // Only reload on SW update when a previous SW was already controlling (prevents double-reload on first visit!)
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hadController && !window._swReloading) {
-        window._swReloading = true;
-        window.location.reload();
-      }
-    });
-
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').then(reg => {
-        reg.update();
-      }).catch(err => {
-        console.log('SW registration error:', err);
+    if (isLocalDev) {
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+      if ('caches' in window) caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+    } else {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      // Only reload on SW update when a previous SW was already controlling (prevents double-reload on first visit!)
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !window._swReloading) {
+          window._swReloading = true;
+          window.location.reload();
+        }
       });
-    });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+          reg.update();
+        }).catch(err => {
+          console.log('SW registration error:', err);
+        });
+      });
+    }
   }
 
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;

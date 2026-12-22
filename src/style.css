@@ -2456,29 +2456,28 @@ html.theme-valentine .cat-btn.cat-btn-active {
 }
 
 /* =========================================================================
-   BORDERLESS SEAMLESS HERO + OVERLAPPED CATEGORY BAR
+   COMPACT FOOD-FORWARD HERO (REAL ATISH PIZZA + ZERO CATEGORY-BAR CUT)
    ========================================================================= */
 .atish-hero-media-wrap {
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 86%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 86%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 100%);
   mask-composite: intersect;
 }
 
-.atish-seamless-hero + .sticky-category-nav {
-  margin-top: -1.75rem;
-  position: sticky;
-  z-index: 30;
+.atish-hero-feathered-img {
+  filter: brightness(1.06) contrast(1.04) saturate(1.08);
 }
 
-@media (min-width: 640px) {
-  .atish-seamless-hero + .sticky-category-nav {
-    margin-top: -2.25rem;
-  }
+/* Keep sticky category bar cleanly separated below hero (zero overlap cut) */
+.atish-seamless-hero + .sticky-category-nav {
+  margin-top: 0;
+  position: sticky;
+  z-index: 30;
 }
 
 /* =========================================================================
