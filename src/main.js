@@ -3941,7 +3941,7 @@ function renderMenuItems() {
         <!-- Food Grid (Responsive: 2 cols on mobile, 3 on tablet, 4 on desktop) -->
         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3.5 gap-y-6 sm:gap-x-5 sm:gap-y-7 lg:gap-x-6 lg:gap-y-8">
           ${categoryItems.map((item, itemIdx) => {
-            const isTop = catIdx === 0 && itemIdx < 4;
+            const isTop = catIdx === 0 && itemIdx < 8;
             return renderFoodCard(item, isTop);
           }).join('')}
         </div>
@@ -4008,7 +4008,7 @@ function renderFoodCard(item, isTop = false) {
             alt="${item.title}" 
             ${loadingAttrs}
             decoding="async"
-            class="${isCutout ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} transition-transform duration-300"
+            class="${isCutout ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} ${isTop ? '' : 'studio-lazy-fade'} transition-transform duration-300"
             onerror="if(this.src !== '${fullImgSrc}' && '${fullImgSrc}'){this.src='${fullImgSrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
           />
           <div style="display:none;" class="w-full h-full flex flex-col items-center justify-center rounded-[20px] bg-white/[0.03]">
@@ -4110,6 +4110,17 @@ function attachCardEvents() {
     if (!item) return;
 
     let isCardSwiped = false;
+
+    const lazyImg = card.querySelector('.studio-lazy-fade');
+    if (lazyImg) {
+      if (lazyImg.complete && lazyImg.naturalWidth > 0) {
+        lazyImg.classList.add('is-loaded');
+      } else {
+        const markLoaded = () => lazyImg.classList.add('is-loaded');
+        lazyImg.addEventListener('load', markLoaded, { once: true });
+        lazyImg.addEventListener('error', markLoaded, { once: true });
+      }
+    }
 
     card.addEventListener('click', (e) => {
       if (isCardSwiped) {

@@ -129,6 +129,15 @@
   filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
 }
 
+.studio-lazy-fade {
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.3s ease !important;
+}
+
+.studio-lazy-fade.is-loaded {
+  opacity: 1;
+}
+
 /* Delivery Radar Map SVG Typography */
 .delivery-place-labels {
   fill: #d1d5db;
