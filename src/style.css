@@ -98,6 +98,37 @@
   background: linear-gradient(180deg, #22222a 0%, #16161b 100%);
 }
 
+/* Studio Cutout Card (100% Transparent — Zero Box, Zero Tile, Zero Lines, Pure Floating Dish) */
+.studio-modern-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.studio-modern-card:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.studio-card-stage {
+  background: transparent !important;
+}
+
+/* Unboxed Seamless Studio Product Detail Modal */
+.studio-modal-box {
+  background: #18181d !important;
+  border: none !important;
+  box-shadow: 0 32px 70px -16px rgba(0, 0, 0, 0.92) !important;
+}
+
+.studio-modal-stage {
+  background: radial-gradient(ellipse 68% 60% at 50% 50%, rgba(255, 226, 184, 0.14) 0%, rgba(249, 115, 22, 0.04) 45%, rgba(24, 24, 29, 0) 76%);
+}
+
+.studio-card-img {
+  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+}
+
 /* Delivery Radar Map SVG Typography */
 .delivery-place-labels {
   fill: #d1d5db;
@@ -140,16 +171,17 @@
   font-family: 'Vazirmatn', sans-serif;
 }
 
-/* Bottom Floating Navigation */
+/* Bottom Floating Navigation (Matte Circular-Disc Capsule — Matches Studio Dark UI) */
 .contact-nav {
   position: fixed;
   z-index: 40;
-  inset-inline: 18px;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  max-width: 390px;
-  margin-inline: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: fit-content;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   background: transparent !important;
   border: none !important;
@@ -163,100 +195,76 @@
   display: none !important;
 }
 
-/* Ultra-Clear macOS Tahoe / iOS 26 Liquid Glass Surface (High Refraction, Minimal Fog) */
-.contact-nav-fab,
-.contact-nav-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.04) 40%,
-    rgba(10, 10, 14, 0.14) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.42),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.50),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.22),
-    inset 1px 0 1px rgba(255, 255, 255, 0.16),
-    inset -1px 0 1px rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(6px) saturate(195%) brightness(1.04);
-  -webkit-backdrop-filter: blur(6px) saturate(195%) brightness(1.04);
-}
-
-/* Detached Circular Menu Button */
+/* Detached Atish Logo Fire-Gradient Primary Circular Menu Button */
 .contact-nav-fab {
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
-  border-radius: 999px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 62% 28%, #ffd000 0%, #f59e0b 34%, #ea580c 68%, #c81e1e 100%);
+  border: none;
+  box-shadow: 0 12px 26px -6px rgba(0, 0, 0, 0.65);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   color: #ffffff;
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.2;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
   cursor: pointer;
 }
 
 .contact-nav-fab svg {
-  width: 19px;
-  height: 19px;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+  width: 22px;
+  height: 22px;
 }
 
 .contact-nav-fab:active {
-  transform: scale(0.94);
+  transform: scale(0.92);
+  filter: brightness(0.95);
 }
 
-/* Main 3-Item Liquid Glass Capsule */
+/* Floating Matte Dark Capsule Container */
 .contact-nav-pill {
-  flex: 1;
   height: 58px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 5px;
+  border-radius: 9999px;
+  background: rgba(38, 38, 44, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 38px -8px rgba(0, 0, 0, 0.80);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
 }
 
+/* Individual Soft Matte Circular Discs Inside Capsule */
 .contact-nav-item {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  height: 48px;
-  padding: 2px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.25;
   color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
 }
 
 .contact-nav-item svg {
-  width: 18px;
-  height: 18px;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+  width: 20px;
+  height: 20px;
 }
 
-.contact-nav-instagram { color: rgba(255, 255, 255, 0.78); }
-.contact-nav-call { color: #ffffff; font-weight: 700; }
-.contact-nav-snapp { color: rgba(255, 255, 255, 0.78); }
-.contact-nav-tray { color: rgba(255, 255, 255, 0.80); }
+.contact-nav-instagram { color: rgba(255, 255, 255, 0.88); }
+.contact-nav-call { color: #ffffff; }
+.contact-nav-snapp { color: rgba(255, 255, 255, 0.88); }
+.contact-nav-tray { color: rgba(255, 255, 255, 0.88); }
 
 .contact-nav-item:hover,
 .contact-nav-item:active {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(0.94);
 }
 
 /* Animations */
@@ -2470,11 +2478,11 @@ html.theme-valentine .sticky-category-nav {
   color: #ffffff;
 }
 
-/* Active Circular Medallion — Normal Theme (Warm Gold/Ivory Rim) */
+/* Active Circular Medallion — Normal Theme (Warm Gold/Ivory Rim, Unclipped Halo) */
 .cat-btn.cat-btn-active .cat-icon-circle {
   background: radial-gradient(circle at 32% 28%, rgba(251, 191, 36, 0.22) 0%, rgba(30, 24, 18, 0.96) 75%);
   border: 2px solid rgba(251, 191, 36, 0.92);
-  box-shadow: 0 0 20px -3px rgba(245, 158, 11, 0.52), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 13px -1px rgba(245, 158, 11, 0.44), 0 6px 14px -6px rgba(0, 0, 0, 0.85);
   transform: scale(1.06);
 }
 
@@ -2589,21 +2597,32 @@ html.theme-valentine .contact-nav {
 }
 
 /* =========================================================================
-   COMPACT FOOD-FORWARD HERO (REAL ATISH PIZZA + SEAMLESS BAR TRANSITION)
+   COMPACT FOOD-FORWARD HERO (REAL ATISH DUAL-PIZZA — BRIGHT & UNSHADOWED)
    ========================================================================= */
 .atish-hero-media-wrap {
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 8%, #000 66%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 7%, #000 88%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 3.5%, #000 9%, #000 92%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 8%, #000 66%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 7%, #000 88%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 3.5%, #000 9%, #000 92%, transparent 100%);
   mask-composite: intersect;
 }
 
+@media (min-width: 768px) {
+  .atish-hero-media-wrap {
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 4%, #000 11%, #000 92%, transparent 100%);
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 5%, #000 88%, transparent 100%),
+      linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 4%, #000 11%, #000 92%, transparent 100%);
+  }
+}
+
 .atish-hero-feathered-img {
-  filter: brightness(1.08) contrast(1.05) saturate(1.08);
+  filter: brightness(1.10) contrast(1.06) saturate(1.10);
 }
 
 /* Seamless transition into sticky circular category bar (zero abrupt dark seam) */
