@@ -952,6 +952,231 @@ function renderDeliveryArea(restaurant) {
   `;
 }
 
+// Bespoke Gourmet Illustrated SVG Food Icons for Category Bar (Crisp Retina, 0 Extra Assets)
+function getCategoryIllustrationSvg(catId) {
+  const map = {
+    // 1. American Pizza (Juicy Angled Square/Pan Corner Slice with Melted Cheese Drips)
+    'american-pizzas': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="apCrust" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7c873"/><stop offset="60%" stop-color="#d9822b"/><stop offset="100%" stop-color="#9a4b12"/>
+          </linearGradient>
+          <linearGradient id="apCheese" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-10 32 32)">
+          <!-- Thick 3D Pan Crust Edge (Top & Left Corner) -->
+          <rect x="11" y="13" width="42" height="39" rx="7" fill="#8c4212"/>
+          <rect x="11" y="11" width="42" height="37" rx="7" fill="url(#apCrust)"/>
+          <path d="M17 14.5 H45" stroke="#fde68a" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+          <!-- Sauce Base -->
+          <rect x="15" y="17" width="35" height="29" rx="4" fill="#b91c1c"/>
+          <!-- Rich Melted Square Cheese Piece with Juicy Bottom Cheese Drips -->
+          <path d="M16.5 18.5 H48.5 V43 C48.5 45 46.5 46 45 44.5 L43.5 48 C42.5 50.5 40 50.5 39.5 47.5 L38.5 44.5 H33.5 L31.5 52 C30.5 54.5 28 54.5 27.5 51.5 L26 45 H22 L20.5 48.5 C19.5 50.5 17 50 16.5 47 Z" fill="url(#apCheese)"/>
+          <!-- Glossy Pepperoni Rounds -->
+          <circle cx="25.5" cy="27" r="4.5" fill="#dc2626"/><circle cx="24.2" cy="25.8" r="1.3" fill="#fca5a5" opacity="0.5"/>
+          <circle cx="40" cy="26.5" r="4.3" fill="#b91c1c"/><circle cx="38.8" cy="25.3" r="1.2" fill="#fca5a5" opacity="0.45"/>
+          <circle cx="35" cy="37.5" r="4.3" fill="#dc2626"/><circle cx="33.8" cy="36.3" r="1.2" fill="#fca5a5" opacity="0.5"/>
+          <!-- Olives & Green Bell Pepper -->
+          <circle cx="23" cy="37" r="2.1" fill="#18181b" stroke="#fde68a" stroke-width="0.6"/>
+          <circle cx="33" cy="22.5" r="1.9" fill="#18181b" stroke="#fde68a" stroke-width="0.6"/>
+          <path d="M40.5 34.5 q3 -2 4.6 0.6" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <path d="M27.5 33 q2.5 2.2 4.3 0" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>`,
+
+    // 2. Family Pizza (4-Flavor Party Box Grid)
+    'family-pizzas': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="fpCrust" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7c97e"/><stop offset="100%" stop-color="#b96d22"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="11" width="52" height="44" rx="7" fill="#713710"/>
+        <rect x="6" y="9" width="52" height="42" rx="7" fill="url(#fpCrust)"/>
+        <!-- 4 Distinct Flavor Quadrants -->
+        <rect x="10" y="13" width="21" height="16" rx="2.5" fill="#fbbf24"/>
+        <rect x="33" y="13" width="21" height="16" rx="2.5" fill="#f59e0b"/>
+        <rect x="10" y="31" width="21" height="16" rx="2.5" fill="#fcd34d"/>
+        <rect x="33" y="31" width="21" height="16" rx="2.5" fill="#f97316"/>
+        <!-- Cross slice lines -->
+        <line x1="32" y1="12" x2="32" y2="48" stroke="#92400e" stroke-width="1.6"/>
+        <line x1="9" y1="30" x2="55" y2="30" stroke="#92400e" stroke-width="1.6"/>
+        <!-- Q1 Pepperoni -->
+        <circle cx="16.5" cy="19" r="3" fill="#b91c1c"/><circle cx="25" cy="23.5" r="3" fill="#b91c1c"/>
+        <!-- Q2 Veggie & Olive -->
+        <circle cx="39" cy="19" r="2.2" fill="#16a34a"/><circle cx="47.5" cy="23" r="2.2" fill="#16a34a"/><circle cx="45" cy="17.5" r="1.8" fill="#18181b"/>
+        <!-- Q3 Chicken & Mushroom -->
+        <rect x="14" y="35" width="5" height="4" rx="1.5" fill="#fff7ed"/><rect x="22" y="40" width="5.5" height="4" rx="1.5" fill="#fde68a"/><circle cx="17" cy="43" r="1.8" fill="#a8763e"/>
+        <!-- Q4 Meat & Cheese -->
+        <circle cx="39" cy="37" r="2.8" fill="#7f1d1d"/><circle cx="48" cy="41.5" r="2.8" fill="#7f1d1d"/><circle cx="43.5" cy="43" r="2" fill="#fef08a"/>
+      </svg>`,
+
+    // 3. Italian Pizza (Classic Round Thin-Crust Wood-Fired)
+    'italian-pizzas': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="ipCrust" cx="42%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#f7c873"/><stop offset="78%" stop-color="#d9872b"/><stop offset="100%" stop-color="#9a4b12"/>
+          </radialGradient>
+          <radialGradient id="ipCheese" cx="45%" cy="40%" r="58%">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="33" r="25" fill="#6b3410"/>
+        <circle cx="32" cy="31.5" r="25" fill="url(#ipCrust)"/>
+        <circle cx="32" cy="31.5" r="20.5" fill="#c81e1e"/>
+        <circle cx="32" cy="31.5" r="19" fill="url(#ipCheese)"/>
+        <!-- Subtle slice lines -->
+        <path d="M32 12.5 V50.5 M13 31.5 H51 M18.5 18 L45.5 45 M45.5 18 L18.5 45" stroke="#b45309" stroke-width="0.8" opacity="0.35"/>
+        <!-- Pepperoni rounds -->
+        <circle cx="24" cy="23" r="4" fill="#b91c1c"/><circle cx="40" cy="24" r="3.8" fill="#b91c1c"/>
+        <circle cx="23" cy="39" r="3.8" fill="#b91c1c"/><circle cx="39" cy="40" r="4" fill="#b91c1c"/>
+        <circle cx="32" cy="31.5" r="3.6" fill="#dc2626"/>
+        <!-- Basil leaves & black olives -->
+        <ellipse cx="32" cy="19" rx="3.4" ry="1.8" transform="rotate(-25 32 19)" fill="#16a34a"/>
+        <ellipse cx="31" cy="43" rx="3.2" ry="1.7" transform="rotate(20 31 43)" fill="#16a34a"/>
+        <circle cx="19.5" cy="31" r="2" fill="#18181b"/><circle cx="44.5" cy="32" r="2" fill="#18181b"/>
+      </svg>`,
+
+    // 4. Gourmet Burger (Brioche Bun, Melted Cheddar Drip, Patty, Lettuce, Tomato)
+    'burgers': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="bgBun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7b955"/><stop offset="65%" stop-color="#d97724"/><stop offset="100%" stop-color="#a85012"/>
+          </linearGradient>
+          <linearGradient id="bgPatty" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6b2f1a"/><stop offset="100%" stop-color="#3b150a"/>
+          </linearGradient>
+        </defs>
+        <!-- Bottom Bun -->
+        <path d="M12 45 h40 c0 5-4 8-10 8 H22 c-6 0-10-3-10-8z" fill="#c97224"/>
+        <!-- Lettuce wave -->
+        <path d="M9 42 q5-4 10 0 t10 0 t10 0 t10 0 t6-1 v4 q-5 3-10 0 t-10 0 t-10 0 t-10 0 t-6-1z" fill="#22c55e"/>
+        <!-- Tomato slice -->
+        <rect x="11" y="38.5" width="42" height="4" rx="2" fill="#dc2626"/>
+        <!-- Beef Patty -->
+        <rect x="10" y="32" width="44" height="8" rx="4" fill="url(#bgPatty)"/>
+        <!-- Melted Cheddar Drip -->
+        <path d="M11 32 h42 l-2 4.5 c-3 1-5-1.5-8 1.5 c-3 3-5 4-7 0 c-2-3.5-5-1-8 1 c-3 2-5 0-8-2.5 c-2-1.5-5 1-9-1z" fill="#facc15"/>
+        <!-- Top Brioche Dome -->
+        <path d="M10 31 C10 16 19 10 32 10 C45 10 54 16 54 31 Z" fill="url(#bgBun)"/>
+        <path d="M18 17 C22 13 30 12 36 13.5" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.55"/>
+        <!-- Sesame seeds -->
+        <ellipse cx="23" cy="18" rx="1.6" ry="0.9" transform="rotate(-18 23 18)" fill="#fef3c7"/>
+        <ellipse cx="32" cy="15.5" rx="1.6" ry="0.9" fill="#fef3c7"/>
+        <ellipse cx="41" cy="18.5" rx="1.6" ry="0.9" transform="rotate(18 41 18.5)" fill="#fef3c7"/>
+        <ellipse cx="28" cy="22.5" rx="1.5" ry="0.85" transform="rotate(-10 28 22.5)" fill="#fef3c7"/>
+        <ellipse cx="37" cy="23" rx="1.5" ry="0.85" transform="rotate(14 37 23)" fill="#fef3c7"/>
+      </svg>`,
+
+    // 5. Sandwiches (Toasted Baguette Sub with Layers)
+    'sandwiches': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="swBread" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f7c873"/><stop offset="100%" stop-color="#b8661d"/>
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-24 32 32)">
+          <!-- Bottom Baguette -->
+          <rect x="6" y="33" width="52" height="10" rx="5" fill="#b4601b"/>
+          <!-- Lettuce & Tomato -->
+          <path d="M9 32 q5-4 10 0 t10 0 t10 0 t10 0 t6-1 v4 H9z" fill="#22c55e"/>
+          <circle cx="18" cy="31" r="3.2" fill="#ef4444"/><circle cx="32" cy="31" r="3.2" fill="#ef4444"/><circle cx="46" cy="31" r="3.2" fill="#ef4444"/>
+          <!-- Roast Meat & Melted Cheese -->
+          <rect x="9" y="26" width="46" height="6" rx="3" fill="#7c2d12"/>
+          <path d="M12 26 h40 l-3 4 -6-2 -7 3 -8-3 -7 2 -6-2z" fill="#facc15"/>
+          <!-- Top Baguette Crust -->
+          <path d="M6 27 C6 19 13 17 32 17 C51 17 58 19 58 27 Z" fill="url(#swBread)"/>
+          <!-- Baguette Score Cuts -->
+          <path d="M18 19 l-3 5 M30 18.5 l-3 5 M42 19 l-3 5" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+        </g>
+      </svg>`,
+
+    // 6. Fried Chicken (Crispy Golden Drumstick & Tender)
+    'fried': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="frGold" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fbbf24"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#92400e"/>
+          </radialGradient>
+        </defs>
+        <!-- Back crispy strip -->
+        <g transform="rotate(22 36 34)">
+          <rect x="26" y="18" width="16" height="32" rx="8" fill="#b45309"/>
+          <rect x="27.5" y="19.5" width="13" height="29" rx="6.5" fill="url(#frGold)"/>
+        </g>
+        <!-- Hero Drumstick -->
+        <g transform="rotate(-32 30 34)">
+          <!-- Bone -->
+          <rect x="26" y="42" width="7" height="13" rx="2.5" fill="#fef3c7"/>
+          <circle cx="26.5" cy="55" r="3.4" fill="#fde68a"/>
+          <circle cx="32.5" cy="55" r="3.4" fill="#fde68a"/>
+          <!-- Crispy Drumstick Meat -->
+          <path d="M17 24 C17 13 24 9 30 9 C38 9 43 15 43 25 C43 34 38 43 30 44 C22 43 17 34 17 24 Z" fill="url(#frGold)"/>
+          <!-- Crunchy texture flecks -->
+          <circle cx="24" cy="19" r="2.2" fill="#fde68a" opacity="0.55"/>
+          <circle cx="35" cy="23" r="1.8" fill="#78350f" opacity="0.45"/>
+          <circle cx="27" cy="31" r="2" fill="#78350f" opacity="0.4"/>
+          <circle cx="33" cy="16" r="1.6" fill="#fef3c7" opacity="0.55"/>
+        </g>
+      </svg>`,
+
+    // 7. Sides & Fries (Golden Fries in Sleek Charcoal-Gold Box)
+    'sides': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="fryStick" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/>
+          </linearGradient>
+          <linearGradient id="fryBox" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+        </defs>
+        <!-- Crisp Golden Fries -->
+        <rect x="16" y="13" width="5.5" height="24" rx="2" transform="rotate(-12 18 25)" fill="#f59e0b"/>
+        <rect x="22" y="9" width="5.5" height="27" rx="2" transform="rotate(-5 24 22)" fill="url(#fryStick)"/>
+        <rect x="29" y="7" width="6" height="29" rx="2" fill="#fde047"/>
+        <rect x="36" y="10" width="5.5" height="26" rx="2" transform="rotate(6 38 22)" fill="url(#fryStick)"/>
+        <rect x="42" y="14" width="5.5" height="23" rx="2" transform="rotate(13 44 25)" fill="#f59e0b"/>
+        <!-- Carton -->
+        <path d="M13 28 L18 55 C18.5 57 20 58 22 58 H42 C44 58 45.5 57 46 55 L51 28 Q32 36 13 28 Z" fill="url(#fryBox)"/>
+        <!-- Golden Flame Accent on Carton -->
+        <path d="M32 39 C35 43 36.5 46 34.5 49 C33.5 50.5 30.5 50.5 29.5 49 C27.5 46 29 43 32 39 Z" fill="#fbbf24"/>
+      </svg>`,
+
+    // 8. Cold Drinks (Chilled Sparkling Cola Cup with Ice & Straw)
+    'drinks': `
+      <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="drCola" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7c2d12"/><stop offset="55%" stop-color="#3b1106"/><stop offset="100%" stop-color="#1c0703"/>
+          </linearGradient>
+        </defs>
+        <!-- Straw -->
+        <path d="M36 22 L40 8 L48 6" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Glass Cup -->
+        <path d="M18 20 H46 L42 55 C41.6 57 40 58 38 58 H26 C24 58 22.4 57 22 55 Z" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+        <!-- Cola Liquid -->
+        <path d="M20.5 25 H43.5 L40.2 54.5 C40 55.6 39 56.2 37.8 56.2 H26.2 C25 56.2 24 55.6 23.8 54.5 Z" fill="url(#drCola)"/>
+        <!-- Ice Cubes & Fizz -->
+        <rect x="24" y="27" width="8" height="7" rx="1.8" transform="rotate(-12 28 30)" fill="rgba(255,255,255,0.55)"/>
+        <rect x="33" y="29" width="7.5" height="6.5" rx="1.8" transform="rotate(14 36 32)" fill="rgba(255,255,255,0.42)"/>
+        <circle cx="28" cy="43" r="1.4" fill="#fde68a" opacity="0.65"/>
+        <circle cx="35" cy="48" r="1.2" fill="#fde68a" opacity="0.55"/>
+        <circle cx="31" cy="51" r="1" fill="#ffffff" opacity="0.55"/>
+        <!-- Glass highlight -->
+        <path d="M22.5 24 L25 52" stroke="rgba(255,255,255,0.35)" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>`
+  };
+  return map[catId] || map['american-pizzas'];
+}
+
 function renderApp() {
   const app = document.getElementById('app');
   if (!app) return;
@@ -1121,8 +1346,8 @@ function renderApp() {
           />
           <!-- Focused RTL Scrim: Dark Behind Right Text Only, Keeps Left Pizza Bright & Mouth-Watering -->
           <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10] via-[#0e0e10]/72 sm:via-[#0e0e10]/58 via-[46%] to-transparent"></div>
-          <!-- Soft Bottom Blend Into #0e0e10 So Category Bar Never Cuts Across the Pizza -->
-          <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0e0e10] to-transparent"></div>
+          <!-- Soft Deep Bottom Blend Into #0e0e10 So Hero Flows Smoothly Into Category Icons -->
+          <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0e0e10] via-[#0e0e10]/60 to-transparent"></div>
         </div>
 
         <!-- Compact Hero Content (No Bio Paragraph Over Food; Tight Buttons; Cards Stay Visible Below) -->
@@ -1205,25 +1430,29 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Sticky Category Bar (Responsive: scrollable on mobile, centered/wrap on desktop) -->
-      <nav class="sticky sticky-category-nav z-30 bg-[#0c0c0e]/95 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 border-y border-white/[0.08] mb-6">
-        <div id="category-bar" class="w-full max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar md:flex-wrap md:justify-center">
+      <!-- Sticky Category Bar (Dark-Luxury Illustrated Food Icon Medallions) -->
+      <nav class="sticky sticky-category-nav z-30 bg-[#0c0c0e]/90 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-b border-white/[0.08] mb-6">
+        <div id="category-bar" class="w-full max-w-7xl mx-auto flex items-center gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto no-scrollbar">
+          <div class="cat-bar-inner flex items-center justify-center gap-3.5 sm:gap-5 lg:gap-6 mx-auto min-w-max py-0.5">
           ${categories.map(cat => {
             const isActive = currentCategory === cat.id;
+            const iconSvg = getCategoryIllustrationSvg(cat.id);
             return `
               <button 
+                type="button"
                 data-category="${cat.id}" 
-                class="cat-btn flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 ${
-                  isActive 
-                    ? 'cat-btn-active bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-black shadow-md shadow-orange-500/30' 
-                    : 'bg-[#18181c] text-zinc-300 border border-white/[0.08] hover:bg-[#24242a] hover:text-white'
-                }"
+                class="cat-btn flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer ${isActive ? 'cat-btn-active' : ''}"
               >
-                <span>${cat.icon}</span>
-                <span>${cat.name}</span>
+                <span class="cat-icon-circle relative w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-full flex items-center justify-center transition-all">
+                  <span class="cat-svg-wrap w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] flex items-center justify-center">
+                    ${iconSvg}
+                  </span>
+                </span>
+                <span class="cat-label text-[10.5px] sm:text-xs font-bold whitespace-nowrap leading-tight">${cat.name}</span>
               </button>
             `;
           }).join('')}
+          </div>
         </div>
       </nav>
 
@@ -1703,8 +1932,8 @@ function setupEventListeners() {
   }
 
   const catButtons = Array.from(document.querySelectorAll('.cat-btn'));
-  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-[#18181c] text-zinc-300 border border-white/[0.08] hover:bg-[#24242a] hover:text-white';
-  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-2 bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-black shadow-md shadow-orange-500/30';
+  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 flex flex-col items-center gap-1.5 group cursor-pointer';
+  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 flex flex-col items-center gap-1.5 group cursor-pointer';
   let scrollSpyLockUntil = 0;
 
   const setActiveCategoryPill = (catId, { scrollPill = true } = {}) => {
@@ -1721,6 +1950,33 @@ function setupEventListeners() {
     }
   };
 
+  const stickyNavEl = document.querySelector('.sticky-category-nav');
+  const heroSecEl = document.querySelector('.atish-seamless-hero');
+  let isStickyCompact = false;
+
+  const syncStickyCompactState = () => {
+    if (!stickyNavEl) return;
+    const heroHeight = heroSecEl ? heroSecEl.offsetHeight : 220;
+    // Hysteresis prevents any layout-shift flicker right at the boundary
+    const enterY = Math.max(140, heroHeight + 8);
+    const exitY = Math.max(60, enterY - 64);
+    if (!isStickyCompact && window.scrollY >= enterY) {
+      isStickyCompact = true;
+      stickyNavEl.classList.add('is-stuck');
+    } else if (isStickyCompact && window.scrollY <= exitY) {
+      isStickyCompact = false;
+      stickyNavEl.classList.remove('is-stuck');
+    }
+  };
+
+  const getStickyStackOffset = () => {
+    const hdr = document.querySelector('header.glass-header');
+    // When scrolling to a section, the sticky nav is always in its slim compact state (~58px)
+    const hdrH = hdr ? hdr.getBoundingClientRect().height : 64;
+    const compactNavH = 58;
+    return Math.round(hdrH + compactNavH + 12);
+  };
+
   catButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       if (searchQuery) {
@@ -1728,24 +1984,23 @@ function setupEventListeners() {
       }
 
       const targetCat = btn.dataset.category;
-      scrollSpyLockUntil = Date.now() + 700;
+      scrollSpyLockUntil = Date.now() + 850;
       setActiveCategoryPill(targetCat, { scrollPill: true });
 
       const targetSec = document.getElementById(`sec-${targetCat}`);
       if (targetSec) {
-        const offset = 120;
-        const bodyRect = document.body.getBoundingClientRect().top;
-        const elementRect = targetSec.getBoundingClientRect().top;
-        const elementPosition = elementRect - bodyRect;
-        window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+        const offset = getStickyStackOffset();
+        const elementPosition = targetSec.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, elementPosition - offset), behavior: 'smooth' });
       }
     });
   });
 
-  // Bidirectional Scroll-Spy: auto-updates active category pill as user scrolls down or back up
+  // Bidirectional Scroll-Spy + Adaptive Slim Sticky Category Bar
   let scrollSpyTicking = false;
   const updateScrollSpy = () => {
     scrollSpyTicking = false;
+    syncStickyCompactState();
     if (searchQuery || Date.now() < scrollSpyLockUntil) return;
     const sections = document.querySelectorAll('#menu-container > section[id^="sec-"]');
     if (!sections.length) return;
@@ -1755,7 +2010,7 @@ function setupEventListeners() {
     if (nearBottom) {
       activeId = sections[sections.length - 1].id.replace(/^sec-/, '');
     } else {
-      const triggerY = 170;
+      const triggerY = getStickyStackOffset() + 36;
       for (const sec of sections) {
         if (sec.getBoundingClientRect().top <= triggerY) {
           activeId = sec.id.replace(/^sec-/, '');
@@ -1766,6 +2021,8 @@ function setupEventListeners() {
     }
     setActiveCategoryPill(activeId, { scrollPill: true });
   };
+
+  syncStickyCompactState();
 
   window.addEventListener('scroll', () => {
     if (!scrollSpyTicking) {

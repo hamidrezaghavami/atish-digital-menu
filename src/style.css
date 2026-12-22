@@ -2371,22 +2371,195 @@ html.theme-valentine .sticky-category-nav {
   }
 }
 
-/* Soft Horizontal Edge Fade Only on Scrollable Pill Strip */
-.sticky-category-nav > div {
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
-  padding-inline: 0.25rem;
+/* Soft Horizontal Edge Fade Only on Mobile Scrollable Strip (Never Dim Desktop End Icons) */
+@media (max-width: 767px) {
+  .sticky-category-nav > div {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    padding-inline: 0.25rem;
+  }
 }
 
-/* Softer Inactive Pills */
+/* =========================================================================
+   DARK-LUXURY CIRCULAR DISH MEDALLION CATEGORY BAR (ALL 5 THEMES)
+   ========================================================================= */
+.sticky-category-nav .cat-btn,
+.sticky-category-nav .cat-btn:hover,
 .sticky-category-nav .cat-btn:not(.cat-btn-active),
+.sticky-category-nav .cat-btn:not(.cat-btn-active):hover,
+.sticky-category-nav .cat-btn.cat-btn-active,
+.sticky-category-nav .cat-btn.cat-btn-active:hover,
+html.theme-christmas .sticky-category-nav .cat-btn,
+html.theme-christmas .sticky-category-nav .cat-btn:hover,
 html.theme-christmas .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-christmas .sticky-category-nav .cat-btn:not(.cat-btn-active):hover,
+html.theme-christmas .cat-btn.cat-btn-active,
+html.theme-christmas .cat-btn.cat-btn-active:hover,
+html.theme-yalda .sticky-category-nav .cat-btn,
+html.theme-yalda .sticky-category-nav .cat-btn:hover,
 html.theme-yalda .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-yalda .sticky-category-nav .cat-btn:not(.cat-btn-active):hover,
+html.theme-yalda .cat-btn.cat-btn-active,
+html.theme-yalda .cat-btn.cat-btn-active:hover,
+html.theme-nowruz .sticky-category-nav .cat-btn,
+html.theme-nowruz .sticky-category-nav .cat-btn:hover,
 html.theme-nowruz .sticky-category-nav .cat-btn:not(.cat-btn-active),
-html.theme-valentine .sticky-category-nav .cat-btn:not(.cat-btn-active) {
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
-  color: rgba(255, 255, 255, 0.74) !important;
+html.theme-nowruz .sticky-category-nav .cat-btn:not(.cat-btn-active):hover,
+html.theme-nowruz .cat-btn.cat-btn-active,
+html.theme-nowruz .cat-btn.cat-btn-active:hover,
+html.theme-valentine .sticky-category-nav .cat-btn,
+html.theme-valentine .sticky-category-nav .cat-btn:hover,
+html.theme-valentine .sticky-category-nav .cat-btn:not(.cat-btn-active),
+html.theme-valentine .sticky-category-nav .cat-btn:not(.cat-btn-active):hover,
+html.theme-valentine .cat-btn.cat-btn-active,
+html.theme-valentine .cat-btn.cat-btn-active:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 2px 2px !important;
+  border-radius: 0 !important;
+  outline: none;
+}
+
+.sticky-category-nav,
+html.theme-christmas .sticky-category-nav,
+html.theme-yalda .sticky-category-nav,
+html.theme-nowruz .sticky-category-nav,
+html.theme-valentine .sticky-category-nav {
+  transition: padding 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.65s ease, box-shadow 0.65s ease !important;
+}
+
+.sticky-category-nav .cat-bar-inner {
+  transition: gap 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-category-nav .cat-btn {
+  transition: gap 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.cat-icon-circle {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.09) 0%, rgba(26, 26, 32, 0.96) 72%);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.55s ease, background 0.45s ease !important;
+}
+
+.cat-svg-wrap {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.cat-label {
+  color: rgba(255, 255, 255, 0.74);
+  transition: font-size 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease !important;
+}
+
+.cat-btn:hover .cat-icon-circle {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.14) 0%, rgba(34, 34, 42, 0.98) 72%);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 16px -4px rgba(251, 191, 36, 0.28), 0 10px 20px -8px rgba(0, 0, 0, 0.85);
+  transform: translateY(-2px) scale(1.05);
+}
+
+.cat-btn:hover .cat-svg-wrap {
+  transform: scale(1.10);
+}
+
+.cat-btn:hover .cat-label {
+  color: #ffffff;
+}
+
+/* Active Circular Medallion — Normal Theme (Warm Gold/Ivory Rim) */
+.cat-btn.cat-btn-active .cat-icon-circle {
+  background: radial-gradient(circle at 32% 28%, rgba(251, 191, 36, 0.22) 0%, rgba(30, 24, 18, 0.96) 75%);
+  border: 2px solid rgba(251, 191, 36, 0.92);
+  box-shadow: 0 0 20px -3px rgba(245, 158, 11, 0.52), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+  transform: scale(1.06);
+}
+
+.cat-btn.cat-btn-active .cat-svg-wrap {
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+}
+
+.cat-btn.cat-btn-active .cat-label {
+  color: #ffffff;
+}
+
+/* Active Circular Medallion — Christmas (Evergreen Pine + Champagne Gold Ring) */
+html.theme-christmas .cat-btn.cat-btn-active .cat-icon-circle {
+  background: rgba(14, 42, 34, 0.95);
+  border: 2px solid rgba(217, 168, 78, 0.90);
+  box-shadow: 0 0 18px -3px rgba(217, 168, 78, 0.42), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* Active Circular Medallion — Yalda (Pomegranate Wine + Antique Gold Ring) */
+html.theme-yalda .cat-btn.cat-btn-active .cat-icon-circle {
+  background: rgba(62, 16, 27, 0.95);
+  border: 2px solid rgba(217, 155, 67, 0.92);
+  box-shadow: 0 0 18px -3px rgba(225, 29, 72, 0.42), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* Active Circular Medallion — Nowruz (Persian Turquoise + Spring Gold Ring) */
+html.theme-nowruz .cat-btn.cat-btn-active .cat-icon-circle {
+  background: rgba(11, 46, 52, 0.95);
+  border: 2px solid rgba(45, 212, 191, 0.85);
+  box-shadow: 0 0 18px -3px rgba(45, 212, 191, 0.40), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* Active Circular Medallion — Valentine (Velvet Plum + Rose-Gold Ring) */
+html.theme-valentine .cat-btn.cat-btn-active .cat-icon-circle {
+  background: rgba(52, 16, 48, 0.95);
+  border: 2px solid rgba(236, 114, 178, 0.88);
+  box-shadow: 0 0 18px -3px rgba(236, 72, 153, 0.42), 0 8px 18px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* =========================================================================
+   SMOOTH IN-PLACE SHRINKING STICKY CATEGORY BAR ON SCROLL (ZERO LAYOUT SNAP)
+   ========================================================================= */
+.sticky-category-nav.is-stuck,
+html.theme-christmas .sticky-category-nav.is-stuck,
+html.theme-yalda .sticky-category-nav.is-stuck,
+html.theme-nowruz .sticky-category-nav.is-stuck,
+html.theme-valentine .sticky-category-nav.is-stuck {
+  padding-top: 0.42rem !important;
+  padding-bottom: 0.42rem !important;
+  background: rgba(12, 12, 14, 0.94) !important;
+}
+
+.sticky-category-nav.is-stuck .cat-bar-inner {
+  gap: 0.85rem !important;
+}
+
+@media (min-width: 640px) {
+  .sticky-category-nav.is-stuck .cat-bar-inner {
+    gap: 1.35rem !important;
+  }
+}
+
+.sticky-category-nav.is-stuck .cat-btn {
+  gap: 0.22rem !important;
+}
+
+.sticky-category-nav.is-stuck .cat-icon-circle {
+  width: 30px !important;
+  height: 30px !important;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.7) !important;
+}
+
+.sticky-category-nav.is-stuck .cat-svg-wrap {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.sticky-category-nav.is-stuck .cat-label {
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+}
+
+.sticky-category-nav.is-stuck .cat-btn.cat-btn-active .cat-icon-circle {
+  transform: scale(1.06) !important;
 }
 
 /* Unified Matte Charcoal Background & Header Across All Seasonal Themes
@@ -2415,67 +2588,28 @@ html.theme-valentine .contact-nav {
   border-color: transparent !important;
 }
 
-/* Calm Elevated Gray Active Category Pill (Normal Theme) */
-.cat-btn.cat-btn-active {
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-}
-
-/* Christmas Luxury Deep Evergreen Pine + Champagne Gold Active Pill */
-html.theme-christmas .cat-btn.cat-btn-active {
-  background: rgba(14, 42, 34, 0.92) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(217, 168, 78, 0.58) !important;
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.14) !important;
-}
-
-/* Yalda Royal Deep Pomegranate-Wine + Antique Gold Active Pill */
-html.theme-yalda .cat-btn.cat-btn-active {
-  background: rgba(62, 16, 27, 0.92) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(217, 155, 67, 0.62) !important;
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.16) !important;
-}
-
-/* Nowruz Royal Persian Teal + Spring Gold Active Pill */
-html.theme-nowruz .cat-btn.cat-btn-active {
-  background: rgba(11, 46, 52, 0.92) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(217, 168, 78, 0.60) !important;
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.16) !important;
-}
-
-/* Valentine Midnight Velvet Plum + Rose-Gold Active Pill */
-html.theme-valentine .cat-btn.cat-btn-active {
-  background: rgba(52, 16, 48, 0.92) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(236, 114, 178, 0.58) !important;
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 207, 232, 0.16) !important;
-}
-
 /* =========================================================================
-   COMPACT FOOD-FORWARD HERO (REAL ATISH PIZZA + ZERO CATEGORY-BAR CUT)
+   COMPACT FOOD-FORWARD HERO (REAL ATISH PIZZA + SEAMLESS BAR TRANSITION)
    ========================================================================= */
 .atish-hero-media-wrap {
   -webkit-mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 66%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 7%, #000 88%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 88%, transparent 100%);
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 66%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 7%, #000 88%, transparent 100%);
   mask-composite: intersect;
 }
 
 .atish-hero-feathered-img {
-  filter: brightness(1.06) contrast(1.04) saturate(1.08);
+  filter: brightness(1.08) contrast(1.05) saturate(1.08);
 }
 
-/* Keep sticky category bar cleanly separated below hero (zero overlap cut) */
+/* Seamless transition into sticky circular category bar (zero abrupt dark seam) */
 .atish-seamless-hero + .sticky-category-nav {
-  margin-top: 0;
+  margin-top: -0.25rem;
+  border-top: none !important;
   position: sticky;
   z-index: 30;
 }
