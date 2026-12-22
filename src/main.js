@@ -3496,7 +3496,7 @@ function updateCardShapeUI(item, shapeId) {
       cardImg.dataset.thumb = nextThumb;
       cardImg.src = nextThumb;
       cardImg.className = cutout
-        ? 'studio-card-img w-[98%] h-[96%] object-contain group-hover:scale-[1.07] transition-transform duration-300'
+        ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07] transition-transform duration-300'
         : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105 transition-transform duration-300';
       const stageEl = cardImg.closest('[data-photo-container]');
       if (stageEl) {
@@ -4003,7 +4003,7 @@ function renderFoodCard(item, isTop = false) {
             alt="${item.title}" 
             ${loadingAttrs}
             decoding="async"
-            class="${isCutout ? 'studio-card-img w-[98%] h-[96%] object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} transition-transform duration-300"
+            class="${isCutout ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} transition-transform duration-300"
             onerror="if(this.src !== '${fullImgSrc}' && '${fullImgSrc}'){this.src='${fullImgSrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
           />
           <div style="display:none;" class="w-full h-full flex flex-col items-center justify-center rounded-[20px] bg-white/[0.03]">
