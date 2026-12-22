@@ -3431,6 +3431,7 @@ function formatBadgeHtml(text) {
 }
 
 const STUDIO_CUTOUT_MAP = {
+  // American Pizzas (all 9 — 7 rectangular + 2 heart)
   'Makhsos-American.webp': '/images/studio-Makhsos-American.webp',
   'Peperoni-American-Pizza.webp': '/images/test-studio-pepperoni-pizza.webp',
   'Chicken-American-Pizza.webp': '/images/studio-Chicken-American-Pizza.webp',
@@ -3439,7 +3440,40 @@ const STUDIO_CUTOUT_MAP = {
   'american-Sosis-mashroom.webp': '/images/studio-american-Sosis-mashroom.webp',
   'Mashroom-Pizza.webp': '/images/studio-Mashroom-Pizza.webp',
   'heart-normal.webp': '/images/studio-heart-normal.webp',
-  'heart-peperoni.webp': '/images/studio-heart-peperoni.webp'
+  'heart-peperoni.webp': '/images/studio-heart-peperoni.webp',
+  // Family Pizzas (all 4)
+  '4F-Family.webp': '/images/studio-4F-Family.webp',
+  'Chicken-family.webp': '/images/studio-Chicken-family.webp',
+  'Makhsos-Peperoni-Family.webp': '/images/studio-Makhsos-Peperoni-Family.webp',
+  'Vegtables-Family-Pizza.webp': '/images/studio-Vegtables-Family-Pizza.webp',
+  // Italian Pizzas (6 of 7 — Crunchy pending)
+  'Atish-Italian.webp': '/images/studio-Atish-Italian.webp',
+  'Peperoni-Italian.webp': '/images/studio-Peperoni-Italian.webp',
+  'Chicken-Italian.webp': '/images/studio-Chicken-Italian.webp',
+  'Steak-Italian-Pizza.webp': '/images/studio-Steak-Italian-Pizza.webp',
+  'Sosis-Mushroom-Italian.webp': '/images/studio-Sosis-Mushroom-Italian.webp',
+  'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp',
+  // Burgers (4 of 8)
+  'burger.webp': '/images/studio-burger.webp',
+  'cheese-burger.webp': '/images/studio-cheese-burger.webp',
+  'mashroom-burger.webp': '/images/studio-mashroom-burger.webp',
+  'Zinger.webp': '/images/studio-Zinger.webp',
+  // Sandwiches (5 of 6 — file.webp pending)
+  'Giril.webp': '/images/studio-Giril.webp',
+  'Hotdog.webp': '/images/studio-Hotdog.webp',
+  'Jambon-Meat.webp': '/images/studio-Jambon-Meat.webp',
+  'jambon-sandwhich.webp': '/images/studio-jambon-sandwhich.webp',
+  'RoastBeef.webp': '/images/studio-RoastBeef.webp',
+  // Sides & Salads (4 of 6)
+  'French-Fries.webp': '/images/studio-French-Fries.webp',
+  'Fries-Special.webp': '/images/studio-Fries-Special.webp',
+  'Garlic-Bread.webp': '/images/studio-Garlic-Bread.webp',
+  'Salad-Crispy.webp': '/images/studio-Salad-Crispy.webp',
+  // Drinks (4 of 5 — Water.webp pending)
+  'Big-Coke.webp': '/images/studio-Big-Coke.webp',
+  'Coke.webp': '/images/studio-Coke.webp',
+  'Dogh.webp': '/images/studio-Dogh.webp',
+  'HeyDay-Lemon.webp': '/images/studio-HeyDay-Lemon.webp'
 };
 
 function getCutoutSrc(rawPath) {
