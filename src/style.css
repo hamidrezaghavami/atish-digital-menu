@@ -19,6 +19,11 @@
     color: #f1f0f2;
     overflow-x: hidden;
   }
+
+  /* Eliminate iOS/mobile 300ms double-tap delay & swallowed rapid taps on all buttons/steppers */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+  }
 }
 
 /* Custom Scrollbar */
@@ -64,13 +69,10 @@
 
 /* 60FPS Hardware-Accelerated Food Cards (Zero GPU Fill-Rate Bottlenecks on Mobile) */
 .food-card {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 260px;
   background: #18181c !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  transform: translateZ(0);
 }
 
 /* Ember & Fire Glow Effects */
@@ -125,8 +127,10 @@
   background: radial-gradient(ellipse 68% 60% at 50% 50%, rgba(255, 226, 184, 0.14) 0%, rgba(249, 115, 22, 0.04) 45%, rgba(24, 24, 29, 0) 76%);
 }
 
-.studio-card-img {
-  filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+/* Zero per-card or modal alpha drop-shadow shaders (prevents mobile GPU blur repaints on +/- taps) */
+.studio-card-img,
+.studio-modal-stage .studio-card-img {
+  filter: none;
 }
 
 .studio-lazy-fade {
@@ -2292,9 +2296,23 @@ html.theme-valentine article[data-id="ap-2"] {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 14px rgba(249, 115, 22, 0.55));
   animation: atishFireWordmark 2.55s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
   will-change: transform, opacity;
+}
+
+/* Pause background seasonal particles while opening intro plays (zero GPU contention) */
+body.atish-intro-active .xmas-snow-layer,
+body.atish-intro-active .yalda-ambient-layer,
+body.atish-intro-active .nowruz-ambient-layer,
+body.atish-intro-active .valentine-ambient-layer {
+  visibility: hidden !important;
+}
+
+body.atish-intro-active .xmas-snowflake,
+body.atish-intro-active .yalda-seed,
+body.atish-intro-active .nowruz-petal,
+body.atish-intro-active .val-heart {
+  animation-play-state: paused !important;
 }
 
 @keyframes atishFireStageOut {
@@ -2315,10 +2333,10 @@ html.theme-valentine article[data-id="ap-2"] {
 }
 
 @keyframes atishFireWordmark {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); letter-spacing: 0.62em; }
-  30% { opacity: 0.96; transform: translate3d(0, 0, 0); letter-spacing: 0.48em; }
-  68% { opacity: 0.92; transform: translate3d(0, 0, 0); }
-  100% { opacity: 0; transform: translate3d(0, -10px, 0); }
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
+  30% { opacity: 0.96; transform: translate3d(0, 0, 0) scale(1); }
+  68% { opacity: 0.92; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -10px, 0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2349,24 +2367,85 @@ html.theme-valentine .sticky-category-nav::before {
   display: none !important;
 }
 
-/* Full-Width Flush Docked Category Strip (Zero Gap Under Header — Uber Eats / Apple Style) */
+/* Full-Width Flush Docked Category Strip — 100% GPU-Composited Zero-Reflow Shrink on Scroll */
 .sticky-category-nav,
 html.theme-christmas .sticky-category-nav,
 html.theme-yalda .sticky-category-nav,
 html.theme-nowruz .sticky-category-nav,
 html.theme-valentine .sticky-category-nav {
+  --cat-bar-h: 92px;
+  --cat-bar-slim-h: 58px;
+  --cat-bar-scale-y: 0.6304;
+  --cat-bar-shift-y: -17px;
   top: calc(var(--header-height, 60px) - 1px) !important;
+  height: var(--cat-bar-h) !important;
   margin-inline: -1rem !important;
-  padding: 0.55rem 1rem !important;
+  padding: 0 !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 0 !important;
-  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65) !important;
-  background: rgba(14, 14, 16, 0.90) !important;
-  backdrop-filter: blur(18px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+  pointer-events: none;
+  contain: layout style;
   -webkit-mask-image: none !important;
   mask-image: none !important;
+}
+
+.sticky-cat-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--cat-bar-h);
+  background: rgba(14, 14, 16, 0.96);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+  transform-origin: top center;
+  transform: scaleY(1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.sticky-cat-border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translate3d(0, var(--cat-bar-h), 0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.sticky-cat-track {
+  position: relative;
+  z-index: 1;
+  height: var(--cat-bar-h);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+  .sticky-cat-bg {
+    background: rgba(14, 14, 16, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@media (max-width: 767px) {
+  .contact-nav-pill {
+    background: rgba(34, 34, 40, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 @media (min-width: 640px) {
@@ -2375,8 +2454,11 @@ html.theme-valentine .sticky-category-nav {
   html.theme-yalda .sticky-category-nav,
   html.theme-nowruz .sticky-category-nav,
   html.theme-valentine .sticky-category-nav {
+    --cat-bar-h: 102px;
+    --cat-bar-slim-h: 64px;
+    --cat-bar-scale-y: 0.6275;
+    --cat-bar-shift-y: -19px;
     margin-inline: -1.5rem !important;
-    padding: 0.6rem 1.5rem !important;
   }
 }
 
@@ -2387,16 +2469,6 @@ html.theme-valentine .sticky-category-nav {
   html.theme-nowruz .sticky-category-nav,
   html.theme-valentine .sticky-category-nav {
     margin-inline: -2rem !important;
-    padding: 0.6rem 2rem !important;
-  }
-}
-
-/* Soft Horizontal Edge Fade Only on Mobile Scrollable Strip (Never Dim Desktop End Icons) */
-@media (max-width: 767px) {
-  .sticky-category-nav > div {
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
-    padding-inline: 0.25rem;
   }
 }
 
@@ -2441,20 +2513,12 @@ html.theme-valentine .cat-btn.cat-btn-active:hover {
   outline: none;
 }
 
-.sticky-category-nav,
-html.theme-christmas .sticky-category-nav,
-html.theme-yalda .sticky-category-nav,
-html.theme-nowruz .sticky-category-nav,
-html.theme-valentine .sticky-category-nav {
-  transition: padding 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.65s ease, box-shadow 0.65s ease !important;
-}
-
-.sticky-category-nav .cat-bar-inner {
-  transition: gap 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+/* Pure GPU-only transform transitions — zero width/height/padding/gap/font-size layout reflow! */
 .sticky-category-nav .cat-btn {
-  transition: gap 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transform-origin: center center;
+  transform: scale(1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
 }
 
 .cat-icon-circle {
@@ -2462,17 +2526,16 @@ html.theme-valentine .sticky-category-nav {
   border: 1.5px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
-  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.55s ease, background 0.45s ease !important;
+  transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .cat-svg-wrap {
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
-  transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .cat-label {
   color: rgba(255, 255, 255, 0.74);
-  transition: font-size 0.85s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease !important;
+  transition: color 0.25s ease !important;
 }
 
 .cat-btn:hover .cat-icon-circle {
@@ -2500,7 +2563,6 @@ html.theme-valentine .sticky-category-nav {
 
 .cat-btn.cat-btn-active .cat-svg-wrap {
   transform: scale(1.08);
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
 }
 
 .cat-btn.cat-btn-active .cat-label {
@@ -2536,50 +2598,35 @@ html.theme-valentine .cat-btn.cat-btn-active .cat-icon-circle {
 }
 
 /* =========================================================================
-   SMOOTH IN-PLACE SHRINKING STICKY CATEGORY BAR ON SCROLL (ZERO LAYOUT SNAP)
+   100% GPU-COMPOSITED SMOOTH SHRINK ON SCROLL (ZERO LAYOUT REFLOW / 60FPS!)
    ========================================================================= */
-.sticky-category-nav.is-stuck,
-html.theme-christmas .sticky-category-nav.is-stuck,
-html.theme-yalda .sticky-category-nav.is-stuck,
-html.theme-nowruz .sticky-category-nav.is-stuck,
-html.theme-valentine .sticky-category-nav.is-stuck {
-  padding-top: 0.42rem !important;
-  padding-bottom: 0.42rem !important;
-  background: rgba(12, 12, 14, 0.94) !important;
+.sticky-category-nav.is-stuck .sticky-cat-bg {
+  transform: scaleY(var(--cat-bar-scale-y));
 }
 
-.sticky-category-nav.is-stuck .cat-bar-inner {
-  gap: 0.85rem !important;
+.sticky-category-nav.is-stuck .sticky-cat-border {
+  transform: translate3d(0, var(--cat-bar-slim-h), 0);
 }
 
-@media (min-width: 640px) {
-  .sticky-category-nav.is-stuck .cat-bar-inner {
-    gap: 1.35rem !important;
-  }
+.sticky-category-nav.is-stuck .sticky-cat-track {
+  transform: translate3d(0, var(--cat-bar-shift-y), 0);
 }
 
 .sticky-category-nav.is-stuck .cat-btn {
-  gap: 0.22rem !important;
+  transform: scale(0.70) !important;
 }
 
-.sticky-category-nav.is-stuck .cat-icon-circle {
-  width: 30px !important;
-  height: 30px !important;
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.7) !important;
+.sticky-category-nav.is-stuck .cat-btn.cat-btn-active {
+  transform: scale(0.74) !important;
 }
 
-.sticky-category-nav.is-stuck .cat-svg-wrap {
-  width: 20px !important;
-  height: 20px !important;
-}
-
-.sticky-category-nav.is-stuck .cat-label {
-  font-size: 10px !important;
-  line-height: 1.15 !important;
-}
-
-.sticky-category-nav.is-stuck .cat-btn.cat-btn-active .cat-icon-circle {
-  transform: scale(1.06) !important;
+@media (min-width: 640px) {
+  .sticky-category-nav.is-stuck .cat-btn {
+    transform: scale(0.68) !important;
+  }
+  .sticky-category-nav.is-stuck .cat-btn.cat-btn-active {
+    transform: scale(0.72) !important;
+  }
 }
 
 /* Unified Matte Charcoal Background & Header Across All Seasonal Themes
@@ -2595,9 +2642,21 @@ html.theme-christmas .glass-header,
 html.theme-yalda .glass-header,
 html.theme-nowruz .glass-header,
 html.theme-valentine .glass-header {
-  background: rgba(14, 14, 16, 0.88) !important;
+  background: rgba(14, 14, 16, 0.90) !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: none !important;
+}
+
+@media (max-width: 767px) {
+  .glass-header,
+  html.theme-christmas .glass-header,
+  html.theme-yalda .glass-header,
+  html.theme-nowruz .glass-header,
+  html.theme-valentine .glass-header {
+    background: rgba(14, 14, 16, 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 html.theme-christmas .contact-nav,

@@ -75,9 +75,11 @@ function getTrayTotalPrice() {
 }
 
 // Save tray to storage
-function saveTray() {
-  localStorage.setItem('atish_order_tray', JSON.stringify(orderTray));
-  updateTrayUI();
+function saveTray(changedKey = null) {
+  try {
+    localStorage.setItem('atish_order_tray', JSON.stringify(orderTray));
+  } catch {}
+  updateTrayUI(changedKey);
 }
 
 // =========================================================================
@@ -1379,7 +1381,7 @@ function renderApp() {
             <button
               type="button"
               id="hero-info-btn"
-              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/90 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold backdrop-blur-md whitespace-nowrap transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
             >
               ${ICONS.location}
               <span>آدرس و پیک</span>
@@ -1388,7 +1390,7 @@ function renderApp() {
             <button
               type="button"
               id="pwa-banner-install-btn"
-              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/90 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold backdrop-blur-md whitespace-nowrap transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer"
               title="نصب اپلیکیشن منوی آتیش روی صفحه اصلی"
             >
               <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
@@ -1435,10 +1437,12 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Sticky Category Bar (Dark-Luxury Illustrated Food Icon Medallions) -->
-      <nav class="sticky sticky-category-nav z-30 bg-[#0c0c0e]/90 backdrop-blur-md -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-b border-white/[0.08] mb-6">
-        <div id="category-bar" class="w-full max-w-7xl mx-auto flex items-center gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto no-scrollbar -my-3 py-3">
-          <div class="cat-bar-inner flex items-center justify-center gap-3.5 sm:gap-5 lg:gap-6 mx-auto min-w-max py-1 px-2">
+      <!-- Sticky Category Bar (100% GPU-Composited Zero-Reflow Shrink on Scroll) -->
+      <nav class="sticky sticky-category-nav z-30 -mx-4 sm:-mx-6 lg:-mx-8 mb-5">
+        <div class="sticky-cat-bg" aria-hidden="true"></div>
+        <div class="sticky-cat-border" aria-hidden="true"></div>
+        <div id="category-bar" class="sticky-cat-track w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center overflow-x-auto no-scrollbar">
+          <div class="cat-bar-inner flex items-center justify-center gap-3.5 sm:gap-5 lg:gap-6 mx-auto min-w-max px-1">
           ${categories.map(cat => {
             const isActive = currentCategory === cat.id;
             const iconSvg = getCategoryIllustrationSvg(cat.id);
@@ -1448,7 +1452,7 @@ function renderApp() {
                 data-category="${cat.id}" 
                 class="cat-btn flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer ${isActive ? 'cat-btn-active' : ''}"
               >
-                <span class="cat-icon-circle relative w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-full flex items-center justify-center transition-all">
+                <span class="cat-icon-circle relative w-[52px] h-[52px] sm:w-[58px] sm:h-[58px] rounded-full flex items-center justify-center">
                   <span class="cat-svg-wrap w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] flex items-center justify-center">
                     ${iconSvg}
                   </span>
@@ -1485,7 +1489,7 @@ function renderApp() {
     </div>
 
     <!-- Dedicated Location, Map, Delivery Radar & Contact Endpoint Modal (#info) -->
-    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="info-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="w-full max-w-4xl bg-[#131317] border-t sm:border border-white/[0.12] rounded-t-3xl sm:rounded-3xl text-right shadow-2xl max-h-[86dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden">
         <!-- Pinned Header (Always Visible & Reachable on Any Phone Screen) -->
         <div class="flex-shrink-0 px-4 sm:px-6 pt-3 sm:pt-4 pb-3.5 border-b border-white/[0.08] bg-[#131317]/95">
@@ -1558,7 +1562,7 @@ function renderApp() {
     <!-- Floating Sticky Order Tray Bar (Matte Velvet Capsule — Matches New Dock) -->
     <div 
       id="floating-tray-bar" 
-      class="${trayCount > 0 ? '' : 'hidden'} fixed bottom-[86px] md:bottom-6 inset-x-4 md:inset-x-auto md:left-6 max-w-sm md:w-80 mx-auto z-40 bg-[#1e1e24]/95 backdrop-blur-xl border border-white/[0.07] text-white px-4 py-2.5 rounded-full shadow-[0_16px_36px_-8px_rgba(0,0,0,0.82)] flex items-center justify-between cursor-pointer hover:bg-[#25252d] transition"
+      class="${trayCount > 0 ? '' : 'hidden'} fixed bottom-[86px] md:bottom-6 inset-x-4 md:inset-x-auto md:left-6 max-w-sm md:w-80 mx-auto z-40 bg-[#1e1e24]/95 md:backdrop-blur-xl border border-white/[0.07] text-white px-4 py-2.5 rounded-full shadow-[0_16px_36px_-8px_rgba(0,0,0,0.82)] flex items-center justify-between cursor-pointer hover:bg-[#25252d] transition"
     >
       <div class="flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-full bg-white/[0.09] flex items-center justify-center text-amber-400 [&_svg]:w-4 [&_svg]:h-4">
@@ -1601,13 +1605,13 @@ function renderApp() {
     </div>
 
     <!-- Order Tray Drawer Modal -->
-    <div id="tray-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="tray-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div id="tray-modal-box" class="w-full max-w-md bg-[#18181d] rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-[0_32px_70px_-16px_rgba(0,0,0,0.92)] flex flex-col text-right select-none" style="-webkit-tap-highlight-color: transparent;">
       </div>
     </div>
 
     <!-- 3D Burger Anatomy Explorer Modal -->
-    <div id="anatomy-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="anatomy-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="w-full max-w-md bg-[#141417] border-t sm:border border-amber-500/30 rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl p-5 text-right">
         <div class="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
           <div class="flex items-center gap-2">
@@ -1664,7 +1668,7 @@ function renderApp() {
     </div>
 
     <!-- iOS PWA Install Guide Modal -->
-    <div id="ios-install-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="ios-install-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
       <div class="w-full max-w-md bg-[#18181c] border-t sm:border border-white/[0.12] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl text-right">
         <div class="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
           <div class="flex items-center gap-2.5">
@@ -1746,7 +1750,7 @@ function renderApp() {
     */ ''}
 
     <!-- Interactive 8-Slice Spin-the-Wheel Modal -->
-    <div id="spin-wheel-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+    <div id="spin-wheel-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
       <div class="w-full max-w-md bg-[#141418] border-t sm:border border-amber-400/35 rounded-t-3xl sm:rounded-3xl max-h-[94vh] overflow-y-auto shadow-2xl p-5 text-right">
         <!-- Modal Header -->
         <div class="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
@@ -1799,7 +1803,7 @@ function renderApp() {
   renderMenuItems();
 }
 
-function updateTrayUI() {
+function updateTrayUI(changedKey = null) {
   const count = getTrayTotalCount();
   
   const headerBadge = document.getElementById('header-tray-badge');
@@ -1835,7 +1839,7 @@ function updateTrayUI() {
     navBadge.classList.toggle('hidden', count === 0);
   }
 
-  menuData.items?.forEach(item => {
+  const syncCardCounter = (item) => {
     const c = getItemTrayCount(item);
     const singleAddBtn = document.getElementById(`card-add-single-${item.id}`);
     const stepperEl = document.getElementById(`card-stepper-${item.id}`);
@@ -1855,7 +1859,18 @@ function updateTrayUI() {
         singleAddBtn.classList.add('flex');
       }
     }
-  });
+  };
+
+  if (changedKey) {
+    const baseId = String(changedKey).split(':')[0];
+    const targetItem = menuData.items?.find(i => i.id === baseId);
+    if (targetItem) {
+      syncCardCounter(targetItem);
+      return;
+    }
+  }
+
+  menuData.items?.forEach(syncCardCounter);
 }
 
 function showToast(text) {
@@ -1940,10 +1955,22 @@ function setupEventListeners() {
     desktopClearBtn.addEventListener('click', () => clearAllSearch());
   }
 
+  const catBarEl = document.getElementById('category-bar');
   const catButtons = Array.from(document.querySelectorAll('.cat-btn'));
-  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 flex flex-col items-center gap-1.5 group cursor-pointer';
-  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 flex flex-col items-center gap-1.5 group cursor-pointer';
+  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer';
+  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer';
   let scrollSpyLockUntil = 0;
+
+  // Scroll ONLY the horizontal category bar (never uses scrollIntoView which fights iOS vertical scroll momentum!)
+  const centerCategoryPillHorizontally = (activeBtn) => {
+    if (!catBarEl || !activeBtn) return;
+    const barRect = catBarEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const delta = (btnRect.left + btnRect.width / 2) - (barRect.left + barRect.width / 2);
+    if (Math.abs(delta) > 12) {
+      catBarEl.scrollTo({ left: catBarEl.scrollLeft + delta, behavior: 'smooth' });
+    }
+  };
 
   const setActiveCategoryPill = (catId, { scrollPill = true } = {}) => {
     if (!catId || catId === currentCategory) return;
@@ -1955,19 +1982,28 @@ function setupEventListeners() {
       if (isMatch) activeBtn = b;
     }
     if (scrollPill && activeBtn) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      centerCategoryPillHorizontally(activeBtn);
     }
   };
 
   const stickyNavEl = document.querySelector('.sticky-category-nav');
   const heroSecEl = document.querySelector('.atish-seamless-hero');
+  const headerEl = document.querySelector('header.glass-header');
+  let cachedHeroH = heroSecEl ? heroSecEl.offsetHeight : 220;
+  let cachedHeaderH = headerEl ? headerEl.offsetHeight : 64;
+  let cachedSections = [];
   let isStickyCompact = false;
+
+  const refreshScrollMetrics = () => {
+    cachedHeroH = heroSecEl ? heroSecEl.offsetHeight : 220;
+    cachedHeaderH = headerEl ? headerEl.offsetHeight : 64;
+    cachedSections = Array.from(document.querySelectorAll('#menu-container > section[id^="sec-"]'));
+  };
+  window.addEventListener('resize', refreshScrollMetrics, { passive: true });
 
   const syncStickyCompactState = () => {
     if (!stickyNavEl) return;
-    const heroHeight = heroSecEl ? heroSecEl.offsetHeight : 220;
-    // Hysteresis prevents any layout-shift flicker right at the boundary
-    const enterY = Math.max(140, heroHeight + 8);
+    const enterY = Math.max(140, cachedHeroH + 8);
     const exitY = Math.max(60, enterY - 64);
     if (!isStickyCompact && window.scrollY >= enterY) {
       isStickyCompact = true;
@@ -1979,11 +2015,8 @@ function setupEventListeners() {
   };
 
   const getStickyStackOffset = () => {
-    const hdr = document.querySelector('header.glass-header');
-    // When scrolling to a section, the sticky nav is always in its slim compact state (~58px)
-    const hdrH = hdr ? hdr.getBoundingClientRect().height : 64;
     const compactNavH = 58;
-    return Math.round(hdrH + compactNavH + 12);
+    return Math.round(cachedHeaderH + compactNavH + 12);
   };
 
   catButtons.forEach(btn => {
@@ -2005,22 +2038,22 @@ function setupEventListeners() {
     });
   });
 
-  // Bidirectional Scroll-Spy + Adaptive Slim Sticky Category Bar
+  // Bidirectional Scroll-Spy + Adaptive Slim Sticky Category Bar (Zero per-scroll DOM queries)
   let scrollSpyTicking = false;
   const updateScrollSpy = () => {
     scrollSpyTicking = false;
     syncStickyCompactState();
     if (searchQuery || Date.now() < scrollSpyLockUntil) return;
-    const sections = document.querySelectorAll('#menu-container > section[id^="sec-"]');
-    if (!sections.length) return;
+    if (!cachedSections.length || !cachedSections[0].isConnected) refreshScrollMetrics();
+    if (!cachedSections.length) return;
 
     const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-    let activeId = sections[0].id.replace(/^sec-/, '');
+    let activeId = cachedSections[0].id.replace(/^sec-/, '');
     if (nearBottom) {
-      activeId = sections[sections.length - 1].id.replace(/^sec-/, '');
+      activeId = cachedSections[cachedSections.length - 1].id.replace(/^sec-/, '');
     } else {
       const triggerY = getStickyStackOffset() + 36;
-      for (const sec of sections) {
+      for (const sec of cachedSections) {
         if (sec.getBoundingClientRect().top <= triggerY) {
           activeId = sec.id.replace(/^sec-/, '');
         } else {
@@ -2031,6 +2064,7 @@ function setupEventListeners() {
     setActiveCategoryPill(activeId, { scrollPill: true });
   };
 
+  refreshScrollMetrics();
   syncStickyCompactState();
 
   window.addEventListener('scroll', () => {
@@ -2100,9 +2134,8 @@ function setupEventListeners() {
     }
   }, 30000);
 
-  // Intro Animation:
-  // - On Yalda Night (Dec 20-21): Center Pomegranate vibrates -> explodes -> ruby seeds splash -> vanishes!
-  // - Otherwise: Smooth GPU-only Crunchy Chicken Drop + Crumb Splash
+  // Defer opening intro until AFTER initial menu render & paint finish so frame 1 never stalls on mobile!
+  const startOpeningIntro = () => {
   const canPlayIntro =
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -2331,6 +2364,7 @@ function setupEventListeners() {
         <div class="atish-fire-wordmark" dir="ltr">ATISH</div>
       </div>
     `;
+    document.body.classList.add('atish-intro-active');
     document.body.appendChild(stage);
 
     const canvas = stage.querySelector('.atish-fire-canvas');
@@ -2341,6 +2375,7 @@ function setupEventListeners() {
       if (stopped) return;
       stopped = true;
       if (rafId) cancelAnimationFrame(rafId);
+      document.body.classList.remove('atish-intro-active');
       stage.remove();
     };
 
@@ -2349,14 +2384,14 @@ function setupEventListeners() {
       const vw = Math.max(320, window.innerWidth);
       const vh = Math.max(480, window.innerHeight);
       const isMobile = vw < 640;
-      // 1x DPR on mobile keeps canvas fill-rate ultra-light (~5x faster on iOS/Android)
-      const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      // 0.75x DPR on mobile cuts canvas fill-rate by ~44% with bilinear smoothing
+      const dpr = isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
 
-      // Compact thermal advection grid (bilinear-upscaled smoothly for authentic volumetric flames)
-      const FW = isMobile ? 88 : 136;
-      const FH = isMobile ? 96 : 108;
+      // Lean thermal advection grid on mobile (64x72 = 46% fewer pixels, equally smooth!)
+      const FW = isMobile ? 64 : 120;
+      const FH = isMobile ? 72 : 100;
       const fireBuf = new Uint8Array(FW * FH);
       const offCanvas = document.createElement('canvas');
       offCanvas.width = FW;
@@ -2365,7 +2400,13 @@ function setupEventListeners() {
       const imgData = offCtx.createImageData(FW, FH);
       const pixels32 = new Uint32Array(imgData.data.buffer);
 
-      // Precompute static per-column curves ONCE (eliminates ~15,000 Math.exp/pow calls per frame!)
+      // Precomputed random noise table (eliminates ~17,000 Math.random() calls per tick!)
+      const RND_MASK = 4095;
+      const rndTable = new Float32Array(RND_MASK + 1);
+      for (let i = 0; i <= RND_MASK; i++) rndTable[i] = Math.random();
+      let rndIdx = 0;
+
+      // Precompute static per-column curves ONCE
       const nxArr = new Float32Array(FW);
       const centerCrestArr = new Float32Array(FW);
       const centerBoostArr = new Float32Array(FW);
@@ -2411,7 +2452,7 @@ function setupEventListeners() {
       }
 
       // Incandescent rising sparks & ember streaks
-      const maxSparks = isMobile ? 42 : 68;
+      const maxSparks = isMobile ? 28 : 56;
       const sparks = [];
       const spawnSpark = (burst = false) => {
         const spread = burst ? 0.52 : 0.82;
@@ -2434,12 +2475,12 @@ function setupEventListeners() {
         });
       };
 
-      for (let i = 0; i < (isMobile ? 18 : 26); i++) spawnSpark(true);
+      for (let i = 0; i < (isMobile ? 14 : 24); i++) spawnSpark(true);
 
       let startTs = 0;
       let lastTs = 0;
       let simAcc = 0;
-      const SIM_STEP = 1 / 42; // Steady thermal propagation regardless of 60/120Hz screen
+      const SIM_STEP = isMobile ? (1 / 34) : (1 / 42);
 
       const stepFire = (tSec) => {
         let fuel = 0;
@@ -2464,14 +2505,13 @@ function setupEventListeners() {
           const wave2 = 0.5 + 0.5 * Math.sin(nx * 29.0 - tSec * 11.4);
           const wave3 = 0.5 + 0.5 * Math.sin(nx * 7.5 + tSec * 4.2);
           const tongue = 0.38 + 0.48 * centerCrestArr[x] + 0.22 * wave1 * wave3 + 0.14 * wave2;
-          const jitter = 0.80 + Math.random() * 0.28;
+          const jitter = 0.80 + rndTable[rndIdx++ & RND_MASK] * 0.28;
           const heat = Math.min(255, (255 * fuel * tongue * jitter * edgeFadeArr[x]) | 0);
           fireBuf[baseRow + x] = heat;
-          const h2 = (heat * (0.85 + Math.random() * 0.15)) | 0;
+          const h2 = (heat * (0.85 + rndTable[rndIdx++ & RND_MASK] * 0.15)) | 0;
           if (h2 > fireBuf[baseRow2 + x]) fireBuf[baseRow2 + x] = h2;
         }
 
-        // Propagate heat upward with turbulent convection curl & natural cooling
         const extraCool = tSec > 1.82 ? 2.6 : 0;
         const maxX = FW - 1;
         for (let y = 0; y < FH - 2; y++) {
@@ -2483,7 +2523,7 @@ function setupEventListeners() {
           const rowCurl = Math.sin(windPhase) * 1.1;
 
           for (let x = 0; x < FW; x++) {
-            const drift = (rowCurl + (Math.random() - 0.5) * 1.65) | 0;
+            const drift = (rowCurl + (rndTable[rndIdx++ & RND_MASK] - 0.5) * 1.65) | 0;
             let sx = x + drift;
             if (sx < 0) sx = 0;
             else if (sx > maxX) sx = maxX;
@@ -2497,11 +2537,12 @@ function setupEventListeners() {
               fireBuf[below1 + x]
             ) * 0.25;
 
-            const cool = (1.55 + Math.random() * 4.1 + heightCool) * centerBoostArr[x] + extraCool;
+            const cool = (1.55 + rndTable[rndIdx++ & RND_MASK] * 4.1 + heightCool) * centerBoostArr[x] + extraCool;
             const nextVal = sample - cool;
             fireBuf[rowOff + x] = nextVal > 0 ? nextVal : 0;
           }
         }
+        rndIdx = (rndIdx + 137) & RND_MASK;
       };
 
       const renderFrame = (now) => {
@@ -2520,8 +2561,9 @@ function setupEventListeners() {
         }
 
         simAcc += dt;
+        const maxSteps = isMobile ? 1 : 2;
         let steps = 0;
-        while (simAcc >= SIM_STEP && steps < 2) {
+        while (simAcc >= SIM_STEP && steps < maxSteps) {
           stepFire(tSec);
           simAcc -= SIM_STEP;
           steps++;
@@ -2533,13 +2575,13 @@ function setupEventListeners() {
         }
         offCtx.putImageData(imgData, 0, 0);
 
-        // Render smoothly scaled volumetric fire in a single GPU-friendly composite pass
+        // Single GPU-native source-over composite (zero expensive mobile 'screen' readback!)
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, vw, vh);
 
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'medium';
-        ctx.globalCompositeOperation = 'screen';
+        ctx.imageSmoothingQuality = 'low';
+        ctx.globalCompositeOperation = 'source-over';
         ctx.drawImage(offCanvas, -vw * 0.04, vh * 0.08, vw * 1.08, vh * 0.96);
 
         // Spawn continuous sparks while fuel is burning
@@ -2599,6 +2641,8 @@ function setupEventListeners() {
       cleanup();
     }, { once: true });
   }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(startOpeningIntro));
 
   trayModal?.addEventListener('click', (e) => {
     if (e.target === trayModal) {
@@ -3144,7 +3188,7 @@ function updateTrayModalInPlace(itemId) {
 function addItemToTray(itemId, qty = 1) {
   const delta = Math.max(1, Number(qty) || 1);
   orderTray[itemId] = (orderTray[itemId] || 0) + delta;
-  saveTray();
+  saveTray(itemId);
   const trayModal = document.getElementById('tray-modal');
   if (trayModal && !trayModal.classList.contains('hidden')) {
     if (!updateTrayModalInPlace(itemId)) {
@@ -3157,28 +3201,36 @@ function removeItemFromTray(itemId) {
   if (!orderTray[itemId]) return;
   orderTray[itemId] -= 1;
   const remaining = orderTray[itemId];
+  const trayModal = document.getElementById('tray-modal');
+  const isTrayOpen = trayModal && !trayModal.classList.contains('hidden');
   if (remaining <= 0) {
     delete orderTray[itemId];
-    saveTray();
-    renderTrayModal();
+    saveTray(itemId);
+    if (isTrayOpen) renderTrayModal();
     return;
   }
-  saveTray();
-  if (!updateTrayModalInPlace(itemId)) {
+  saveTray(itemId);
+  if (isTrayOpen && !updateTrayModalInPlace(itemId)) {
     renderTrayModal();
   }
 }
 
 function deleteItemFromTray(itemId) {
   delete orderTray[itemId];
-  saveTray();
-  renderTrayModal();
+  saveTray(itemId);
+  const trayModal = document.getElementById('tray-modal');
+  if (trayModal && !trayModal.classList.contains('hidden')) {
+    renderTrayModal();
+  }
 }
 
 function clearTray() {
   orderTray = {};
   saveTray();
-  renderTrayModal();
+  const trayModal = document.getElementById('tray-modal');
+  if (trayModal && !trayModal.classList.contains('hidden')) {
+    renderTrayModal();
+  }
 }
 
 function getOrderSummaryText() {
@@ -3665,7 +3717,7 @@ function openItemModal(item) {
           <!-- Total Price (Right in RTL) -->
           <div class="flex flex-col text-right">
             <span class="text-[11px] text-zinc-400 font-medium mb-0.5">جمع کل</span>
-            <span id="modal-live-total" class="text-xl sm:text-2xl font-black text-white tracking-tight whitespace-nowrap">
+            <span id="modal-live-total" class="text-xl sm:text-2xl font-black text-white tracking-tight whitespace-nowrap tabular-nums">
               ${currentPrice ? formatPrice(currentPrice) : '-'}
             </span>
           </div>
@@ -3676,18 +3728,18 @@ function openItemModal(item) {
               type="button"
               id="modal-qty-plus"
               aria-label="افزایش تعداد"
-              class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white flex items-center justify-center transition cursor-pointer [&_svg]:w-4 [&_svg]:h-4"
+              class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white flex items-center justify-center transition-transform duration-75 touch-manipulation select-none cursor-pointer [&_svg]:w-4 [&_svg]:h-4 [&_svg]:pointer-events-none"
             >
               ${ICONS.plus}
             </button>
-            <span id="modal-qty-val" class="min-w-[20px] text-center text-base font-black text-white">
+            <span id="modal-qty-val" class="min-w-[20px] text-center text-base font-black text-white tabular-nums select-none">
               ${toPersianDigits(1)}
             </span>
             <button
               type="button"
               id="modal-qty-minus"
               aria-label="کاهش تعداد"
-              class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 [&_svg]:w-4 [&_svg]:h-4"
+              class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white flex items-center justify-center transition-transform duration-75 touch-manipulation select-none cursor-pointer disabled:opacity-35 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:pointer-events-none"
               disabled
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -3736,12 +3788,18 @@ function openItemModal(item) {
     }
   });
 
-  // Pre-warm unique other shape images only once so switching is 0ms instant
+  // Pre-warm unique other shape studio cutouts (and decode async) so switching shapes is 0ms instant!
   if (hasShapes) {
-    const uniqueThumbs = new Set(item.shapes.map(s => getThumbSrc(s.image)).filter(src => src && src !== thumbSrc));
-    uniqueThumbs.forEach(src => {
+    const uniqueCutouts = new Set(
+      item.shapes
+        .map(s => getCutoutSrc(s.image) || getThumbSrc(s.image))
+        .filter(src => src && src !== thumbSrc)
+    );
+    uniqueCutouts.forEach(src => {
       const pre = new Image();
+      pre.decoding = 'async';
       pre.src = src;
+      pre.decode?.().catch(() => {});
     });
   }
 
@@ -3978,7 +4036,7 @@ function renderFoodCard(item, isTop = false) {
   return `
     <article 
       data-id="${item.id}" 
-      class="food-card studio-modern-card rounded-[24px] ${isCutout ? 'overflow-visible' : 'overflow-hidden'} flex flex-col group transition-all duration-300 hover:-translate-y-1 cursor-pointer text-right"
+      class="food-card studio-modern-card rounded-[24px] ${isCutout ? 'overflow-visible' : 'overflow-hidden'} flex flex-col group transition-transform duration-300 hover:-translate-y-1 cursor-pointer text-right"
     >
       <!-- Dedicated Unboxed Top Badge Row Above Dish (RTL-Aligned, Zero Overlap) -->
       <div class="flex items-center justify-between gap-2 px-2.5 mb-1 min-h-[20px] select-none pointer-events-none">
@@ -4143,6 +4201,18 @@ function attachCardEvents() {
         cardStartX = e.changedTouches[0].screenX;
         cardStartY = e.changedTouches[0].screenY;
         isCardSwiped = false;
+        // Pre-warm alternate shape cutouts on first touch so card swipe is instant
+        if (!photoEl.dataset.prewarmed) {
+          photoEl.dataset.prewarmed = '1';
+          item.shapes.forEach(s => {
+            const nextSrc = getCutoutSrc(s.image) || getThumbSrc(s.image);
+            if (nextSrc) {
+              const pre = new Image();
+              pre.decoding = 'async';
+              pre.src = nextSrc;
+            }
+          });
+        }
       }, { passive: true });
 
       photoEl?.addEventListener('touchend', (e) => {
