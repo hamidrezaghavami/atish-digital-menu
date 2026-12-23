@@ -241,9 +241,24 @@ const chart7Days = document.getElementById('chart-7days');
 const chartHours = document.getElementById('chart-hours');
 const chartTopItems = document.getElementById('chart-top-items');
 
+const bentoTodayCount = document.getElementById('bento-today-count');
+const bentoTotalDelta = document.getElementById('bento-total-delta');
+const bentoRemainingCount = document.getElementById('bento-remaining-count');
+const bentoIssuedCaption = document.getElementById('bento-issued-caption');
+const bentoDonutCenter = document.getElementById('bento-donut-center');
+const bentoDonutSub = document.getElementById('bento-donut-sub');
+const donutArcsGroup = document.getElementById('donut-arcs-group');
+const bentoQuotaBars = document.getElementById('bento-quota-bars');
+const overviewPageTitle = document.getElementById('overview-page-title');
+const overviewPrimaryCta = document.getElementById('overview-primary-cta');
+const overviewCtaLabel = document.getElementById('overview-cta-label');
+
 let activePendingCode = null;
 let deferredInstallPrompt = null;
 let lastWheelEnabled = false;
+let currentActiveTab = 'discounts';
+let donutDisplayMode = 'count';
+let lastDashboardSummary = null;
 
 // =========================================================
 // PWA WINDOWS DESKTOP APP INSTALL HANDLER
@@ -303,7 +318,16 @@ function applyDemoIndicators() {
   resetDemoBtn.hidden = false;
 }
 
+const TAB_TITLES = {
+  discounts: 'نمای کلی صندوق آتیش',
+  accounting: 'ارسال فاکتور خرید',
+  orders: 'سفارش‌های آنلاین',
+  menu: 'مدیریت موجودی منو',
+  sales: 'گزارش فروش و تراکنش‌ها',
+};
+
 function switchTab(tabName) {
+  currentActiveTab = tabName;
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     const active = btn.dataset.tab === tabName;
     btn.classList.toggle('is-active', active);
@@ -315,22 +339,114 @@ function switchTab(tabName) {
     if (panel) panel.hidden = name !== tabName;
   });
 
-  if (tabName === 'discounts') {
-    codeInput.focus();
+  if (overviewPageTitle) {
+    overviewPageTitle.textContent = TAB_TITLES[tabName] || 'نمای کلی صندوق آتیش';
   }
+  if (overviewCtaLabel) {
+    overviewCtaLabel.textContent = tabName === 'accounting' ? 'بررسی کد تخفیف' : 'ارسال فاکتور جدید';
+  }
+
+  if (tabName === 'discounts') {
+    codeInput.focus({ preventScroll: true });
+  }
+}
+
+const QUOTA_TIERS = [
+  { pct: 5, label: 'تخفیف ۵٪', color: '#22c55e' },
+  { pct: 10, label: 'تخفیف ۱۰٪', color: '#3b82f6' },
+  { pct: 20, label: 'تخفیف ۲۰٪', color: '#f59e0b' },
+  { pct: 30, label: 'تخفیف ۳۰٪', color: '#ec4899' },
+];
+
+function renderBentoQuotaDonut(summary) {
+  if (!summary || !donutArcsGroup || !bentoQuotaBars) return;
+  const rows = QUOTA_TIERS.map((tier) => {
+    const cap = summary.caps?.[tier.pct] || summary.caps?.[String(tier.pct)] || { max: 0, issued: 0 };
+    const max = Math.max(0, Number(cap.max) || 0);
+    const issued = Math.max(0, Number(cap.issued) || 0);
+    const remaining = Math.max(0, max - issued);
+    return { ...tier, max, issued, remaining };
+  });
+
+  const totalMax = rows.reduce((s, r) => s + r.max, 0);
+  const totalIssued = rows.reduce((s, r) => s + r.issued, 0);
+  const totalRemaining = rows.reduce((s, r) => s + r.remaining, 0);
+
+  if (bentoRemainingCount) bentoRemainingCount.textContent = toPersianDigits(totalRemaining);
+  if (bentoIssuedCaption) {
+    bentoIssuedCaption.textContent = `${toPersianDigits(totalIssued)} صادرشده از ${toPersianDigits(totalMax)} سهمیه`;
+  }
+
+  if (bentoDonutCenter && bentoDonutSub) {
+    if (donutDisplayMode === 'pct') {
+      const remPct = totalMax > 0 ? Math.round((totalRemaining / totalMax) * 100) : 0;
+      bentoDonutCenter.textContent = `${toPersianDigits(remPct)}٪`;
+      bentoDonutSub.textContent = 'ظرفیت باقی‌مانده';
+    } else {
+      bentoDonutCenter.textContent = toPersianDigits(totalRemaining);
+      bentoDonutSub.textContent = 'جایزه باقی‌مانده';
+    }
+  }
+
+  // Multi-arc SVG donut ring with clean gaps (Cognify center visual)
+  const r = 68;
+  const C = 2 * Math.PI * r;
+  const baseTotal = Math.max(1, totalRemaining > 0 ? totalRemaining : totalMax);
+  const gapPx = 8;
+  let offset = 0;
+
+  donutArcsGroup.innerHTML = rows
+    .map((row) => {
+      const val = totalRemaining > 0 ? row.remaining : row.max;
+      if (val <= 0) return '';
+      const rawLen = (val / baseTotal) * C;
+      const segLen = Math.max(4, rawLen - gapPx);
+      const svg = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${row.color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${segLen.toFixed(1)} ${(C - segLen).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" />`;
+      offset += rawLen;
+      return svg;
+    })
+    .join('');
+
+  bentoQuotaBars.innerHTML = rows
+    .map((row) => {
+      const fillPct = row.max > 0 ? Math.min(100, Math.round((row.remaining / row.max) * 100)) : 0;
+      const rightText =
+        donutDisplayMode === 'pct'
+          ? `<strong>${toPersianDigits(fillPct)}٪</strong>`
+          : `<strong>${toPersianDigits(row.remaining)}</strong> / ${toPersianDigits(row.max)}`;
+      return `
+        <div class="quota-bar-item">
+          <div class="quota-bar-meta">
+            <span class="quota-bar-label">
+              <span class="quota-dot" style="background:${row.color}"></span>
+              <span>${row.label}</span>
+            </span>
+            <span class="quota-bar-val">${rightText}</span>
+          </div>
+          <div class="quota-track">
+            <div class="quota-fill" style="width:${fillPct}%; background:${row.color}"></div>
+          </div>
+        </div>`;
+    })
+    .join('');
 }
 
 async function refreshDashboardData() {
   const summary = await getDashboardSummary();
+  lastDashboardSummary = summary;
 
   lastWheelEnabled = Boolean(summary.settings.wheelEnabled);
   wheelLivePill.textContent = lastWheelEnabled
-    ? 'گردونه فعال است'
-    : 'گردونه فعلاً خاموش است';
+    ? 'گردونه فعال'
+    : 'گردونه خاموش';
   wheelLivePill.className = `wheel-pill ${
     lastWheelEnabled ? 'wheel-pill--on' : 'wheel-pill--off'
   }`;
   updateNetworkStatus();
+
+  if (bentoTodayCount) bentoTodayCount.textContent = toPersianDigits(summary.todayCount);
+  if (bentoTotalDelta) bentoTotalDelta.textContent = `کل: ${toPersianDigits(summary.totalCount)}`;
+  renderBentoQuotaDonut(summary);
 
   todayCountPill.textContent = `${toPersianDigits(summary.todayCount)} مورد`;
   if (!summary.recentLog.length) {
@@ -516,7 +632,7 @@ async function showApp() {
   appShell.hidden = false;
   switchTab('discounts');
   await refreshDashboardData();
-  codeInput.focus();
+  codeInput.focus({ preventScroll: true });
 }
 
 function showAuth() {
@@ -672,6 +788,51 @@ document.querySelectorAll('[data-tab]').forEach((btn) => {
 
 document.querySelectorAll('.back-to-discounts-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchTab('discounts'));
+});
+
+overviewPrimaryCta?.addEventListener('click', () => {
+  switchTab(currentActiveTab === 'accounting' ? 'discounts' : 'accounting');
+});
+
+document.getElementById('kpi-focus-code-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  codeInput?.focus();
+});
+
+document.getElementById('kpi-open-owner-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  openOwnerModal();
+});
+
+document.getElementById('kpi-open-acc-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  switchTab('accounting');
+});
+
+document.getElementById('kpi-quick-add-invoice')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  switchTab('accounting');
+});
+
+// Make compact mobile KPI bento tiles directly tappable too
+document.getElementById('kpi-focus-code-btn')?.closest('.bento-kpi-card')?.addEventListener('click', () => {
+  codeInput?.focus();
+});
+document.getElementById('kpi-open-owner-btn')?.closest('.bento-kpi-card')?.addEventListener('click', () => {
+  openOwnerModal();
+});
+document.getElementById('kpi-open-acc-btn')?.closest('.bento-kpi-card')?.addEventListener('click', () => {
+  switchTab('accounting');
+});
+
+document.querySelectorAll('[data-donut-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    donutDisplayMode = btn.dataset.donutMode === 'pct' ? 'pct' : 'count';
+    document.querySelectorAll('[data-donut-mode]').forEach((b) =>
+      b.classList.toggle('is-active', b === btn)
+    );
+    if (lastDashboardSummary) renderBentoQuotaDonut(lastDashboardSummary);
+  });
 });
 
 function openOwnerModal() {

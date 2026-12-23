@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صندوق آتیش</title>
+  <title>صندوق آتیش | داشبورد مدیریت</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#0c0c0f" />
+  <meta name="theme-color" content="#0e0e10" />
   <meta name="color-scheme" content="dark" />
 
   <link rel="manifest" href="/manifest.json" />
@@ -17,24 +17,24 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <meta name="referrer" content="no-referrer" />
-  <link rel="stylesheet" href="/src/styles.css?v=12" />
+  <link rel="stylesheet" href="/src/styles.css?v=13" />
 </head>
 <body>
   <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
 
   <!-- =========================================================
-       VIEW 1: FIRST-TIME DEVICE ACTIVATION (PIN ONCE)
+       VIEW 1: FIRST-TIME DEVICE ACTIVATION (BORDERLESS STUDIO AUTH)
        ========================================================= -->
   <main id="auth-screen" class="auth-screen" hidden>
     <section class="auth-card" aria-labelledby="auth-heading">
       <div class="auth-logo-wrap">
-        <img src="/icons/logo.webp" alt="لوگوی آتیش" class="auth-logo" width="68" height="68" />
+        <img src="/icons/logo.webp" alt="لوگوی آتیش" class="auth-logo" width="64" height="64" />
       </div>
       <h1 id="auth-heading" class="auth-title">فعال‌سازی صندوق آتیش</h1>
-      <p class="auth-subtitle">فقط یک‌بار رمز صندوق را وارد کنید — پس از ورود، این کامپیوتر همیشه متصل می‌ماند.</p>
+      <p class="auth-subtitle">فقط یک‌بار رمز صندوق را وارد کنید — پس از ورود، این دستگاه همیشه متصل می‌ماند.</p>
 
       <div id="demo-auth-pill" class="demo-pill" hidden>
-        حالت پیش‌نمایش لوکال · رمز دمو صندوق: <strong dir="ltr">1234</strong>
+        پیش‌نمایش لوکال · رمز دمو صندوق: <strong dir="ltr">1234</strong>
       </div>
 
       <form id="auth-form" class="auth-form" novalidate>
@@ -57,7 +57,7 @@
             class="pin-input"
           />
           <div id="cashier-pin-error" class="error-msg">
-            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز معتبر وارد کنید (حداقل ۴ رقم).
+            لطفاً رمز معتبر وارد کنید (حداقل ۴ رقم).
           </div>
         </div>
 
@@ -68,140 +68,202 @@
         </button>
       </form>
 
-      <p class="auth-foot">staff.pizzaatish.ir · پنل اختصاصی فروش و صندوق</p>
+      <p class="auth-foot">staff.pizzaatish.ir · پنل اختصاصی صندوق آتیش</p>
     </section>
   </main>
 
   <!-- =========================================================
-       VIEW 2: FULL E-COMMERCE POS SHELL (ONLY DISCOUNTS ACTIVE)
+       VIEW 2: DARK-LUXURY BORDERLESS STUDIO BENTO DASHBOARD
        ========================================================= -->
-  <div id="app-shell" class="pos-layout" hidden>
-    <!-- Right Sidebar (Desktop Windows POS) -->
-    <aside class="sidebar" aria-label="منوی پنل فروش و صندوق">
-      <button type="button" id="brand-home-btn" class="sidebar-brand" aria-label="بازگشت به صفحه اصلی صندوق">
-        <img src="/icons/logo.webp" alt="آتیش" class="brand-logo" width="42" height="42" />
-        <div class="brand-text">
-          <span class="brand-name">صندوق آتیش</span>
-          <span class="status-line">
-            <span id="sidebar-status-dot" class="status-dot" aria-hidden="true"></span>
-            <span id="sidebar-status-text">صندوق آنلاین</span>
-          </span>
-        </div>
-      </button>
+  <div id="app-shell" class="studio-shell" hidden>
+    <!-- Floating 3-Zone Top Pill Header (Brand · Centered Capsule Tabs · Utility Discs) -->
+    <header class="studio-topbar">
+      <div class="studio-topbar-inner">
+        <!-- Right Zone (RTL): Brand Pill -->
+        <button type="button" id="brand-home-btn" class="brand-pill" aria-label="بازگشت به صفحه اصلی صندوق">
+          <img src="/icons/logo.webp" alt="آتیش" class="brand-logo" width="32" height="32" />
+          <span class="brand-name">آتیش</span>
+          <span id="sidebar-status-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="sidebar-status-text" class="visually-hidden">صندوق آنلاین</span>
+        </button>
 
-      <div class="sidebar-group-label">بخش‌های فعال</div>
-      <nav class="sidebar-nav" aria-label="بخش‌های پنل">
-        <button type="button" class="side-nav-item is-active" data-tab="discounts" aria-current="page">
-          <span class="side-nav-main">
-            <span class="side-nav-icon" aria-hidden="true">🎟️</span>
+        <!-- Hidden mobile brand hook for compatibility -->
+        <button type="button" id="mobile-brand-home-btn" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
+
+        <!-- Center Zone: Floating Capsule Navigation Pills -->
+        <nav class="top-nav-pills" aria-label="بخش‌های پنل">
+          <button type="button" class="nav-pill is-active" data-tab="discounts" aria-current="page">
             <span>کد تخفیف</span>
-          </span>
-          <span class="state-pill state-pill--active">فعال</span>
-        </button>
-
-        <button type="button" class="side-nav-item" data-tab="accounting">
-          <span class="side-nav-main">
-            <span class="side-nav-icon" aria-hidden="true">🧾</span>
-            <span>ارسال فاکتور</span>
-          </span>
-          <span class="state-pill state-pill--active">فعال</span>
-        </button>
-
-        <div class="sidebar-group-label sidebar-group-label--spaced">فروش آنلاین (فعلاً خاموش)</div>
-
-        <button type="button" class="side-nav-item is-locked" data-tab="orders">
-          <span class="side-nav-main">
-            <span class="side-nav-icon" aria-hidden="true">🛵</span>
-            <span>سفارش آنلاین</span>
-          </span>
-          <span class="state-pill state-pill--off" data-ecom-badge>🔒 خاموش</span>
-        </button>
-
-        <button type="button" class="side-nav-item is-locked" data-tab="menu">
-          <span class="side-nav-main">
-            <span class="side-nav-icon" aria-hidden="true">🍽️</span>
-            <span>مدیریت منو</span>
-          </span>
-          <span class="state-pill state-pill--off" data-ecom-badge>🔒 خاموش</span>
-        </button>
-
-        <button type="button" class="side-nav-item is-locked" data-tab="sales">
-          <span class="side-nav-main">
-            <span class="side-nav-icon" aria-hidden="true">💳</span>
-            <span>گزارش فروش</span>
-          </span>
-          <span class="state-pill state-pill--off" data-ecom-badge>🔒 خاموش</span>
-        </button>
-      </nav>
-
-      <!-- Bottom Sidebar Utilities: Install as Windows App + Owner Settings -->
-      <div class="sidebar-footer">
-        <button type="button" id="install-pwa-btn" class="install-card-btn">
-          <span class="install-icon" aria-hidden="true">💻</span>
-          <span class="install-copy">
-            <strong>نصب روی کامپیوتر</strong>
-            <span>ذخیره به‌صورت اپ ویندوز</span>
-          </span>
-        </button>
-        <div id="installed-badge" class="installed-pill" hidden>
-          ✅ نصب‌شده به‌صورت اپ دسکتاپ
-        </div>
-
-        <button type="button" id="open-owner-btn" class="owner-foot-btn">
-          <span aria-hidden="true">🔒</span>
-          <span>تنظیمات مدیریت</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main Column -->
-    <div class="main-column">
-      <!-- Slim Top Status Bar -->
-      <header class="topbar">
-        <div class="topbar-inner">
-          <button type="button" id="mobile-brand-home-btn" class="mobile-brand-btn mobile-only" aria-label="صفحه اصلی صندوق">
-            <img src="/icons/logo.webp" alt="آتیش" width="32" height="32" />
-            <span>صندوق آتیش</span>
           </button>
 
-          <div class="topbar-mode-note">
-            <span id="top-mode-dot" class="mode-dot" aria-hidden="true"></span>
-            <span id="mode-banner-text">
-              وضعیت سیستم: <strong>فقط بخش «کد تخفیف» فعال است</strong> · فروش آنلاین خاموش
-            </span>
+          <button type="button" class="nav-pill" data-tab="accounting">
+            <span>ارسال فاکتور</span>
+          </button>
+
+          <button type="button" class="nav-pill is-locked" data-tab="orders">
+            <span>سفارش آنلاین</span>
+            <svg class="nav-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+
+          <button type="button" class="nav-pill is-locked" data-tab="menu">
+            <span>مدیریت منو</span>
+            <svg class="nav-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+
+          <button type="button" class="nav-pill is-locked" data-tab="sales">
+            <span>گزارش فروش</span>
+            <svg class="nav-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </nav>
+
+        <!-- Left Zone (RTL): Circular Matte Utility Discs -->
+        <div class="topbar-utilities">
+          <span id="demo-badge" class="demo-badge" hidden>دمو</span>
+
+          <div id="installed-badge" class="utility-disc utility-disc--emerald" title="نصب‌شده به‌صورت اپ" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
           </div>
 
-          <div class="topbar-actions">
-            <span id="demo-badge" class="demo-badge" hidden>دمو</span>
-            <button type="button" id="install-pwa-top-btn" class="btn-install-mini mobile-only" aria-label="نصب اپ">
-              <span aria-hidden="true">⬇️</span>
-              <span>نصب اپ</span>
-            </button>
+          <button type="button" id="install-pwa-btn" class="utility-disc" title="نصب روی کامپیوتر" aria-label="نصب روی کامپیوتر">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </button>
+
+          <button type="button" id="install-pwa-top-btn" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
+
+          <button type="button" id="open-owner-btn" class="utility-disc utility-disc--owner" title="پنل مدیریت آتیش" aria-label="تنظیمات مدیریت">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Studio Bento Container -->
+    <main class="workspace">
+      <!-- Editorial Overview Row (Title + Live Mode Note on Right · Primary Action Pill on Left) -->
+      <div class="overview-head">
+        <div class="overview-title-block">
+          <h1 id="overview-page-title" class="overview-title">نمای کلی صندوق آتیش</h1>
+          <div class="overview-status-line">
+            <span id="top-mode-dot" class="mode-dot" aria-hidden="true"></span>
+            <span id="mode-banner-text">وضعیت سیستم: <strong>بخش کد تخفیف و ارسال فاکتور فعال است</strong> · فروش آنلاین خاموش</span>
           </div>
         </div>
-      </header>
 
-      <!-- Workspace Content -->
-      <main class="workspace">
-        <!-- =================================================
-             TAB 1: DISCOUNTS (ACTIVE CASHIER WORKSPACE)
-             ================================================= -->
-        <section id="tab-discounts" class="tab-panel">
-          <div class="verify-card">
-            <div class="verify-head">
-              <div>
-                <h1 class="verify-title">بررسی و ثبت کد تخفیف مشتری</h1>
-                <p class="verify-sub">کد تخفیف مشتری را وارد کنید تا اعتبار و درصد آن فوری نمایش داده شود.</p>
+        <button type="button" id="overview-primary-cta" class="cta-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="overview-cta-label">ارسال فاکتور جدید</span>
+        </button>
+      </div>
+
+      <!-- =================================================
+           TAB 1: DISCOUNTS OVERVIEW (2x3 BENTO DASHBOARD)
+           ================================================= -->
+      <section id="tab-discounts" class="tab-panel">
+        <!-- TOP BENTO ROW: 3 Borderless Studio KPI Cards -->
+        <div class="bento-kpi-row">
+          <!-- KPI 1: Today's Redeemed Discounts -->
+          <article class="bento-card bento-kpi-card">
+            <div class="bento-card-top">
+              <div class="bento-id-group">
+                <span class="bento-icon-ring bento-icon-ring--emerald" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                </span>
+                <div class="bento-card-titles">
+                  <span class="bento-kicker">کدهای ثبت‌شده</span>
+                  <span class="bento-subkicker">امروز در صندوق</span>
+                </div>
               </div>
-              <span id="wheel-live-pill" class="wheel-pill wheel-pill--on">گردونه فعال است</span>
+              <button type="button" class="bento-arrow-disc" id="kpi-focus-code-btn" title="بررسی کد جدید" aria-label="بررسی کد جدید">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </button>
+            </div>
+
+            <div class="bento-metric-row">
+              <strong id="bento-today-count" class="bento-big-num">۰</strong>
+              <span id="bento-total-delta" class="bento-delta bento-delta--emerald">کل: ۰</span>
+            </div>
+
+            <div class="bento-card-foot">
+              <span class="bento-foot-note">تخفیف‌های تاییدشده مشتری</span>
+              <span class="bento-chip">امروز</span>
+            </div>
+          </article>
+
+          <!-- KPI 2: Wheel Remaining Quota -->
+          <article class="bento-card bento-kpi-card">
+            <div class="bento-card-top">
+              <div class="bento-id-group">
+                <span class="bento-icon-ring bento-icon-ring--sky" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg>
+                </span>
+                <div class="bento-card-titles">
+                  <span class="bento-kicker">سهمیه باقی‌مانده</span>
+                  <span class="bento-subkicker">گردونه شانس</span>
+                </div>
+              </div>
+              <button type="button" class="bento-arrow-disc" id="kpi-open-owner-btn" title="مدیریت سهمیه جوایز" aria-label="مدیریت سهمیه جوایز">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </button>
+            </div>
+
+            <div class="bento-metric-row">
+              <strong id="bento-remaining-count" class="bento-big-num">۰</strong>
+              <span id="wheel-live-pill" class="wheel-pill wheel-pill--on">گردونه فعال</span>
+            </div>
+
+            <div class="bento-card-foot">
+              <span id="bento-issued-caption" class="bento-foot-note">صادرشده تا این لحظه</span>
+              <span class="bento-chip">سهمیه کل</span>
+            </div>
+          </article>
+
+          <!-- KPI 3: Invoices Sent Today -->
+          <article class="bento-card bento-kpi-card">
+            <div class="bento-card-top">
+              <div class="bento-id-group">
+                <span class="bento-icon-ring bento-icon-ring--rose" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+                </span>
+                <div class="bento-card-titles">
+                  <span class="bento-kicker">فاکتورهای خرید</span>
+                  <span class="bento-subkicker">ارسالی امروز</span>
+                </div>
+              </div>
+              <button type="button" class="bento-arrow-disc" id="kpi-open-acc-btn" title="رفتن به ارسال فاکتور" aria-label="رفتن به ارسال فاکتور">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </button>
+            </div>
+
+            <div class="bento-metric-row">
+              <strong id="bento-invoices-count" class="bento-big-num">۰</strong>
+              <span class="bento-delta bento-delta--amber">محرمانه</span>
+            </div>
+
+            <div class="bento-card-foot">
+              <span class="bento-foot-note">ارسال مستقیم به حسابداری</span>
+              <button type="button" id="kpi-quick-add-invoice" class="bento-plus-disc" title="ثبت فاکتور جدید" aria-label="ثبت فاکتور جدید">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- BOTTOM BENTO ROW: 3 Rich Functional Studio Cards (Verifier · Donut Quota Ring · Today's Activity) -->
+        <div class="bento-main-row">
+          <!-- BENTO 4: Instant Discount Code Verifier -->
+          <article class="bento-card bento-verify-card">
+            <div class="bento-section-head">
+              <div>
+                <h2 class="bento-section-title">بررسی کد تخفیف</h2>
+                <p class="bento-section-sub">کد مشتری را وارد کنید — خط تیره خودکار قرار می‌گیرد</p>
+              </div>
+              <span class="bento-chip">فوری</span>
             </div>
 
             <form id="verify-form" class="verify-form" novalidate>
               <div class="field">
-                <label for="code-input" class="field-label">کد تخفیف</label>
-                <span id="code-hint" class="field-hint">
-                  مثال: <strong dir="ltr">K48-912-607</strong> — خط تیره خودکار قرار می‌گیرد (اعداد فارسی هم قبول است)
-                </span>
+                <label for="code-input" class="visually-hidden">کد تخفیف</label>
+                <span id="code-hint" class="visually-hidden">مثال: K48-912-607</span>
                 <div class="code-input-row">
                   <input
                     id="code-input"
@@ -224,239 +286,296 @@
                   <button type="button" id="clear-input-btn" class="clear-btn" aria-label="پاک کردن کد" hidden>✕</button>
                 </div>
                 <div id="code-error" class="error-msg">
-                  <span role="img" aria-label="خطا">⚠️</span> فرمت کد باید یک حرف انگلیسی و ۸ رقم باشد (مثال: K48-912-607).
+                  فرمت کد باید یک حرف انگلیسی و ۸ رقم باشد (مثال: K48-912-607).
                 </div>
               </div>
 
               <button type="submit" id="check-btn" class="btn btn-primary btn-xl">
-                بررسی کد تخفیف
+                بررسی و تایید کد تخفیف
               </button>
             </form>
 
+            <!-- Instant Result Panel (Docked cleanly inside verifier card) -->
+            <section id="result-panel" class="result-panel" aria-live="polite" hidden></section>
+
             <!-- Localhost Demo Quick-Test Chips -->
             <div id="demo-chips-bar" class="demo-chips-bar" hidden>
-              <span class="demo-chips-label">تست سریع روی لوکال:</span>
+              <span class="demo-chips-label">تست سریع لوکال:</span>
               <div class="demo-chips">
-                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="K48-912-607">K48-912-607 (معتبر ۲۰٪)</button>
-                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="A15-304-882">A15-304-882 (معتبر ۳۰٪)</button>
-                <button type="button" class="demo-chip demo-chip--used" data-demo-code="T77-402-911">T77-402-911 (مصرف‌شده)</button>
-                <button type="button" class="demo-chip demo-chip--expired" data-demo-code="P33-108-290">P33-108-290 (منقضی)</button>
-                <button type="button" class="demo-chip demo-chip--invalid" data-demo-code="Z99-000-111">Z99-000-111 (اشتباه)</button>
+                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="K48-912-607">K48-912-607 (۲۰٪)</button>
+                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="A15-304-882">A15-304-882 (۳۰٪)</button>
+                <button type="button" class="demo-chip demo-chip--used" data-demo-code="T77-402-911">مصرف‌شده</button>
+                <button type="button" class="demo-chip demo-chip--expired" data-demo-code="P33-108-290">منقضی</button>
+                <button type="button" class="demo-chip demo-chip--invalid" data-demo-code="Z99-000-111">اشتباه</button>
               </div>
             </div>
-          </div>
+          </article>
 
-          <!-- Instant Full-Color Result Card -->
-          <section id="result-panel" class="result-panel" aria-live="polite" hidden></section>
-
-          <!-- Today's Redeemed Log -->
-          <section class="log-card" aria-labelledby="log-heading">
-            <div class="log-head">
-              <h2 id="log-heading" class="log-title">کدهای ثبت‌شده امروز</h2>
-              <span id="today-count-pill" class="count-pill">۰ مورد</span>
-            </div>
-            <div id="log-list" class="log-list"></div>
-          </section>
-        </section>
-
-        <!-- =================================================
-             TAB 1B: STAFF WRITE-ONLY RECEIPT UPLOAD (NO TOTALS SHOWN)
-             ================================================= -->
-        <section id="tab-accounting" class="tab-panel" hidden>
-          <div class="acc-header-card">
-            <div class="acc-head-row" style="margin-bottom:0;">
+          <!-- BENTO 5: Quota Status Donut Ring (Cognify Center Donut Card) -->
+          <article class="bento-card bento-donut-card">
+            <div class="bento-section-head">
               <div>
-                <h1 class="verify-title">🧾 ارسال فاکتور خرید به مدیریت</h1>
-                <p class="verify-sub">عکس فاکتور یا رسید کارتخوان را بفرستید — اطلاعات مستقیم و محرمانه به پنل مدیریت ارسال می‌شود.</p>
+                <h2 class="bento-section-title">وضعیت جوایز گردونه</h2>
+                <p class="bento-section-sub">توزیع سهمیه باقی‌مانده</p>
               </div>
-              <span id="acc-staff-today-pill" class="count-pill">امروز ۰ فاکتور ارسال شده</span>
-            </div>
-          </div>
-
-          <!-- Scanner + 3-Second Confirm Form (Staff Write-Only) -->
-          <div class="acc-grid-2">
-            <!-- Upload / Camera Card -->
-            <div class="acc-card">
-              <div class="acc-card-head">
-                <h2 class="acc-card-title">۱. عکس فاکتور یا رسید کارتخوان</h2>
-                <button type="button" id="acc-demo-scan-btn" class="demo-chip demo-chip--valid" hidden>
-                  ✨ تست اسکن نمونه
-                </button>
-              </div>
-
-              <div id="acc-dropzone" class="acc-dropzone" role="button" tabindex="0">
-                <input id="acc-file-input" type="file" accept="image/*" capture="environment" hidden />
-                <div class="acc-drop-icon" aria-hidden="true">📷</div>
-                <div class="acc-drop-title">عکس فاکتور، رسید کارتخوان یا اسکرین‌شات واتساپ را انتخاب کنید</div>
-                <div class="acc-drop-sub">فشرده‌سازی خودکار (~۱۲۰ کیلوبایت) برای سرعت بالا روی اینترنت ایران</div>
-              </div>
-
-              <div id="acc-scan-status" class="acc-scan-status" hidden></div>
-
-              <div id="acc-preview-wrap" class="acc-preview-wrap" hidden>
-                <img id="acc-preview-img" class="acc-preview-img" alt="پیش‌نمایش فاکتور" />
-                <span id="acc-preview-meta" class="acc-preview-meta"></span>
-              </div>
-
-              <!-- Quick POS / Category Buttons matching Atish's 12 real expense categories -->
-              <div class="acc-quick-wrap">
-                <span class="demo-chips-label">انتخاب سریع دسته (مخصوصاً برای رسید کارتخوان بدون فاکتور):</span>
-                <div class="demo-chips">
-                  <button type="button" class="demo-chip" data-acc-quick="بوداغی" data-acc-section="cogs" data-acc-vendor="بوداغی">📦 بوداغی</button>
-                  <button type="button" class="demo-chip" data-acc-quick="سبزیجات (تره‌بار)" data-acc-section="cogs" data-acc-vendor="میدان تره‌بار">🥬 سبزیجات (تره‌بار)</button>
-                  <button type="button" class="demo-chip" data-acc-quick="گوشت" data-acc-section="cogs" data-acc-vendor="قصابی">🥩 گوشت</button>
-                  <button type="button" class="demo-chip" data-acc-quick="مرغ" data-acc-section="cogs" data-acc-vendor="پروتئین میلاد">🍗 مرغ</button>
-                  <button type="button" class="demo-chip" data-acc-quick="سیب‌زمینی و پنیر" data-acc-section="cogs" data-acc-vendor="پخش سیب‌زمینی و پنیر">🧀 سیب‌زمینی و پنیر</button>
-                  <button type="button" class="demo-chip" data-acc-quick="نان" data-acc-section="cogs" data-acc-vendor="نانوایی">🥖 نان</button>
-                  <button type="button" class="demo-chip" data-acc-quick="نوشابه، آب معدنی و دلستر" data-acc-section="cogs" data-acc-vendor="پخش نوشیدنی">🥤 نوشابه و دلستر</button>
-                  <button type="button" class="demo-chip" data-acc-quick="آرد" data-acc-section="cogs" data-acc-vendor="پخش آرد">🌾 آرد</button>
-                  <button type="button" class="demo-chip" data-acc-quick="ادویه" data-acc-section="cogs" data-acc-vendor="عطاری / ادویه">🌶️ ادویه</button>
-                  <button type="button" class="demo-chip" data-acc-quick="خرید متفرقه" data-acc-section="overhead" data-acc-vendor="خرید متفرقه">🛒 خرید متفرقه</button>
-                  <button type="button" class="demo-chip" data-acc-quick="هزینه‌های ماهی یکبار" data-acc-section="overhead" data-acc-vendor="هزینه ماهانه">📅 ماهی یکبار</button>
-                </div>
+              <div class="seg-toggle" role="group" aria-label="نحوه نمایش">
+                <button type="button" class="seg-toggle-btn is-active" data-donut-mode="count">تعداد</button>
+                <button type="button" class="seg-toggle-btn" data-donut-mode="pct">٪</button>
               </div>
             </div>
 
-            <!-- 3-Second Confirm & Send Card -->
-            <div class="acc-card">
-              <h2 class="acc-card-title">۲. بررسی سریع و ارسال برای مدیریت</h2>
-              <form id="acc-entry-form" class="acc-form" novalidate>
-                <div class="acc-form-row">
-                  <div class="field">
-                    <label for="acc-date" class="field-label">تاریخ (شمسی)</label>
-                    <input id="acc-date" type="text" class="acc-input" placeholder="1405/08/28" dir="ltr" />
-                  </div>
-                  <div class="field">
-                    <label for="acc-doctype" class="field-label">نوع سند</label>
-                    <select id="acc-doctype" class="acc-input">
-                      <option value="invoice">🧾 فاکتور فروش</option>
-                      <option value="pos">💳 رسید کارتخوان</option>
-                    </select>
-                  </div>
+            <div class="donut-body">
+              <div class="donut-stage">
+                <svg id="bento-quota-donut" class="donut-svg" viewBox="0 0 180 180" aria-hidden="true">
+                  <circle class="donut-track" cx="90" cy="90" r="68" fill="none" stroke-width="14" />
+                  <g id="donut-arcs-group"></g>
+                </svg>
+                <div class="donut-center">
+                  <strong id="bento-donut-center" class="donut-center-num">۰</strong>
+                  <span id="bento-donut-sub" class="donut-center-sub">جایزه فعال</span>
                 </div>
+              </div>
 
-                <div class="field">
-                  <label for="acc-vendor" class="field-label">نام فروشنده / طرف حساب</label>
-                  <input id="acc-vendor" type="text" class="acc-input" placeholder="مثلاً: پروتئین میلاد یا بازار میوه" />
-                </div>
+              <div id="bento-quota-bars" class="quota-bars-list"></div>
+            </div>
+          </article>
 
-                <div class="field">
-                  <label for="acc-category" class="field-label">دسته‌بندی هزینه</label>
-                  <select id="acc-category" class="acc-input"></select>
-                </div>
+          <!-- BENTO 6: Today's Activity Wave & Redeemed Log -->
+          <article class="bento-card bento-activity-card" aria-labelledby="log-heading">
+            <div class="bento-section-head">
+              <div>
+                <h2 id="log-heading" class="bento-section-title">کدهای ثبت‌شده امروز</h2>
+                <p class="bento-section-sub">روند ثبت و آخرین کدها</p>
+              </div>
+              <span id="today-count-pill" class="bento-chip">۰ مورد</span>
+            </div>
 
-                <div class="field">
-                  <label for="acc-amount" class="field-label">مبلغ کل (به ریال)</label>
-                  <input id="acc-amount" type="text" inputmode="numeric" class="acc-input acc-input--money" placeholder="مثلاً: 174000000" dir="ltr" required />
-                  <span id="acc-toman-hint" class="field-hint">مبلغ را به ریال وارد کنید (مانند رسید کارتخوان)</span>
-                </div>
+            <!-- Subtle Dual-Curve Activity Sparkline (Dark-Luxury Echo of Trend Card) -->
+            <div class="wave-stage" aria-hidden="true">
+              <div class="wave-canvas-wrap">
+                <svg id="bento-activity-wave" class="wave-svg" viewBox="0 0 320 96" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="atishWaveAmber" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="wave-area-primary" d="M0 78 C55 62, 105 32, 160 44 C215 56, 265 24, 320 34 L320 96 L0 96 Z" fill="url(#atishWaveAmber)" />
+                  <path id="wave-line-primary" d="M0 78 C55 62, 105 32, 160 44 C215 56, 265 24, 320 34" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                  <path id="wave-line-secondary" d="M0 84 C60 76, 118 68, 172 60 C228 52, 276 62, 320 48" fill="none" stroke="#ec4899" stroke-width="1.9" stroke-linecap="round" opacity="0.75" vector-effect="non-scaling-stroke" />
+                </svg>
+                <span class="wave-glow-dot"></span>
+              </div>
+              <div class="wave-days">
+                <span>۱۲</span><span>۱۵</span><span>۱۸</span><span class="is-now">الان</span><span>۲۳</span>
+              </div>
+            </div>
 
-                <div class="field">
-                  <label for="acc-items" class="field-label">شرح اقلام / یادداشت</label>
-                  <input id="acc-items" type="text" class="acc-input" placeholder="مثلاً: سینه مرغ ۳۰ کیلو یا خرید گوجه و کاهو" />
-                </div>
+            <div id="log-list" class="log-list"></div>
+          </article>
+        </div>
+      </section>
 
-                <button type="submit" class="btn btn-primary btn-lg">
-                  ✅ ارسال محرمانه به حسابداری مدیریت
-                </button>
-              </form>
+      <!-- =================================================
+           TAB 1B: STAFF WRITE-ONLY RECEIPT UPLOAD (BENTO STUDIO)
+           ================================================= -->
+      <section id="tab-accounting" class="tab-panel" hidden>
+        <div class="bento-card acc-banner-card">
+          <div class="bento-section-head" style="margin-bottom:0;">
+            <div>
+              <h2 class="bento-section-title">ارسال فاکتور خرید به مدیریت</h2>
+              <p class="bento-section-sub">عکس فاکتور یا رسید کارتخوان را بفرستید — اطلاعات مستقیم و محرمانه به پنل مدیریت ارسال می‌شود.</p>
+            </div>
+            <span id="acc-staff-today-pill" class="bento-chip bento-chip--emerald">امروز ۰ فاکتور ارسال شده</span>
+          </div>
+        </div>
+
+        <div class="acc-grid-2">
+          <!-- Upload / Camera Bento Card -->
+          <div class="bento-card">
+            <div class="bento-section-head">
+              <h2 class="bento-section-title">۱. عکس فاکتور یا رسید کارتخوان</h2>
+              <button type="button" id="acc-demo-scan-btn" class="demo-chip demo-chip--valid" hidden>
+                تست اسکن نمونه
+              </button>
+            </div>
+
+            <div id="acc-dropzone" class="acc-dropzone" role="button" tabindex="0">
+              <input id="acc-file-input" type="file" accept="image/*" capture="environment" hidden />
+              <div class="acc-drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div class="acc-drop-title">عکس فاکتور، رسید کارتخوان یا اسکرین‌شات را انتخاب کنید</div>
+              <div class="acc-drop-sub">فشرده‌سازی خودکار (~۱۲۰ کیلوبایت) برای ارسال سریع روی اینترنت ایران</div>
+            </div>
+
+            <div id="acc-scan-status" class="acc-scan-status" hidden></div>
+
+            <div id="acc-preview-wrap" class="acc-preview-wrap" hidden>
+              <img id="acc-preview-img" class="acc-preview-img" alt="پیش‌نمایش فاکتور" />
+              <span id="acc-preview-meta" class="acc-preview-meta"></span>
+            </div>
+
+            <!-- Quick POS Category Pills -->
+            <div class="acc-quick-wrap">
+              <span class="demo-chips-label">انتخاب سریع دسته (مخصوص رسید کارتخوان):</span>
+              <div class="demo-chips">
+                <button type="button" class="demo-chip" data-acc-quick="بوداغی" data-acc-section="cogs" data-acc-vendor="بوداغی">بوداغی</button>
+                <button type="button" class="demo-chip" data-acc-quick="سبزیجات (تره‌بار)" data-acc-section="cogs" data-acc-vendor="میدان تره‌بار">سبزیجات</button>
+                <button type="button" class="demo-chip" data-acc-quick="گوشت" data-acc-section="cogs" data-acc-vendor="قصابی">گوشت</button>
+                <button type="button" class="demo-chip" data-acc-quick="مرغ" data-acc-section="cogs" data-acc-vendor="پروتئین میلاد">مرغ</button>
+                <button type="button" class="demo-chip" data-acc-quick="سیب‌زمینی و پنیر" data-acc-section="cogs" data-acc-vendor="پخش سیب‌زمینی و پنیر">سیب‌زمینی و پنیر</button>
+                <button type="button" class="demo-chip" data-acc-quick="نان" data-acc-section="cogs" data-acc-vendor="نانوایی">نان</button>
+                <button type="button" class="demo-chip" data-acc-quick="نوشابه، آب معدنی و دلستر" data-acc-section="cogs" data-acc-vendor="پخش نوشیدنی">نوشیدنی</button>
+                <button type="button" class="demo-chip" data-acc-quick="آرد" data-acc-section="cogs" data-acc-vendor="پخش آرد">آرد</button>
+                <button type="button" class="demo-chip" data-acc-quick="ادویه" data-acc-section="cogs" data-acc-vendor="عطاری / ادویه">ادویه</button>
+                <button type="button" class="demo-chip" data-acc-quick="خرید متفرقه" data-acc-section="overhead" data-acc-vendor="خرید متفرقه">خرید متفرقه</button>
+                <button type="button" class="demo-chip" data-acc-quick="هزینه‌های ماهی یکبار" data-acc-section="overhead" data-acc-vendor="هزینه ماهانه">ماهی یکبار</button>
+              </div>
             </div>
           </div>
-        </section>
 
-        <!-- =================================================
-             TAB 2: ONLINE ORDERS (LOCKED BY DEFAULT)
-             ================================================= -->
-        <section id="tab-orders" class="tab-panel" hidden>
-          <div class="locked-module-card" data-locked-view>
-            <div class="locked-icon" aria-hidden="true">🔒</div>
-            <span class="locked-pill">بخش فروش آنلاین غیرفعال است</span>
-            <h1 class="locked-title">سفارش‌های آنلاین فعلاً خاموش است</h1>
-            <p class="locked-desc">
-              در حال حاضر فقط بخش <strong>«کد تخفیف»</strong> برای صندوق‌دار فعال می‌باشد.
-              وقتی فروش آنلاین و درگاه پرداخت روی <strong dir="ltr">pizzaatish.ir</strong> روشن شود، سفارش‌های مشتریان همراه با زنگ هشدار همین‌جا نمایش داده می‌شوند.
-            </p>
-            <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn">
-              بازگشت به بخش کد تخفیف
-            </button>
-          </div>
-
-          <!-- Dimmed Future Preview Skeleton (visual clarity without confusion) -->
-          <div class="future-preview-wrap" aria-hidden="true">
-            <div class="future-preview-label">پیش‌نمایش ساختار آینده (غیرفعال)</div>
-            <article class="order-mock-card">
-              <div class="order-mock-top">
-                <span class="order-num">#۱۰۴۲ · پرداخت اینترنتی موفق</span>
-                <span class="order-status-pill">در انتظار تایید صندوق</span>
-              </div>
-              <p class="order-items">۱× پیتزا استیک ایتالیایی · ۱× آتیش برگر · ۲× کوکاکولا</p>
-              <div class="order-mock-foot">
-                <span class="order-total">۱,۲۸۵,۰۰۰ تومان</span>
-                <div class="order-mock-actions">
-                  <button type="button" class="btn btn-success btn-sm" disabled>پذیرش سفارش</button>
-                  <button type="button" class="btn btn-ghost btn-sm" disabled>چاپ فیش</button>
+          <!-- 3-Second Confirm & Send Bento Card -->
+          <div class="bento-card">
+            <h2 class="bento-section-title" style="margin-bottom:16px;">۲. بررسی سریع و ارسال</h2>
+            <form id="acc-entry-form" class="acc-form" novalidate>
+              <div class="acc-form-row">
+                <div class="field">
+                  <label for="acc-date" class="field-label">تاریخ (شمسی)</label>
+                  <input id="acc-date" type="text" class="acc-input" placeholder="1405/08/28" dir="ltr" />
+                </div>
+                <div class="field">
+                  <label for="acc-doctype" class="field-label">نوع سند</label>
+                  <select id="acc-doctype" class="acc-input">
+                    <option value="invoice">فاکتور فروش</option>
+                    <option value="pos">رسید کارتخوان</option>
+                  </select>
                 </div>
               </div>
-            </article>
-          </div>
-        </section>
 
-        <!-- =================================================
-             TAB 3: MENU & AVAILABILITY (LOCKED BY DEFAULT)
-             ================================================= -->
-        <section id="tab-menu" class="tab-panel" hidden>
-          <div class="locked-module-card" data-locked-view>
-            <div class="locked-icon" aria-hidden="true">🔒</div>
-            <span class="locked-pill">بخش فروش آنلاین غیرفعال است</span>
-            <h1 class="locked-title">مدیریت موجودی منو فعلاً خاموش است</h1>
-            <p class="locked-desc">
-              در حال حاضر فقط بخش <strong>«کد تخفیف»</strong> فعال است. پس از فعال‌سازی سفارش آنلاین، از این بخش می‌توانید غذاهای تمام‌شده را با یک کلیک موقتاً ناموجود کنید.
-            </p>
-            <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn">
-              بازگشت به بخش کد تخفیف
-            </button>
-          </div>
-        </section>
+              <div class="field">
+                <label for="acc-vendor" class="field-label">نام فروشنده / طرف حساب</label>
+                <input id="acc-vendor" type="text" class="acc-input" placeholder="مثلاً: پروتئین میلاد یا بازار میوه" />
+              </div>
 
-        <!-- =================================================
-             TAB 4: SALES & PAYMENTS (LOCKED BY DEFAULT)
-             ================================================= -->
-        <section id="tab-sales" class="tab-panel" hidden>
-          <div class="locked-module-card" data-locked-view>
-            <div class="locked-icon" aria-hidden="true">🔒</div>
-            <span class="locked-pill">بخش فروش آنلاین غیرفعال است</span>
-            <h1 class="locked-title">گزارش فروش و تراکنش‌ها فعلاً خاموش است</h1>
-            <p class="locked-desc">
-              در حال حاضر فقط بخش <strong>«کد تخفیف»</strong> فعال است. پس از اتصال به درگاه پرداخت آنلاین، جمع فروش روزانه و گزارش تراکنش‌ها در این بخش نمایش داده می‌شود.
-            </p>
-            <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn">
-              بازگشت به بخش کد تخفیف
-            </button>
-          </div>
-        </section>
-      </main>
+              <div class="field">
+                <label for="acc-category" class="field-label">دسته‌بندی هزینه</label>
+                <select id="acc-category" class="acc-input"></select>
+              </div>
 
-      <!-- Floating Glassmorphic Mobile Bottom Dock (mobile/tablet only) -->
-      <nav class="mobile-dock" aria-label="نوار ابزار پایین موبایل">
-        <button type="button" class="dock-item is-active" data-tab="discounts" aria-current="page">
-          <span class="dock-icon" aria-hidden="true">🎟️</span>
-          <span class="dock-label">کد تخفیف</span>
+              <div class="field">
+                <label for="acc-amount" class="field-label">مبلغ کل (به ریال)</label>
+                <input id="acc-amount" type="text" inputmode="numeric" class="acc-input acc-input--money" placeholder="مثلاً: 174,000,000" dir="ltr" required />
+                <span id="acc-toman-hint" class="field-hint">مبلغ را به ریال وارد کنید (مانند رسید کارتخوان)</span>
+              </div>
+
+              <div class="field">
+                <label for="acc-items" class="field-label">شرح اقلام / یادداشت</label>
+                <input id="acc-items" type="text" class="acc-input" placeholder="مثلاً: سینه مرغ ۳۰ کیلو یا خرید گوجه و کاهو" />
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg">
+                ارسال محرمانه به حسابداری مدیریت
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================
+           TAB 2: ONLINE ORDERS (LOCKED BY DEFAULT)
+           ================================================= -->
+      <section id="tab-orders" class="tab-panel" hidden>
+        <div class="bento-card locked-module-card" data-locked-view>
+          <div class="locked-icon-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <span class="bento-chip">بخش فروش آنلاین غیرفعال است</span>
+          <h2 class="locked-title">سفارش‌های آنلاین فعلاً خاموش است</h2>
+          <p class="locked-desc">
+            در حال حاضر بخش‌های <strong>کد تخفیف</strong> و <strong>ارسال فاکتور</strong> فعال هستند.
+            پس از روشن شدن درگاه پرداخت روی <strong dir="ltr">pizzaatish.ir</strong>، سفارش‌های مشتریان همین‌جا نمایش داده می‌شوند.
+          </p>
+          <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn" style="max-width:280px;">
+            بازگشت به نمای کلی
+          </button>
+        </div>
+
+        <div class="future-preview-wrap" aria-hidden="true">
+          <div class="future-preview-label">پیش‌نمایش ساختار آینده (غیرفعال)</div>
+          <article class="bento-card order-mock-card">
+            <div class="order-mock-top">
+              <span class="order-num">#۱۰۴۲ · پرداخت اینترنتی موفق</span>
+              <span class="bento-chip bento-chip--amber">در انتظار تایید صندوق</span>
+            </div>
+            <p class="order-items">۱× پیتزا استیک ایتالیایی · ۱× آتیش برگر · ۲× کوکاکولا</p>
+            <div class="order-mock-foot">
+              <span class="order-total">۱,۲۸۵,۰۰۰ تومان</span>
+              <div class="order-mock-actions">
+                <button type="button" class="btn btn-success btn-sm" disabled>پذیرش سفارش</button>
+                <button type="button" class="btn btn-ghost btn-sm" disabled>چاپ فیش</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =================================================
+           TAB 3: MENU & AVAILABILITY (LOCKED BY DEFAULT)
+           ================================================= -->
+      <section id="tab-menu" class="tab-panel" hidden>
+        <div class="bento-card locked-module-card" data-locked-view>
+          <div class="locked-icon-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <span class="bento-chip">بخش فروش آنلاین غیرفعال است</span>
+          <h2 class="locked-title">مدیریت موجودی منو فعلاً خاموش است</h2>
+          <p class="locked-desc">
+            پس از فعال‌سازی سفارش آنلاین، از این بخش می‌توانید غذاهای تمام‌شده را با یک کلیک موقتاً ناموجود کنید.
+          </p>
+          <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn" style="max-width:280px;">
+            بازگشت به نمای کلی
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================
+           TAB 4: SALES & PAYMENTS (LOCKED BY DEFAULT)
+           ================================================= -->
+      <section id="tab-sales" class="tab-panel" hidden>
+        <div class="bento-card locked-module-card" data-locked-view>
+          <div class="locked-icon-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <span class="bento-chip">بخش فروش آنلاین غیرفعال است</span>
+          <h2 class="locked-title">گزارش فروش و تراکنش‌ها فعلاً خاموش است</h2>
+          <p class="locked-desc">
+            پس از اتصال به درگاه پرداخت آنلاین، جمع فروش روزانه و گزارش تراکنش‌ها در این بخش نمایش داده می‌شود.
+          </p>
+          <button type="button" class="btn btn-primary btn-lg back-to-discounts-btn" style="max-width:280px;">
+            بازگشت به نمای کلی
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Unified Matte Floating Mobile Bottom Dock (Matches pizzaatish.ir 4-Disc Capsule) -->
+    <nav class="mobile-dock" aria-label="نوار ابزار پایین موبایل">
+      <div class="mobile-dock-capsule">
+        <button type="button" class="dock-item is-active" data-tab="discounts" aria-current="page" aria-label="کد تخفیف" title="کد تخفیف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
         </button>
-        <button type="button" class="dock-item" data-tab="accounting">
-          <span class="dock-icon" aria-hidden="true">🧾</span>
-          <span class="dock-label">ارسال فاکتور</span>
+        <button type="button" class="dock-item" data-tab="accounting" aria-label="ارسال فاکتور" title="ارسال فاکتور">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
         </button>
-        <button type="button" class="dock-item is-locked" data-tab="orders">
-          <span class="dock-icon" aria-hidden="true">🛵</span>
-          <span class="dock-label">سفارش</span>
-          <span class="dock-lock-dot" aria-hidden="true">🔒</span>
+        <button type="button" class="dock-item is-locked" data-tab="orders" aria-label="سفارش آنلاین" title="سفارش آنلاین">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </button>
-        <button type="button" id="open-owner-mobile-btn" class="dock-item dock-item--owner">
-          <span class="dock-icon" aria-hidden="true">🔐</span>
-          <span class="dock-label">مدیریت</span>
+        <button type="button" id="open-owner-mobile-btn" class="dock-item dock-item--owner" aria-label="مدیریت" title="مدیریت">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
-      </nav>
-    </div>
+      </div>
+    </nav>
   </div>
 
   <!-- =========================================================
@@ -464,19 +583,19 @@
        ========================================================= -->
   <dialog id="install-modal" class="owner-dialog" closedby="any" aria-labelledby="install-modal-title">
     <div class="dialog-head">
-      <h1 id="install-modal-title" class="dialog-title">💻 نصب صندوق آتیش روی کامپیوتر</h1>
+      <h1 id="install-modal-title" class="dialog-title">نصب صندوق آتیش روی کامپیوتر</h1>
       <form method="dialog">
         <button type="submit" value="close" class="dialog-close-btn" aria-label="بستن راهنما">✕</button>
       </form>
     </div>
     <div class="dialog-body">
       <p class="dialog-subtitle">
-        برای اینکه صندوق‌دار همیشه با یک کلیک مثل یک نرم‌افزار ویندوز وارد شود (بدون باز کردن مرورگر):
+        برای اینکه صندوق‌دار همیشه با یک کلیک مثل یک نرم‌افزار وارد شود (بدون باز کردن مرورگر):
       </p>
       <ol class="install-steps">
         <li>
           <strong>ویندوز و مک (Chrome / Edge / Brave):</strong>
-          <span>روی آیکون نصب (<strong>⊕</strong> یا نمایشگر کوچک) در سمت راست نوار آدرس بالای مرورگر کلیک کنید و <strong>Install</strong> را بزنید.</span>
+          <span>روی آیکون نصب (<strong>⊕</strong>) در سمت راست نوار آدرس بالای مرورگر کلیک کنید و <strong>Install</strong> را بزنید.</span>
         </li>
         <li>
           <strong>مک (Safari):</strong>
@@ -484,7 +603,7 @@
         </li>
         <li>
           <strong>همیشه آماده کار:</strong>
-          <span>آیکون <strong>آتیش</strong> روی دسکتاپ/تسک‌بار ذخیره می‌شود و صندوق‌دار با یک کلیک مستقیم وارد صفحه کد تخفیف می‌شود.</span>
+          <span>آیکون <strong>آتیش</strong> روی دسکتاپ ذخیره می‌شود و با یک کلیک مستقیم وارد داشبورد صندوق می‌شوید.</span>
         </li>
       </ol>
       <form method="dialog">
@@ -494,11 +613,11 @@
   </dialog>
 
   <!-- =========================================================
-       NATIVE MODAL: OWNER MANAGEMENT PANEL
+       NATIVE MODAL: OWNER MANAGEMENT PANEL (DARK-LUXURY STUDIO)
        ========================================================= -->
   <dialog id="owner-modal" class="owner-dialog" closedby="any" aria-labelledby="owner-modal-title">
     <div class="dialog-head">
-      <h1 id="owner-modal-title" class="dialog-title">🔒 پنل مدیریت آتیش</h1>
+      <h1 id="owner-modal-title" class="dialog-title">پنل مدیریت آتیش</h1>
       <form method="dialog">
         <button type="submit" value="close" class="dialog-close-btn" aria-label="بستن پنل مدیریت">✕</button>
       </form>
@@ -506,7 +625,7 @@
 
     <!-- Step A: Owner PIN Gate -->
     <div id="owner-pin-gate" class="dialog-body">
-      <p class="dialog-subtitle">برای مشاهده آمار جوایز و کنترل بخش‌های سیستم، رمز مدیریت را وارد کنید.</p>
+      <p class="dialog-subtitle">برای مشاهده آمار جوایز، حسابداری و کنترل بخش‌های سیستم، رمز مدیریت را وارد کنید.</p>
       <div id="demo-owner-pill" class="demo-pill" hidden>
         رمز دمو مدیریت: <strong dir="ltr">9999</strong>
       </div>
@@ -529,7 +648,7 @@
             class="pin-input"
           />
           <div id="owner-pin-error" class="error-msg">
-            <span role="img" aria-label="خطا">⚠️</span> لطفاً رمز معتبر مدیریت را وارد کنید (حداقل ۴ رقم).
+            لطفاً رمز معتبر مدیریت را وارد کنید (حداقل ۴ رقم).
           </div>
         </div>
         <div id="owner-pin-server-error" class="inline-alert inline-alert--error" hidden></div>
@@ -537,27 +656,27 @@
       </form>
     </div>
 
-    <!-- Step B: Owner Controls, Stock & Grafana-Style Live Analytics (OWNER PIN ONLY) -->
+    <!-- Step B: Owner Controls, Stock & Live Analytics (OWNER PIN ONLY) -->
     <div id="owner-dashboard" class="dialog-body" hidden>
-      <!-- Owner Sub-Tabs -->
+      <!-- Owner Capsule Sub-Tabs -->
       <div class="owner-subtabs" role="tablist" aria-label="بخش‌های پنل مدیریت">
         <button type="button" class="owner-subtab is-active" data-owner-tab="analytics" role="tab" aria-selected="true">
-          📊 آمار و نمودارها
+          آمار و نمودارها
         </button>
         <button type="button" class="owner-subtab" data-owner-tab="accounting" role="tab" aria-selected="false">
-          🧾 حسابداری و اکسل
+          حسابداری و اکسل
         </button>
         <button type="button" class="owner-subtab" data-owner-tab="controls" role="tab" aria-selected="false">
-          ⚙️ تنظیمات و جوایز
+          تنظیمات و جوایز
         </button>
       </div>
 
-      <!-- OWNER TAB 2: PRIVATE ACCOUNTING LEDGER & EXCEL EXPORT (OWNER PIN ONLY) -->
+      <!-- OWNER TAB 2: PRIVATE ACCOUNTING LEDGER & EXCEL EXPORT -->
       <div id="owner-tab-accounting" class="owner-tab-pane" hidden>
         <div class="acc-head-row">
           <select id="acc-month-select" class="acc-select" aria-label="انتخاب ماه"></select>
           <button type="button" id="acc-export-xlsx-btn" class="btn btn-primary btn-sm">
-            📥 خروجی اکسل ماهانه (.xlsx)
+            خروجی اکسل ماهانه (.xlsx)
           </button>
         </div>
 
@@ -580,9 +699,9 @@
           </div>
         </div>
 
-        <div class="acc-card acc-pnl-bar" style="margin-top:12px;">
+        <div class="owner-inner-card acc-pnl-bar" style="margin-top:14px;">
           <div class="acc-pnl-head">
-            <h2 class="acc-card-title">📊 شیت «سود و زیان» اکسل (محرمانه مدیریت)</h2>
+            <h2 class="bento-section-title" style="font-size:0.95rem;">شیت «سود و زیان» اکسل (محرمانه)</h2>
             <span id="acc-profit-preview" class="acc-profit-preview"></span>
           </div>
           <div class="acc-form-row">
@@ -597,9 +716,9 @@
           </div>
         </div>
 
-        <div class="acc-card" style="margin-bottom:0;">
+        <div class="owner-inner-card" style="margin-bottom:0;">
           <div class="log-head">
-            <h2 class="log-title">فاکتورهای ارسالی این ماه</h2>
+            <h2 class="bento-section-title" style="font-size:0.95rem;">فاکتورهای ارسالی این ماه</h2>
             <div class="acc-filters">
               <button type="button" class="acc-filter-btn is-active" data-acc-filter="all">همه</button>
               <button type="button" class="acc-filter-btn" data-acc-filter="cogs">مواد مصرفی</button>
@@ -610,7 +729,7 @@
         </div>
       </div>
 
-      <!-- OWNER TAB 1: GRAFANA-STYLE METRICS & CHARTS -->
+      <!-- OWNER TAB 1: LIVE ANALYTICS & CHARTS -->
       <div id="owner-tab-analytics" class="owner-tab-pane">
         <div class="metrics-toolbar">
           <span class="metrics-live-badge">
@@ -618,7 +737,7 @@
             آمار زنده منوی pizzaatish.ir
           </span>
           <button type="button" id="refresh-metrics-btn" class="btn btn-ghost btn-xs">
-            🔄 بروزرسانی
+            بروزرسانی
           </button>
         </div>
 
@@ -641,7 +760,6 @@
           </div>
         </div>
 
-        <!-- 7-Day Traffic Bar Chart -->
         <div class="grafana-panel">
           <div class="grafana-panel-head">
             <h2 class="grafana-panel-title">نمودار بازدید ۷ روز اخیر</h2>
@@ -650,7 +768,6 @@
           <div id="chart-7days" class="bar-chart-7d"></div>
         </div>
 
-        <!-- Peak Hours Chart (11:00 - 23:00) -->
         <div class="grafana-panel">
           <div class="grafana-panel-head">
             <h2 class="grafana-panel-title">ساعات شلوغی منو (۱۱ تا ۲۳)</h2>
@@ -659,7 +776,6 @@
           <div id="chart-hours" class="hour-chart"></div>
         </div>
 
-        <!-- Top Viewed Dishes -->
         <div class="grafana-panel">
           <div class="grafana-panel-head">
             <h2 class="grafana-panel-title">پربازدیدترین غذاها</h2>
@@ -669,7 +785,7 @@
         </div>
       </div>
 
-      <!-- OWNER TAB 2: EXISTING DISCOUNT CAPS & MASTER SWITCHES -->
+      <!-- OWNER TAB 3: DISCOUNT CAPS & MASTER SWITCHES -->
       <div id="owner-tab-controls" class="owner-tab-pane" hidden>
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -683,7 +799,7 @@
         </div>
 
         <div class="owner-section">
-          <h2 class="owner-section-title">سقف جوایز گردونه (قابل ویرایش · کدهای قبلی حفظ می‌شوند)</h2>
+          <h2 class="owner-section-title">سقف جوایز گردونه (کدهای قبلی حفظ می‌شوند)</h2>
           <form id="caps-form" class="caps-form">
             <div id="stock-bars" class="stock-bars"></div>
             <div id="caps-save-status" class="caps-status" hidden></div>
@@ -709,7 +825,7 @@
               <strong>بخش فروش آنلاین (E-Commerce)</strong>
               <span>خاموش · پس از اتصال درگاه پرداخت فعال می‌شود</span>
             </div>
-            <span class="state-pill state-pill--off">خاموش</span>
+            <span class="bento-chip">خاموش</span>
           </div>
         </div>
       </div>
@@ -721,6 +837,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="/src/app.js?v=12"></script>
+  <script type="module" src="/src/app.js?v=13"></script>
 </body>
 </html>

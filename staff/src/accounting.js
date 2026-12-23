@@ -344,10 +344,14 @@ export function initAccountingTab({ announce }) {
     kpiOverhead.textContent = formatRial(ovSum);
     kpiTotal.textContent = formatRial(grand);
     kpiCount.textContent = `${toFa(monthEntries.length)} سند`;
+    const todayStr = new Date().toDateString();
+    const todayUploads = state.entries.filter((e) => new Date(e.createdAt).toDateString() === todayStr).length;
     if (staffTodayPill) {
-      const todayStr = new Date().toDateString();
-      const todayUploads = state.entries.filter((e) => new Date(e.createdAt).toDateString() === todayStr).length;
       staffTodayPill.textContent = `امروز ${toFa(todayUploads)} فاکتور ارسال شده`;
+    }
+    const bentoInv = document.getElementById('bento-invoices-count');
+    if (bentoInv) {
+      bentoInv.textContent = toFa(todayUploads);
     }
 
     const meta = state.monthlyMeta[state.selectedMonth] || { salesRial: 0, payrollRial: 0 };
