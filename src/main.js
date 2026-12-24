@@ -9,6 +9,7 @@ let menuData = staticMenuData;
 let currentCategory = menuData.categories?.[0]?.id || 'american-pizzas';
 let searchQuery = '';
 let searchActive = false;
+let activeQuickFilter = 'all'; // 'all' | 'featured' | 'heart' | 'veggie'
 let orderTray = (() => {
   try {
     const parsed = JSON.parse(localStorage.getItem('atish_order_tray') || '{}');
@@ -670,6 +671,16 @@ function getRestaurantOpenStatus() {
     const isOpen = currentMins >= openMins && currentMins < closeMins;
 
     if (isOpen) {
+      const minsLeft = closeMins - currentMins;
+      if (minsLeft <= 60) {
+        return {
+          isOpen: true,
+          text: minsLeft <= 1 ? 'در حال بسته شدن' : `بسته شدن تا ${toPersianDigits(minsLeft)} دقیقه دیگر`,
+          badgeClass: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+          dotClass: 'bg-amber-400 animate-pulse',
+          tooltip: 'آخرین فرصت ثبت سفارش امشب تا ساعت ۲۳:۱۵'
+        };
+      }
       return {
         isOpen: true,
         text: 'هم‌اکنون باز است',
@@ -678,6 +689,16 @@ function getRestaurantOpenStatus() {
         tooltip: 'پذیرش سفارشات تلفنی و آنلاین اسنپ‌فود (۱۱:۳۰ تا ۲۳:۱۵)'
       };
     } else {
+      const minsToOpen = openMins - currentMins;
+      if (minsToOpen > 0 && minsToOpen <= 60) {
+        return {
+          isOpen: false,
+          text: `شروع سفارش تا ${toPersianDigits(minsToOpen)} دقیقه دیگر`,
+          badgeClass: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+          dotClass: 'bg-amber-400',
+          tooltip: 'ساعات کاری آتیش: همه روزه از ۱۱:۳۰ صبح تا ۲۳:۱۵ شب'
+        };
+      }
       return {
         isOpen: false,
         text: 'هم‌اکنون بسته است',
@@ -1372,68 +1393,50 @@ function renderApp() {
           </div>
 
           <!-- Bold Editorial Headline -->
-          <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-3.5 sm:mb-4 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
+          <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
             پیتزا <span class="text-gradient-fire">آتیش</span>
           </h1>
+          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight mb-3.5 sm:mb-4 drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
+            ${restaurant.brandSubtitle || 'داغ، تازه، دست‌ساز'}
+          </p>
 
-          <!-- Compact Side-by-Side Matte Action Pills (Borderless Velvet Capsule DNA) -->
-          <div class="inline-flex flex-wrap items-center gap-2">
+          <!-- Hero Actions Stack: 2 Quiet Matte Utility Pills on Top + Aligned Primary Atish-Ember Spin Pill Underneath -->
+          <div class="inline-flex flex-col items-stretch gap-2">
+            <div class="inline-flex items-center gap-2">
+              <button
+                type="button"
+                id="hero-info-btn"
+                class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+              >
+                ${ICONS.location}
+                <span>آدرس و پیک</span>
+              </button>
+
+              <button
+                type="button"
+                id="pwa-banner-install-btn"
+                class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer"
+                title="نصب اپلیکیشن منوی آتیش روی صفحه اصلی"
+              >
+                <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>نصب اپ</span>
+              </button>
+            </div>
+
+            <!-- Aligned Primary Atish-Ember Mystery Card CTA (Gift Box Icon + Exact Width Match) -->
             <button
               type="button"
-              id="hero-info-btn"
-              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+              id="btn-open-spin-wheel"
+              class="hidden spin-hero-pill w-full inline-flex items-center justify-between gap-2 px-3.5 sm:px-4 h-9 sm:h-10 rounded-full text-white cursor-pointer group transition-transform duration-100 active:scale-[0.97]"
             >
-              ${ICONS.location}
-              <span>آدرس و پیک</span>
-            </button>
-
-            <button
-              type="button"
-              id="pwa-banner-install-btn"
-              class="inline-flex items-center gap-1.5 px-3 sm:px-4 h-8 sm:h-9 rounded-full bg-[#24242a]/95 hover:bg-[#303038] active:scale-[0.97] text-zinc-100 text-[10.5px] sm:text-xs font-semibold sm:backdrop-blur-md whitespace-nowrap transition-transform duration-75 cursor-pointer"
-              title="نصب اپلیکیشن منوی آتیش روی صفحه اصلی"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-              <span>نصب اپ</span>
+              <span class="spin-hero-sheen" aria-hidden="true"></span>
+              <span class="relative z-[1] inline-flex items-center gap-1.5 min-w-0">
+                <svg class="w-4 h-4 text-amber-100 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+                <span class="text-[11px] sm:text-xs font-black tracking-tight whitespace-nowrap">کارت شانس · تا ۱۰٪</span>
+              </span>
+              <svg class="relative z-[1] w-3.5 h-3.5 text-white/85 flex-shrink-0 group-hover:-translate-x-0.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             </button>
           </div>
-
-          <!-- Shiny Interactive Spin-the-Wheel Hero Box (hidden by default; shown ONLY when Owner turns wheel ON) -->
-          <button
-            type="button"
-            id="btn-open-spin-wheel"
-            class="hidden spin-hero-box mt-3.5 w-full sm:w-auto sm:max-w-lg rounded-2xl p-3 sm:p-3.5 text-right flex items-center justify-between gap-3 cursor-pointer group"
-          >
-            <span class="spin-hero-sheen" aria-hidden="true"></span>
-            <div class="relative z-[1] flex items-center gap-3 min-w-0">
-              <div class="relative flex-shrink-0 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center">
-                <svg class="spin-mini-wheel w-full h-full drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]" viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="29" fill="#b91c1c" stroke="#fbbf24" stroke-width="3"/>
-                  <path d="M32 32 L32 6 A26 26 0 0 1 50.4 13.6 Z" fill="#dc2626"/>
-                  <path d="M32 32 L50.4 13.6 A26 26 0 0 1 58 32 Z" fill="#fff7ed"/>
-                  <path d="M32 32 L58 32 A26 26 0 0 1 50.4 50.4 Z" fill="#dc2626"/>
-                  <path d="M32 32 L50.4 50.4 A26 26 0 0 1 32 58 Z" fill="#fff7ed"/>
-                  <path d="M32 32 L32 58 A26 26 0 0 1 13.6 50.4 Z" fill="#dc2626"/>
-                  <path d="M32 32 L13.6 50.4 A26 26 0 0 1 6 32 Z" fill="#fff7ed"/>
-                  <path d="M32 32 L6 32 A26 26 0 0 1 13.6 13.6 Z" fill="#f59e0b"/>
-                  <path d="M32 32 L13.6 13.6 A26 26 0 0 1 32 6 Z" fill="#fff7ed"/>
-                  <circle cx="32" cy="32" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
-                </svg>
-                <span class="spin-hero-sparkle absolute -top-1 -right-1 text-amber-300 text-xs" aria-hidden="true">✦</span>
-                <span class="spin-hero-sparkle absolute -bottom-0.5 -left-1 text-yellow-200 text-[10px]" aria-hidden="true">✨</span>
-              </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-black text-white">گردونه شانس آتیش</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-sm">تا ۳۰٪ تخفیف</span>
-                </div>
-                <p class="text-[11px] text-amber-100/85 mt-0.5 truncate">بچرخون و کد تخفیف اختصاصی سفارش بعدی رو بگیر!</p>
-              </div>
-            </div>
-            <span class="relative z-[1] flex-shrink-0 px-3 py-2 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 text-white font-black text-[11px] sm:text-xs shadow-lg shadow-red-600/30 group-hover:scale-105 transition">
-              بچرخون ✨
-            </span>
-          </button>
         </div>
       </section>
 
@@ -1441,8 +1444,9 @@ function renderApp() {
       <nav class="sticky sticky-category-nav z-30 -mx-4 sm:-mx-6 lg:-mx-8 mb-5">
         <div class="sticky-cat-bg" aria-hidden="true"></div>
         <div class="sticky-cat-border" aria-hidden="true"></div>
-        <div id="category-bar" class="sticky-cat-track w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center overflow-x-auto no-scrollbar">
-          <div class="cat-bar-inner flex items-center justify-center gap-3.5 sm:gap-5 lg:gap-6 mx-auto min-w-max px-1">
+        <div class="sticky-cat-mover">
+          <div id="category-bar" class="sticky-cat-track w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center overflow-x-auto no-scrollbar">
+            <div class="cat-bar-inner flex items-center justify-center gap-3.5 sm:gap-5 lg:gap-6 mx-auto min-w-max px-1">
           ${categories.map(cat => {
             const isActive = currentCategory === cat.id;
             const iconSvg = getCategoryIllustrationSvg(cat.id);
@@ -1461,6 +1465,7 @@ function renderApp() {
               </button>
             `;
           }).join('')}
+            </div>
           </div>
         </div>
       </nav>
@@ -1749,45 +1754,31 @@ function renderApp() {
     </div>
     */ ''}
 
-    <!-- Interactive 8-Slice Spin-the-Wheel Modal -->
+    <!-- Interactive 3-Card Mystery Pick Modal (Dark-Luxury Borderless Studio UI) -->
     <div id="spin-wheel-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-      <div class="w-full max-w-md bg-[#141418] border-t sm:border border-amber-400/35 rounded-t-3xl sm:rounded-3xl max-h-[94vh] overflow-y-auto shadow-2xl p-5 text-right">
-        <!-- Modal Header -->
-        <div class="flex items-center justify-between pb-3 border-b border-white/[0.08] mb-4">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-600 via-red-500 to-amber-500 flex items-center justify-center text-white font-black text-base shadow-md">
-              🎡
-            </div>
-            <div>
-              <h2 class="text-sm sm:text-base font-black text-white">گردونه شانس آتیش</h2>
-              <span class="text-[10px] text-amber-300 font-medium">شانست رو امتحان کن · تا ۳۰٪ تخفیف ویژه</span>
-            </div>
+      <div class="w-full max-w-md bg-[#16161b] rounded-t-[30px] sm:rounded-[30px] max-h-[94vh] overflow-y-auto shadow-[0_32px_70px_-16px_rgba(0,0,0,0.92)] p-5 sm:p-6 text-right select-none">
+        <!-- Minimal Borderless Modal Header -->
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-white tracking-tight">کارت شانس امروز</h2>
+            <span class="text-[11px] text-zinc-400 font-medium">یکی از ۳ کارت را انتخاب کن · ۵٪ یا ۱۰٪ تخفیف</span>
           </div>
-          <button id="close-spin-modal-btn" type="button" class="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center text-zinc-400 hover:text-white transition" aria-label="بستن">
-            ✕
-          </button>
-        </div>
-
-        <!-- Wheel Stage -->
-        <div class="pt-3 pb-2 flex flex-col items-center">
-          <div class="spin-wheel-stage">
-            <!-- Top Red Teardrop Pointer -->
-            <svg class="spin-wheel-pointer" viewBox="0 0 44 54" fill="none" aria-hidden="true">
-              <path d="M22 52 L8 26 A16 16 0 1 1 36 26 Z" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
-              <circle cx="22" cy="18" r="6" fill="#ffffff"/>
-            </svg>
-
-            <!-- Rotating 8-Slice SVG Wheel -->
-            <div id="spin-wheel-rotor" class="spin-wheel-rotor" role="button" tabindex="0" aria-label="چرخاندن گردونه شانس"></div>
-
-            <!-- Center Flame Spin Trigger -->
-            <button id="spin-wheel-center-btn" type="button" class="spin-wheel-center-btn" aria-label="بچرخون">
-              <img src="${logoImg}" alt="آتیش" class="w-9 h-9 object-contain pointer-events-none select-none" />
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button id="spin-sound-toggle-btn" type="button" class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer" aria-label="صدای کارت شانس" title="صدا روشن/خاموش">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+            <button id="close-spin-modal-btn" type="button" class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer" aria-label="بستن">
+              ${ICONS.close}
             </button>
           </div>
         </div>
 
-        <!-- Action / Result Area -->
+        <!-- 3-Card Mystery Pick Stage -->
+        <div class="studio-modal-stage rounded-3xl px-2.5 py-5">
+          <div id="mystery-cards-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3"></div>
+        </div>
+
+        <!-- Product Prize Showcase / Result Area -->
         <div id="spin-wheel-result" class="mt-4"></div>
       </div>
     </div>
@@ -1957,58 +1948,74 @@ function setupEventListeners() {
 
   const catBarEl = document.getElementById('category-bar');
   const catButtons = Array.from(document.querySelectorAll('.cat-btn'));
-  const CAT_INACTIVE_CLS = 'cat-btn flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer';
-  const CAT_ACTIVE_CLS = 'cat-btn cat-btn-active flex-shrink-0 flex flex-col items-center justify-center gap-1.5 group cursor-pointer';
+  const catBtnMap = new Map(catButtons.map(b => [b.dataset.category, b]));
   let scrollSpyLockUntil = 0;
 
-  // Scroll ONLY the horizontal category bar (never uses scrollIntoView which fights iOS vertical scroll momentum!)
+  // Scroll ONLY the horizontal category bar (read geometry BEFORE class writes so zero forced sync layout!)
   const centerCategoryPillHorizontally = (activeBtn) => {
     if (!catBarEl || !activeBtn) return;
     const barRect = catBarEl.getBoundingClientRect();
     const btnRect = activeBtn.getBoundingClientRect();
     const delta = (btnRect.left + btnRect.width / 2) - (barRect.left + barRect.width / 2);
-    if (Math.abs(delta) > 12) {
+    if (Math.abs(delta) > 16) {
       catBarEl.scrollTo({ left: catBarEl.scrollLeft + delta, behavior: 'smooth' });
     }
   };
 
   const setActiveCategoryPill = (catId, { scrollPill = true } = {}) => {
     if (!catId || catId === currentCategory) return;
+    const prevBtn = catBtnMap.get(currentCategory);
+    const nextBtn = catBtnMap.get(catId);
     currentCategory = catId;
-    let activeBtn = null;
-    for (const b of catButtons) {
-      const isMatch = b.dataset.category === catId;
-      b.className = isMatch ? CAT_ACTIVE_CLS : CAT_INACTIVE_CLS;
-      if (isMatch) activeBtn = b;
+    // Read horizontal pill offset BEFORE mutating classes (prevents forced synchronous reflow on Android/older iOS)
+    if (scrollPill && nextBtn) {
+      centerCategoryPillHorizontally(nextBtn);
     }
-    if (scrollPill && activeBtn) {
-      centerCategoryPillHorizontally(activeBtn);
-    }
+    if (prevBtn) prevBtn.classList.remove('cat-btn-active');
+    if (nextBtn) nextBtn.classList.add('cat-btn-active');
   };
 
   const stickyNavEl = document.querySelector('.sticky-category-nav');
   const heroSecEl = document.querySelector('.atish-seamless-hero');
   const headerEl = document.querySelector('header.glass-header');
+  const menuContainerEl = document.getElementById('menu-container');
   let cachedHeroH = heroSecEl ? heroSecEl.offsetHeight : 220;
   let cachedHeaderH = headerEl ? headerEl.offsetHeight : 64;
-  let cachedSections = [];
+  let cachedDocHeight = document.documentElement.scrollHeight;
+  let cachedSectionOffsets = [];
   let isStickyCompact = false;
 
+  // Measure section positions ONCE on layout changes (zero getBoundingClientRect/scrollHeight reads during scroll!)
   const refreshScrollMetrics = () => {
     cachedHeroH = heroSecEl ? heroSecEl.offsetHeight : 220;
     cachedHeaderH = headerEl ? headerEl.offsetHeight : 64;
-    cachedSections = Array.from(document.querySelectorAll('#menu-container > section[id^="sec-"]'));
+    cachedDocHeight = document.documentElement.scrollHeight;
+    const scrollY = window.scrollY;
+    const secs = Array.from(document.querySelectorAll('#menu-container > section[id^="sec-"]'));
+    cachedSectionOffsets = secs.map(sec => ({
+      id: sec.id.replace(/^sec-/, ''),
+      top: sec.getBoundingClientRect().top + scrollY
+    }));
   };
   window.addEventListener('resize', refreshScrollMetrics, { passive: true });
+  window.addEventListener('load', refreshScrollMetrics, { once: true });
+  if (typeof ResizeObserver !== 'undefined' && menuContainerEl) {
+    let roTimer = 0;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(roTimer);
+      roTimer = window.setTimeout(refreshScrollMetrics, 120);
+    });
+    ro.observe(menuContainerEl);
+  }
 
-  const syncStickyCompactState = () => {
+  const syncStickyCompactState = (y) => {
     if (!stickyNavEl) return;
     const enterY = Math.max(140, cachedHeroH + 8);
     const exitY = Math.max(60, enterY - 64);
-    if (!isStickyCompact && window.scrollY >= enterY) {
+    if (!isStickyCompact && y >= enterY) {
       isStickyCompact = true;
       stickyNavEl.classList.add('is-stuck');
-    } else if (isStickyCompact && window.scrollY <= exitY) {
+    } else if (isStickyCompact && y <= exitY) {
       isStickyCompact = false;
       stickyNavEl.classList.remove('is-stuck');
     }
@@ -2024,6 +2031,10 @@ function setupEventListeners() {
       if (searchQuery) {
         clearAllSearch();
       }
+      if (activeQuickFilter !== 'all') {
+        activeQuickFilter = 'all';
+        renderMenuItems();
+      }
 
       const targetCat = btn.dataset.category;
       scrollSpyLockUntil = Date.now() + 850;
@@ -2038,34 +2049,43 @@ function setupEventListeners() {
     });
   });
 
-  // Bidirectional Scroll-Spy + Adaptive Slim Sticky Category Bar (Zero per-scroll DOM queries)
+  // Bidirectional Scroll-Spy + Adaptive Slim Sticky Category Bar (ZERO DOM layout reads per scroll frame!)
   let scrollSpyTicking = false;
   const updateScrollSpy = () => {
     scrollSpyTicking = false;
-    syncStickyCompactState();
-    if (searchQuery || Date.now() < scrollSpyLockUntil) return;
-    if (!cachedSections.length || !cachedSections[0].isConnected) refreshScrollMetrics();
-    if (!cachedSections.length) return;
+    const y = window.scrollY;
+    const shouldCheckSpy = !searchQuery && Date.now() >= scrollSpyLockUntil && cachedSectionOffsets.length > 0;
+    let nextActiveId = null;
 
-    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
-    let activeId = cachedSections[0].id.replace(/^sec-/, '');
-    if (nearBottom) {
-      activeId = cachedSections[cachedSections.length - 1].id.replace(/^sec-/, '');
-    } else {
-      const triggerY = getStickyStackOffset() + 36;
-      for (const sec of cachedSections) {
-        if (sec.getBoundingClientRect().top <= triggerY) {
-          activeId = sec.id.replace(/^sec-/, '');
-        } else {
-          break;
+    if (shouldCheckSpy) {
+      const nearBottom = window.innerHeight + y >= cachedDocHeight - 40;
+      if (nearBottom) {
+        nextActiveId = cachedSectionOffsets[cachedSectionOffsets.length - 1].id;
+      } else {
+        const triggerDocY = y + getStickyStackOffset() + 36;
+        nextActiveId = cachedSectionOffsets[0].id;
+        for (let i = 0; i < cachedSectionOffsets.length; i++) {
+          if (cachedSectionOffsets[i].top <= triggerDocY) {
+            nextActiveId = cachedSectionOffsets[i].id;
+          } else {
+            break;
+          }
         }
       }
     }
-    setActiveCategoryPill(activeId, { scrollPill: true });
+
+    // Perform ALL DOM writes AFTER all reads so the browser never triggers a forced synchronous layout!
+    if (nextActiveId) {
+      setActiveCategoryPill(nextActiveId, { scrollPill: true });
+    }
+    syncStickyCompactState(y);
   };
 
-  refreshScrollMetrics();
-  syncStickyCompactState();
+  // Defer initial metric capture until menu sections are rendered
+  requestAnimationFrame(() => {
+    refreshScrollMetrics();
+    syncStickyCompactState(window.scrollY);
+  });
 
   window.addEventListener('scroll', () => {
     if (!scrollSpyTicking) {
@@ -2729,50 +2749,8 @@ function setupEventListeners() {
   }
   window.addEventListener('resize', syncHeaderHeight, { passive: true });
 
-  // Live Spin-the-Wheel Promo System (connected to ArvanCloud Edge Function)
+  // Live 3-Card Mystery Pick Promo System
   initSpinWheelSystem();
-
-  // Lightweight menu telemetry disabled by default to guarantee 0 customer S3 Read/Write requests
-  if (MENU_ANALYTICS_ENABLED) {
-    initMenuAnalytics();
-  }
-}
-
-const MENU_ANALYTICS_ENABLED = false;
-
-function trackMenuEvent(type, label = '') {
-  if (!MENU_ANALYTICS_ENABLED) return;
-  try {
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') return;
-    fetch(`${SPIN_API_BASE}/api/track`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(label ? { type, label } : { type }),
-      keepalive: true,
-    }).catch(() => {});
-  } catch {}
-}
-
-let menuAnalyticsBound = false;
-function initMenuAnalytics() {
-  try {
-    if (!sessionStorage.getItem('atish_visit_tracked')) {
-      sessionStorage.setItem('atish_visit_tracked', '1');
-      trackMenuEvent('visit');
-    }
-  } catch {}
-
-  if (menuAnalyticsBound) return;
-  menuAnalyticsBound = true;
-  document.addEventListener('click', (e) => {
-    const link = e.target?.closest?.('a[href]');
-    if (!link) return;
-    const href = link.getAttribute('href') || '';
-    if (href.startsWith('tel:')) trackMenuEvent('call');
-    else if (href.includes('snappfood.ir')) trackMenuEvent('snappfood');
-    else if (href.includes('instagram.com')) trackMenuEvent('instagram');
-  }, { passive: true });
 }
 
 
@@ -2789,19 +2767,97 @@ const SPIN_API_BASE = 'https://atish-api.hamidrghavami-srvao.arvanedge.ir';
 const SPIN_CODE_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days automatic expiry
 const SPIN_CODE_PATTERN = /^[A-Z][0-9]{2}-[0-9]{3}-[0-9]{3}$/; // e.g. K48-912-607
 
-const SPIN_WHEEL_SLICES = [
-  { id: 'disc-30', label: '۳۰٪ تخفیف', isWin: true, discount: 30, maxGlobal: 5, fill: '#b91c1c', textFill: '#fef08a', sub: 'جایزه بزرگ! ۳۰٪ تخفیف ویژه سفارش بعدی 🔥' },
-  { id: 'miss-next', label: 'دفعه بعد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار شانس یار نبود! به امید دفعه بعد 😅' },
-  { id: 'disc-10', label: '۱۰٪ تخفیف', isWin: true, discount: 10, maxGlobal: 15, fill: '#dc2626', textFill: '#ffffff', sub: 'تبریک! ۱۰٪ تخفیف ویژه سفارش تلفنی آتیش 🎉' },
-  { id: 'try-steak', label: 'نشد این بار', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار نشد 🙈 به امید شانس بهتر در دفعه بعد!' },
-  { id: 'disc-20', label: '۲۰٪ تخفیف', isWin: true, discount: 20, maxGlobal: 10, fill: '#b91c1c', textFill: '#fde68a', sub: 'فوق‌العاده! ۲۰٪ تخفیف اختصاصی برای سفارش بعدی شما 🔥' },
-  { id: 'miss-empty', label: 'پوچ شد!', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'این بار پوچ شد 😅 ولی پیتزاهای داغ آتیش همیشه منتظرتونن!' },
-  { id: 'disc-5', label: '۵٪ تخفیف', isWin: true, discount: 5, maxGlobal: 20, fill: '#dc2626', textFill: '#ffffff', sub: 'عالی! ۵٪ تخفیف ویژه روی سفارش تلفنی بعدی شما ✨' },
-  { id: 'try-burger', label: 'شانس بعدی', isWin: false, fill: '#fff7ed', textFill: '#991b1b', sub: 'شانس این دفعه یار نبود! به امید دفعه بعد 🔥' }
+// Targeted 2-Dish Iran-Economy Discounts (Cohesive Matte Charcoal + Atish Ember Palette):
+// 10% ONLY on پیتزا گوشت و قارچ آمریکایی (ap-4) + 5% ONLY on آتیش برگر (b-7)
+const SPIN_TARGET_OFFERS = [
+  {
+    id: 'offer-meat-10',
+    discount: 10,
+    itemId: 'ap-4',
+    shortLabel: '۱۰٪ گوشت و قارچ',
+    product: 'پیتزا گوشت و قارچ آمریکایی',
+    image: '/images/test-studio-meat-pizza.webp',
+    badgeClass: 'bg-orange-500/20 text-orange-300'
+  },
+  {
+    id: 'offer-burger-5',
+    discount: 5,
+    itemId: 'b-7',
+    shortLabel: '۵٪ آتیش برگر',
+    product: 'آتیش برگر',
+    image: '/images/studio-atish-burger.webp',
+    badgeClass: 'bg-white/[0.09] text-zinc-200'
+  }
 ];
+
+// 3-Card Mystery Pick Outcomes (2 Iran-Economy Target Dishes + 1 Miss — Easy to swap in SPIN_TARGET_OFFERS!)
+function getMysteryOutcomes() {
+  const meatOffer = SPIN_TARGET_OFFERS[0];
+  const burgerOffer = SPIN_TARGET_OFFERS[1];
+  return [
+    {
+      id: 'disc-10-meat',
+      cardShortTitle: 'گوشت و قارچ',
+      label: `${toPersianDigits(meatOffer.discount)}٪ ${meatOffer.product}`,
+      product: meatOffer.product,
+      itemId: meatOffer.itemId,
+      image: meatOffer.image,
+      isWin: true,
+      discount: meatOffer.discount,
+      tier: 'hot',
+      sub: `${toPersianDigits(meatOffer.discount)}٪ تخفیف اختصاصی فقط روی ${meatOffer.product}`
+    },
+    {
+      id: 'disc-5-burger',
+      cardShortTitle: 'آتیش برگر',
+      label: `${toPersianDigits(burgerOffer.discount)}٪ ${burgerOffer.product}`,
+      product: burgerOffer.product,
+      itemId: burgerOffer.itemId,
+      image: burgerOffer.image,
+      isWin: true,
+      discount: burgerOffer.discount,
+      tier: 'warm',
+      sub: `${toPersianDigits(burgerOffer.discount)}٪ تخفیف اختصاصی فقط روی ${burgerOffer.product}`
+    },
+    {
+      id: 'miss',
+      cardShortTitle: 'شانس بعدی',
+      label: 'شانس بعدی',
+      product: '',
+      itemId: null,
+      image: '',
+      isWin: false,
+      discount: 0,
+      tier: 'miss',
+      sub: 'این بار پوچ شد — دفعه بعدی دوباره شانست رو امتحان کن!'
+    }
+  ];
+}
+
+function resolveMysteryOutcome(outcomes, data) {
+  const id = String(data?.sliceId || '');
+  const pct = Number(data?.percent || 0);
+  if (pct === 10 || id.includes('10') || id.includes('meat')) return outcomes[0];
+  if (pct === 5 || id.includes('5') || id.includes('burger')) return outcomes[1];
+  if (id === 'disc-10-meat') return outcomes[0];
+  if (id === 'disc-5-burger') return outcomes[1];
+  return outcomes[2];
+}
 
 // Note: All secrets & quota enforcement live strictly in ArvanCloud Edge Function — NEVER in frontend/repo!
 async function requestSpinFromBackend() {
+  const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  if (isLocalHost) {
+    // Weighted demo outcome for localhost preview: 40% 10% Meat Pizza, 40% 5% Atish Burger, 20% Miss
+    const r = Math.random();
+    if (r < 0.4) {
+      return { ok: true, sliceId: 'disc-10-meat', code: 'K48-912-607', percent: 10, issuedAt: Date.now(), expiresAt: Date.now() + SPIN_CODE_TTL_MS };
+    }
+    if (r < 0.8) {
+      return { ok: true, sliceId: 'disc-5-burger', code: 'B25-418-903', percent: 5, issuedAt: Date.now(), expiresAt: Date.now() + SPIN_CODE_TTL_MS };
+    }
+    return { ok: true, sliceId: 'miss', code: null, percent: 0, issuedAt: Date.now(), expiresAt: Date.now() + SPIN_CODE_TTL_MS };
+  }
   const res = await fetch(`${SPIN_API_BASE}/api/spin`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' }
@@ -2813,244 +2869,468 @@ async function requestSpinFromBackend() {
   return data; // { ok, sliceId, code, percent, issuedAt, expiresAt }
 }
 
-function buildSpinWheelSvg() {
-  const cx = 180;
-  const cy = 180;
-  const r = 154;
-  const sliceAngle = 360 / SPIN_WHEEL_SLICES.length; // 45 deg
-
-  const polar = (angleDeg, radius) => {
-    const rad = ((angleDeg - 90) * Math.PI) / 180;
-    return {
-      x: cx + radius * Math.cos(rad),
-      y: cy + radius * Math.sin(rad)
-    };
-  };
-
-  const slicesMarkup = SPIN_WHEEL_SLICES.map((slice, i) => {
-    const startAngle = i * sliceAngle;
-    const endAngle = (i + 1) * sliceAngle;
-    const midAngle = startAngle + sliceAngle / 2;
-    const p1 = polar(startAngle, r);
-    const p2 = polar(endAngle, r);
-    const labelPos = polar(midAngle, r * 0.64);
-    const pathD = `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
-
-    return `
-      <g>
-        <path d="${pathD}" fill="${slice.fill}" stroke="#7f1d1d" stroke-width="1.5"/>
-        <text
-          x="${labelPos.x.toFixed(2)}"
-          y="${labelPos.y.toFixed(2)}"
-          fill="${slice.textFill}"
-          font-family="Vazirmatn, sans-serif"
-          font-weight="900"
-          font-size="14"
-          text-anchor="middle"
-          dominant-baseline="middle"
-          transform="rotate(${(midAngle - 90).toFixed(1)}, ${labelPos.x.toFixed(2)}, ${labelPos.y.toFixed(2)})"
-        >${slice.label}</text>
-      </g>
-    `;
-  }).join('');
-
-  const bulbsMarkup = Array.from({ length: 16 }, (_, idx) => {
-    const pos = polar(idx * 22.5, 166);
-    const isGold = idx % 2 === 0;
-    return `<circle cx="${pos.x.toFixed(2)}" cy="${pos.y.toFixed(2)}" r="3.6" fill="${isGold ? '#fef08a' : '#ffffff'}" opacity="0.95"/>`;
-  }).join('');
-
-  return `
-    <svg viewBox="0 0 360 360" class="w-full h-full block" aria-hidden="true">
-      <circle cx="${cx}" cy="${cy}" r="175" fill="#dc2626" stroke="#fbbf24" stroke-width="4"/>
-      <circle cx="${cx}" cy="${cy}" r="158" fill="#7f1d1d"/>
-      ${slicesMarkup}
-      ${bulbsMarkup}
-    </svg>
-  `;
-}
-
 function initSpinWheelSystem() {
   const openBtn = document.getElementById('btn-open-spin-wheel');
   const modal = document.getElementById('spin-wheel-modal');
   const closeBtn = document.getElementById('close-spin-modal-btn');
-  const rotor = document.getElementById('spin-wheel-rotor');
-  const centerBtn = document.getElementById('spin-wheel-center-btn');
+  const soundToggleBtn = document.getElementById('spin-sound-toggle-btn');
+  const cardsGrid = document.getElementById('mystery-cards-grid');
   const resultBox = document.getElementById('spin-wheel-result');
 
-  if (!modal || !rotor || !resultBox) return;
+  if (!modal || !cardsGrid || !resultBox) return;
 
-  rotor.innerHTML = buildSpinWheelSvg();
+  const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
-  let isSpinning = false;
-  let currentRotation = 0;
+  // Zero-Asset Web Audio API Sound Engine (100% Safari & iOS Safari Hardware-Clock Safe!)
+  let spinAudioCtx = null;
+  let spinMasterGain = null;
+  let spinSoundMuted = false;
 
-  const getSavedSpin = () => {
+  const SOUND_ON_SVG = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const SOUND_OFF_SVG = `<svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
+  const unlockAudioCtx = () => {
     try {
-      const raw = localStorage.getItem('atish_spin_result');
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!spinAudioCtx) {
+        spinAudioCtx = new AudioCtx();
+        spinMasterGain = spinAudioCtx.createGain();
+        spinMasterGain.gain.value = spinSoundMuted ? 0 : 1;
+        spinMasterGain.connect(spinAudioCtx.destination);
+      }
+      if (spinAudioCtx.state === 'suspended') {
+        spinAudioCtx.resume().catch(() => {});
+      }
+      // Safari / iOS Safari requires playing a synchronous buffer inside the tap gesture to wake hardware audio
+      const silentBuf = spinAudioCtx.createBuffer(1, 1, 22050);
+      const silentSrc = spinAudioCtx.createBufferSource();
+      silentSrc.buffer = silentBuf;
+      silentSrc.connect(spinMasterGain);
+      silentSrc.start(0);
+      return spinAudioCtx;
+    } catch {
       return null;
     }
   };
 
-  const renderIdleState = () => {
-    resultBox.innerHTML = `
-      <div class="text-center space-y-2.5">
-        <p class="text-xs text-zinc-300 leading-relaxed">
-          روی گردونه یا دکمه زیر کلیک کن! ۴ خانه تخفیف <strong class="text-amber-300">۵٪، ۱۰٪، ۲۰٪ و ۳۰٪</strong> منتظر شانس توئه.
-        </p>
-        <button
-          id="spin-wheel-cta-btn"
-          type="button"
-          class="w-full py-3 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:brightness-110 text-white font-black text-sm shadow-lg shadow-red-600/30 transition active:scale-[0.98]"
-        >
-          🎡 چرخاندن گردونه شانس
-        </button>
-      </div>
-    `;
-    document.getElementById('spin-wheel-cta-btn')?.addEventListener('click', startSpin);
+  // Tactile luxury card-flip snap + soft velvet whoosh (zero audio files)
+  const playCardFlip = (volume = 0.36) => {
+    if (spinSoundMuted) return;
+    const ctx = unlockAudioCtx();
+    if (!ctx || !spinMasterGain) return;
+    try {
+      const now = ctx.currentTime + 0.006;
+
+      // Layer 1: Crisp cardstock snap
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.065);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+      osc.connect(gain);
+      gain.connect(spinMasterGain);
+      osc.start(now);
+      osc.stop(now + 0.08);
+
+      // Layer 2: Short airy paper swish via filtered noise buffer
+      const bufLen = Math.floor(ctx.sampleRate * 0.09);
+      const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+      }
+      const noiseSrc = ctx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1600, now);
+      filter.Q.setValueAtTime(1.4, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.0001, now);
+      nGain.gain.linearRampToValueAtTime(volume * 0.55, now + 0.015);
+      nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+      noiseSrc.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(spinMasterGain);
+      noiseSrc.start(now);
+      noiseSrc.stop(now + 0.095);
+    } catch {}
   };
 
-  const renderResultState = (slice, code, expiresAt) => {
+  // Warm ascending luxury bell chime on win
+  const playWinChime = (delaySec = 0.02) => {
+    if (spinSoundMuted) return;
+    const ctx = unlockAudioCtx();
+    if (!ctx || !spinMasterGain) return;
+    try {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      notes.forEach((freq, idx) => {
+        const start = ctx.currentTime + delaySec + idx * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(0.32, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.50);
+
+        osc.connect(gain);
+        gain.connect(spinMasterGain);
+        osc.start(start);
+        osc.stop(start + 0.54);
+      });
+    } catch {}
+  };
+
+  // Subtle soft muted tone on non-win
+  const playMissTone = (delaySec = 0.02) => {
+    if (spinSoundMuted) return;
+    const ctx = unlockAudioCtx();
+    if (!ctx || !spinMasterGain) return;
+    try {
+      const now = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(195, now + 0.24);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+
+      osc.connect(gain);
+      gain.connect(spinMasterGain);
+      osc.start(now);
+      osc.stop(now + 0.30);
+    } catch {}
+  };
+
+  soundToggleBtn?.addEventListener('click', () => {
+    spinSoundMuted = !spinSoundMuted;
+    soundToggleBtn.innerHTML = spinSoundMuted ? SOUND_OFF_SVG : SOUND_ON_SVG;
+    if (spinMasterGain && spinAudioCtx) {
+      spinMasterGain.gain.setValueAtTime(spinSoundMuted ? 0 : 1, spinAudioCtx.currentTime);
+    }
+    if (!spinSoundMuted) playCardFlip(0.28);
+  });
+
+  let isPicking = false;
+  let hasPickedThisOpen = false;
+
+  const getSavedSpin = () => {
+    if (isLocalHost) return null; // Allow unlimited test picks on localhost
+    try {
+      const raw = localStorage.getItem('atish_spin_result');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const buildCardBackHtml = (outcome, isPicked) => {
+    if (outcome.isWin) {
+      const isHot = outcome.tier === 'hot';
+      return `
+        <div class="mystery-card-back-inner ${isHot ? 'is-hot' : 'is-warm'}">
+          ${isPicked ? `<span class="mystery-picked-tag">شانس شما</span>` : ''}
+          <img src="${outcome.image}" alt="${outcome.product}" class="w-16 h-12 sm:w-20 sm:h-14 object-contain flex-shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]" />
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black leading-none ${isHot ? 'bg-gradient-to-l from-[#f97316] to-[#ea580c] text-white' : 'bg-orange-500/20 text-orange-200 border border-orange-400/30'}">${toPersianDigits(outcome.discount)}٪ تخفیف</span>
+          <span class="text-[10.5px] font-extrabold text-zinc-100 leading-tight text-center line-clamp-1">${outcome.cardShortTitle}</span>
+        </div>
+      `;
+    }
+    return `
+      <div class="mystery-card-back-inner is-miss">
+        ${isPicked ? `<span class="mystery-picked-tag is-miss-tag">انتخاب شما</span>` : ''}
+        <span class="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-zinc-500">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </span>
+        <span class="text-[11px] font-black text-zinc-400 leading-tight text-center">شانس بعدی</span>
+      </div>
+    `;
+  };
+
+  const renderMysteryCards = (revealedState = null) => {
+    const labels = ['کارت ۱', 'کارت ۲', 'کارت ۳'];
+    cardsGrid.innerHTML = [0, 1, 2].map((idx) => {
+      const isRevealed = Boolean(revealedState);
+      const isPicked = revealedState?.pickedIdx === idx;
+      const isDimmed = isRevealed && !isPicked;
+      const outcome = revealedState?.cardOutcomes?.[idx] || null;
+      return `
+        <button
+          type="button"
+          data-card-idx="${idx}"
+          class="mystery-card ${isRevealed ? 'is-flipped' : ''} ${isPicked ? 'is-picked' : ''} ${isDimmed ? 'is-dimmed' : ''}"
+          aria-label="انتخاب ${labels[idx]}"
+          ${isRevealed ? 'disabled' : ''}
+        >
+          <div class="mystery-card-inner">
+            <div class="mystery-card-face mystery-card-front">
+              <div class="mystery-card-frame">
+                <span class="mystery-card-emblem" aria-hidden="true">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2.5c1.8 3.2 4.8 5.2 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-1.6.5-3 1.4-4.2.2 1.2 1 2 2 2.3-.5-2.6.2-5 1.4-7.3Z"/>
+                  </svg>
+                </span>
+                <span class="text-[11px] font-extrabold text-zinc-300 tracking-tight">${labels[idx]}</span>
+              </div>
+            </div>
+            <div class="mystery-card-face mystery-card-back" data-card-back="${idx}">
+              ${outcome ? buildCardBackHtml(outcome, isPicked) : ''}
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    if (!revealedState) {
+      cardsGrid.querySelectorAll('.mystery-card').forEach((cardEl) => {
+        cardEl.addEventListener('click', () => {
+          const idx = Number(cardEl.getAttribute('data-card-idx'));
+          pickMysteryCard(idx);
+        });
+      });
+    }
+  };
+
+  const renderIdleState = () => {
+    hasPickedThisOpen = false;
+    renderMysteryCards(null);
+    resultBox.innerHTML = `
+      <div class="space-y-3">
+        <!-- 2-Dish Floating Cutout Prize Showcase (10% American Meat Pizza + 5% Atish Burger) -->
+        <div class="grid grid-cols-2 gap-2.5 text-right">
+          ${SPIN_TARGET_OFFERS.map(offer => {
+            const dish = menuData.items?.find(i => i.id === offer.itemId);
+            const origPrice = dish?.price ? Number(dish.price) : 0;
+            const discPrice = origPrice ? Math.round(origPrice * (1 - offer.discount / 100)) : 0;
+            return `
+              <div class="rounded-[20px] bg-[#101014] p-3 flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${offer.badgeClass}">${toPersianDigits(offer.discount)}٪ تخفیف</span>
+                  <img src="${offer.image}" alt="${offer.product}" class="w-12 h-9 object-contain flex-shrink-0" />
+                </div>
+                <div>
+                  <div class="text-[11.5px] font-black text-white leading-snug">${offer.product}</div>
+                  ${origPrice ? `
+                    <div class="flex items-center gap-1.5 mt-1 text-[10px]">
+                      <span class="font-bold text-orange-300">${formatPrice(discPrice)}</span>
+                      <span class="text-zinc-500 line-through">${toPersianDigits(origPrice.toLocaleString('en-US'))}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <p class="text-center text-[11.5px] text-zinc-400 font-semibold py-0.5">
+          روی یکی از ۳ کارت بالا ضربه بزنید تا جایزه شما باز شود
+        </p>
+      </div>
+    `;
+  };
+
+  const renderResultState = (outcome, code, expiresAt) => {
     const restaurantPhone = menuData?.restaurant?.phone || CONFIG.phoneNumber || '02122561949';
     const isExpired = expiresAt && Date.now() > expiresAt;
+    const targetItem = outcome.itemId ? menuData.items?.find(i => i.id === outcome.itemId) : null;
+    const localRetryBtn = isLocalHost
+      ? `<button id="mystery-local-retry-btn" type="button" class="w-full py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-zinc-300 font-bold text-[11px] transition cursor-pointer">انتخاب دوباره (تست لوکال)</button>`
+      : '';
 
-    if (slice.isWin) {
+    if (outcome.isWin) {
       resultBox.innerHTML = `
-        <div class="p-4 rounded-2xl bg-gradient-to-b from-red-950/50 to-[#18181c] border border-amber-400/45 text-center space-y-3 shadow-xl">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-black">
-            <span>${isExpired ? '⌛' : '🎉'}</span>
-            <span>${isExpired ? 'مهلت ۳ روزه این کد به پایان رسیده است' : `برنده ${toPersianDigits(slice.discount)}٪ تخفیف شدی!`}</span>
+        <div class="p-4 rounded-[24px] bg-[#101014] text-center space-y-3">
+          <div class="flex items-center justify-center gap-2.5">
+            ${outcome.image ? `<img src="${outcome.image}" alt="${outcome.product}" class="w-12 h-9 object-contain" />` : ''}
+            <div class="text-right">
+              <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10.5px] font-black">
+                ${isExpired ? 'کد منقضی شده' : `${toPersianDigits(outcome.discount)}٪ تخفیف`}
+              </div>
+              <div class="text-xs sm:text-sm font-black text-white mt-0.5">${outcome.product || 'غذای منتخب'}</div>
+            </div>
           </div>
-          <p class="text-xs text-zinc-200 leading-relaxed">${slice.sub}</p>
 
           ${!isExpired ? `
-            <div class="p-3 rounded-xl bg-black/70 border border-amber-400/40 flex items-center justify-between gap-2 max-w-xs mx-auto">
-              <span dir="ltr" class="font-mono font-black text-lg text-amber-300 tracking-wider select-all">${code}</span>
-              <button id="copy-spin-code-btn" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black text-xs hover:brightness-110 transition">
-                کپی
+            <div class="p-2 pr-4 rounded-full bg-[#1b1b22] flex items-center justify-between gap-2 max-w-xs mx-auto">
+              <span dir="ltr" class="font-mono font-black text-base text-orange-300 tracking-wider select-all">${escapeHtml(code || '')}</span>
+              <button id="copy-spin-code-btn" type="button" class="px-4 py-1.5 rounded-full bg-[#2a2a34] hover:bg-[#363642] text-white font-black text-xs active:scale-95 transition cursor-pointer">
+                کپی کد
               </button>
             </div>
 
-            <p class="text-[11px] text-zinc-300 font-bold">
-              مهلت استفاده: ۳ روز (پس از ۳ روز به‌صورت خودکار منقضی می‌شود)
+            <p class="text-[11px] text-zinc-500 font-medium">
+              مهلت استفاده: ۳ روز · مخصوص ${outcome.product} (تلفنی و حضوری)
             </p>
 
-            <a href="tel:${restaurantPhone}" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs transition flex items-center justify-center gap-1.5 shadow-md">
-              <span>📞</span>
-              <span>تماس و ثبت سفارش با تخفیف (۰۲۱-۲۲۵۶۱۹۴۹)</span>
-            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="tel:${restaurantPhone}" class="py-2.5 px-3 rounded-full bg-[#22222a] hover:bg-[#2d2d37] active:scale-[0.98] text-white font-bold text-xs transition flex items-center justify-center gap-1.5 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:text-emerald-400">
+                ${ICONS.phone}
+                <span>تماس و سفارش</span>
+              </a>
+              ${targetItem ? `
+                <button id="spin-jump-item-btn" type="button" class="py-2.5 px-3 rounded-full bg-gradient-to-l from-[#f97316] to-[#ea580c] hover:brightness-110 active:scale-[0.98] text-white font-black text-xs transition cursor-pointer">
+                  مشاهده غذا
+                </button>
+              ` : ''}
+            </div>
           ` : ''}
+          ${localRetryBtn}
         </div>
       `;
 
+      document.getElementById('spin-jump-item-btn')?.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        if (targetItem) openItemModal(targetItem);
+      });
+
       document.getElementById('copy-spin-code-btn')?.addEventListener('click', () => {
-        navigator.clipboard?.writeText(`کد تخفیف ${toPersianDigits(slice.discount)}٪ آتیش: ${code}`).then(() => {
+        navigator.clipboard?.writeText(`کد تخفیف ${toPersianDigits(outcome.discount)}٪ آتیش: ${code}`).then(() => {
           showToast('کد تخفیف کپی شد ✓');
         }).catch(() => {
           showToast(`کد: ${code}`);
         });
       });
     } else {
-      const targetItem = slice.itemId ? menuData.items?.find(i => i.id === slice.itemId) : null;
       resultBox.innerHTML = `
-        <div class="p-4 rounded-2xl bg-[#1b1b22] border border-white/[0.12] text-center space-y-3">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.08] text-zinc-200 text-xs font-black">
-            <span>${slice.label}</span>
+        <div class="p-4 rounded-[24px] bg-[#101014] text-center space-y-3">
+          <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/[0.07] text-zinc-300 text-xs font-black">
+            شانس بعدی
           </div>
-          <p class="text-xs text-zinc-300 leading-relaxed">${slice.sub}</p>
-          ${targetItem ? `
-            <button id="spin-view-item-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black text-xs transition hover:brightness-105">
-              مشاهده ${targetItem.title} در منو 🍽️
-            </button>
-          ` : ''}
+          <p class="text-xs text-zinc-400 leading-relaxed">${outcome.sub}</p>
+          ${localRetryBtn}
         </div>
       `;
-
-      if (targetItem) {
-        document.getElementById('spin-view-item-btn')?.addEventListener('click', () => {
-          modal.classList.add('hidden');
-          openItemModal(targetItem);
-        });
-      }
     }
+
+    document.getElementById('mystery-local-retry-btn')?.addEventListener('click', () => {
+      playCardFlip(0.24);
+      renderIdleState();
+    });
   };
 
-  async function startSpin() {
-    if (isSpinning) return;
+  async function pickMysteryCard(pickedIdx) {
+    if (isPicking || hasPickedThisOpen) return;
 
+    const outcomes = getMysteryOutcomes();
     const existing = getSavedSpin();
     if (existing) {
-      const savedSlice = SPIN_WHEEL_SLICES.find(s => s.id === existing.sliceId);
-      if (savedSlice) {
-        renderResultState(savedSlice, existing.code, existing.expiresAt);
-        return;
+      const savedOutcome = resolveMysteryOutcome(outcomes, existing);
+      const others = outcomes.filter(o => o.id !== savedOutcome.id);
+      const cardOutcomes = [null, null, null];
+      cardOutcomes[pickedIdx] = savedOutcome;
+      let oIdx = 0;
+      for (let i = 0; i < 3; i++) {
+        if (i !== pickedIdx) cardOutcomes[i] = others[oIdx++];
       }
+      renderMysteryCards({ pickedIdx, cardOutcomes });
+      renderResultState(savedOutcome, existing.code, existing.expiresAt);
+      return;
     }
 
-    isSpinning = true;
-    if (centerBtn) centerBtn.disabled = true;
+    isPicking = true;
+    // Unlock Web Audio synchronously inside user tap gesture BEFORE any await (critical for Safari/iOS!)
+    unlockAudioCtx();
+    playCardFlip(0.42);
 
-    resultBox.innerHTML = `
-      <div class="py-3 text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-black">
-          <span>✨</span>
-          <span>گردونه در حال چرخش... ببینیم شانست چیه!</span>
-        </div>
-      </div>
-    `;
+    const allCards = Array.from(cardsGrid.querySelectorAll('.mystery-card'));
+    allCards.forEach(c => { c.disabled = true; });
 
     try {
       const data = await requestSpinFromBackend();
-      const sliceIndex = SPIN_WHEEL_SLICES.findIndex(s => s.id === data.sliceId);
-      const chosenSlice = SPIN_WHEEL_SLICES[sliceIndex >= 0 ? sliceIndex : 1];
-      const sliceAngle = 360 / SPIN_WHEEL_SLICES.length;
-      const sliceCenter = (sliceIndex >= 0 ? sliceIndex : 1) * sliceAngle + sliceAngle / 2;
-      const safeOffset = (Math.random() - 0.5) * 20;
-      const targetMod = (360 - sliceCenter + safeOffset + 360) % 360;
-      const currentMod = ((currentRotation % 360) + 360) % 360;
-      const deltaToTarget = (targetMod - currentMod + 360) % 360;
+      const chosenOutcome = resolveMysteryOutcome(outcomes, data);
+
+      // Assign chosen outcome to picked card & shuffle the other 2 outcomes onto remaining cards
+      const remainingOutcomes = outcomes.filter(o => o.id !== chosenOutcome.id);
+      if (Math.random() > 0.5) remainingOutcomes.reverse();
+
+      const cardOutcomes = [null, null, null];
+      cardOutcomes[pickedIdx] = chosenOutcome;
+      let rPtr = 0;
+      for (let i = 0; i < 3; i++) {
+        if (i !== pickedIdx) cardOutcomes[i] = remainingOutcomes[rPtr++];
+      }
+
+      // Populate backs before flipping
+      allCards.forEach((cardEl, i) => {
+        const backEl = cardEl.querySelector(`[data-card-back="${i}"]`);
+        if (backEl) backEl.innerHTML = buildCardBackHtml(cardOutcomes[i], i === pickedIdx);
+      });
 
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      currentRotation += (prefersReduced ? 0 : 6 * 360) + deltaToTarget;
+      const pickedCardEl = allCards[pickedIdx];
+      if (pickedCardEl) {
+        pickedCardEl.classList.add('is-flipped', 'is-picked');
+      }
 
-      rotor.style.transition = prefersReduced
-        ? 'none'
-        : 'transform 4.6s cubic-bezier(0.12, 0.88, 0.16, 1)';
-      rotor.style.transform = `rotate(${currentRotation.toFixed(2)}deg)`;
+      const finishReveal = () => {
+        hasPickedThisOpen = true;
+        isPicking = false;
+        if (chosenOutcome.isWin) playWinChime(0.02);
+        else playMissTone(0.02);
 
-      const finishSpin = () => {
-        isSpinning = false;
-        if (centerBtn) centerBtn.disabled = false;
         const expiresAt = data.expiresAt || (Date.now() + SPIN_CODE_TTL_MS);
         try {
           localStorage.setItem('atish_spin_result', JSON.stringify({
-            sliceId: chosenSlice.id,
+            sliceId: chosenOutcome.id,
+            percent: chosenOutcome.discount,
+            pickedIdx,
             code: data.code || null,
             issuedAt: data.issuedAt || Date.now(),
             expiresAt
           }));
-        } catch (e) {}
-        renderResultState(chosenSlice, data.code || null, expiresAt);
+        } catch {}
+
+        renderResultState(chosenOutcome, data.code || null, expiresAt);
+
+        // Softly reveal the other 2 unselected cards shortly after so user sees what was hidden
+        setTimeout(() => {
+          allCards.forEach((cardEl, i) => {
+            if (i !== pickedIdx) {
+              cardEl.classList.add('is-flipped', 'is-dimmed');
+            }
+          });
+          playCardFlip(0.16);
+        }, prefersReduced ? 0 : 480);
       };
 
-      if (prefersReduced) finishSpin();
-      else setTimeout(finishSpin, 4700);
-    } catch (err) {
-      isSpinning = false;
-      if (centerBtn) centerBtn.disabled = false;
-      showToast('خطا در اتصال به سرور گردونه');
+      if (prefersReduced) {
+        finishReveal();
+      } else {
+        setTimeout(finishReveal, 420);
+      }
+    } catch {
+      isPicking = false;
+      showToast('خطا در اتصال به سرور کارت شانس');
       renderIdleState();
     }
   }
 
   const openModal = () => {
+    unlockAudioCtx();
+    const outcomes = getMysteryOutcomes();
     const saved = getSavedSpin();
     if (saved) {
-      const savedSlice = SPIN_WHEEL_SLICES.find(s => s.id === saved.sliceId);
-      if (savedSlice) renderResultState(savedSlice, saved.code, saved.expiresAt);
-      else renderIdleState();
+      const savedOutcome = resolveMysteryOutcome(outcomes, saved);
+      const savedIdx = typeof saved.pickedIdx === 'number' ? saved.pickedIdx : 1;
+      const others = outcomes.filter(o => o.id !== savedOutcome.id);
+      const cardOutcomes = [null, null, null];
+      cardOutcomes[savedIdx] = savedOutcome;
+      let oPtr = 0;
+      for (let i = 0; i < 3; i++) {
+        if (i !== savedIdx) cardOutcomes[i] = others[oPtr++];
+      }
+      hasPickedThisOpen = true;
+      renderMysteryCards({ pickedIdx: savedIdx, cardOutcomes });
+      renderResultState(savedOutcome, saved.code, saved.expiresAt);
     } else {
       renderIdleState();
     }
@@ -3058,23 +3338,17 @@ function initSpinWheelSystem() {
   };
 
   openBtn?.addEventListener('click', openModal);
-  closeBtn?.addEventListener('click', () => { if (!isSpinning) modal.classList.add('hidden'); });
+  closeBtn?.addEventListener('click', () => { if (!isPicking) modal.classList.add('hidden'); });
   modal.addEventListener('click', (e) => {
-    if (e.target === modal && !isSpinning) modal.classList.add('hidden');
+    if (e.target === modal && !isPicking) modal.classList.add('hidden');
   });
-  rotor.addEventListener('click', startSpin);
-  rotor.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      startSpin();
-    }
-  });
-  centerBtn?.addEventListener('click', startSpin);
 
-  // Keep zero idle Edge Compute / S3 reads while Spin-the-Wheel is disabled.
-  // Flip SPIN_WHEEL_POLLING_ENABLED to true only when launching a Spin-the-Wheel campaign.
+  // Keep zero idle Edge Compute / S3 reads while disabled in production.
+  // Show locally on localhost/127.0.0.1 so you can preview & test in Safari.
   const SPIN_WHEEL_POLLING_ENABLED = false;
-  if (SPIN_WHEEL_POLLING_ENABLED) {
+  if (isLocalHost) {
+    openBtn?.classList.remove('hidden');
+  } else if (SPIN_WHEEL_POLLING_ENABLED) {
     fetch(`${SPIN_API_BASE}/api/wheel-status`)
       .then(r => r.json())
       .then(status => {
@@ -3235,7 +3509,7 @@ function clearTray() {
 
 function getOrderSummaryText() {
   const itemIds = Object.keys(orderTray);
-  let orderSummaryText = `📋 پیش‌فاکتور اقلام سفارش - رستوران آتیش:\n\n`;
+  let orderSummaryText = `سفارش من از پیتزا آتیش:\n`;
   let orderTotalSum = 0;
   itemIds.forEach((id, idx) => {
     const item = getTrayItemDetails(id);
@@ -3244,17 +3518,56 @@ function getOrderSummaryText() {
       const itemPrice = item.price ? Number(item.price) : 0;
       const subtotal = itemPrice * qty;
       orderTotalSum += subtotal;
-      const priceText = itemPrice > 0 ? ` (${formatPrice(subtotal)})` : '';
+      const priceText = itemPrice > 0 ? ` — ${formatPrice(subtotal)}` : '';
       orderSummaryText += `${toPersianDigits(idx + 1)}. ${item.title} × ${toPersianDigits(qty)}${priceText}\n`;
     }
   });
   if (orderTotalSum > 0) {
-    orderSummaryText += `\n💰 جمع کل سفارش: ${formatPrice(orderTotalSum)}\n`;
+    orderSummaryText += `\nجمع کل: ${formatPrice(orderTotalSum)}\n`;
   }
-  orderSummaryText += `\n📍 آدرس: خیابان دولت تهران، محله دروس، روبه‌روی بانک ملت بین کوچه خرداد و معتمدی، پلاک ۱۰۰\n`;
-  orderSummaryText += `📞 تلفن سفارش مستقیم: ۰۲۱-۲۲۵۶۱۹۴۹\n`;
-  orderSummaryText += `🛵 سفارش آنلاین در اسنپ‌فود: https://snappfood.ir/restaurant/menu/پیتزا_آتیش-r-p44gzx/`;
+  orderSummaryText += `تلفن سفارش: ۰۲۱-۲۲۵۶۱۹۴۹`;
   return orderSummaryText;
+}
+
+function getSmartTrayUpsells(itemIds) {
+  const mainCats = new Set(['american-pizzas', 'family-pizzas', 'italian-pizzas', 'burgers', 'sandwiches', 'fried']);
+  let hasMain = false;
+  let hasDrink = false;
+  let hasSide = false;
+  for (const key of itemIds) {
+    const baseId = key.split(':')[0];
+    const it = menuData.items?.find(i => i.id === baseId);
+    if (!it) continue;
+    if (mainCats.has(it.categoryId)) hasMain = true;
+    if (it.categoryId === 'drinks') hasDrink = true;
+    if (it.categoryId === 'sides') hasSide = true;
+  }
+  if (!hasMain || (hasDrink && hasSide)) return [];
+
+  const picks = [];
+  if (!hasDrink) {
+    const coke = menuData.items?.find(i => i.id === 'dr-2');
+    if (coke) {
+      picks.push({
+        trayKey: 'dr-2:coke',
+        title: 'نوشابه کوکا',
+        price: coke.price,
+        image: getCutoutSrc(coke.image) || getImgSrc(coke.image)
+      });
+    }
+  }
+  if (!hasSide) {
+    const fries = menuData.items?.find(i => i.id === 'sd-1');
+    if (fries) {
+      picks.push({
+        trayKey: 'sd-1',
+        title: 'سیب‌زمینی ساده',
+        price: fries.price,
+        image: getCutoutSrc(fries.image) || getImgSrc(fries.image)
+      });
+    }
+  }
+  return picks.slice(0, 2);
 }
 
 function renderTrayModal() {
@@ -3288,6 +3601,7 @@ function renderTrayModal() {
   }
 
   const totalPrice = getTrayTotalPrice();
+  const upsells = getSmartTrayUpsells(itemIds);
 
   box.innerHTML = `
     <!-- Clean 3-Slot Minimal Header (Close · Title · Clear All) -->
@@ -3376,6 +3690,33 @@ function renderTrayModal() {
       }).join('')}
     </div>
 
+    ${upsells.length > 0 ? `
+      <!-- Smart 1-Tap Drink / Side Upsell (Shown Only When Missing Drink or Side) -->
+      <div class="px-4 pb-3">
+        <div class="text-[10.5px] text-zinc-400 font-semibold mb-1.5 px-1">کنار سفارشتون اضافه کنید:</div>
+        <div class="grid ${upsells.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+          ${upsells.map(u => `
+            <button
+              type="button"
+              data-upsell-key="${u.trayKey}"
+              class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.09] active:scale-[0.98] transition cursor-pointer text-right"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${u.image}" alt="${u.title}" class="w-8 h-7 object-contain flex-shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-zinc-100 truncate">${u.title}</div>
+                  <div class="text-[10px] font-bold text-amber-400">${formatPrice(u.price)}</div>
+                </div>
+              </div>
+              <span class="w-6 h-6 rounded-full bg-gradient-to-l from-[#f97316] to-[#ea580c] text-white flex items-center justify-center flex-shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5">
+                ${ICONS.plus}
+              </span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+
     <!-- Grounded Minimalist Summary Sheet (Dashed Divider + Total + Clean Actions) -->
     <div id="tray-total-card" class="mt-auto bg-[#111115] rounded-t-[28px] px-5 pt-4 pb-5 flex flex-col">
       <div class="flex items-center justify-between text-xs text-zinc-400">
@@ -3411,20 +3752,31 @@ function renderTrayModal() {
         </a>
       </div>
 
-      <!-- Lightweight Copy Action Link (Zero Extra Box Clutter) -->
+      <!-- 1-Tap Phone/SMS Ready Order Copy Pill -->
       <button 
         type="button"
         id="btn-copy-order" 
-        class="mt-3 mx-auto py-1 px-3 rounded-full text-[11px] font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+        class="mt-2.5 w-full py-2.5 px-4 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 hover:text-white text-[11.5px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5 [&_svg]:text-amber-400"
       >
         ${ICONS.copy}
-        <span>کپی متن پیش‌فاکتور</span>
+        <span>کپی لیست سفارش (برای تماس یا پیامک)</span>
       </button>
     </div>
   `;
 
   document.getElementById('close-tray-btn')?.addEventListener('click', () => {
     document.getElementById('tray-modal')?.classList.add('hidden');
+  });
+
+  box.querySelectorAll('button[data-upsell-key]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.upsellKey;
+      if (key) {
+        addItemToTray(key);
+        showToast('به پیش‌فاکتور اضافه شد ✓');
+      }
+    });
   });
 
   box.querySelectorAll('button[data-action]').forEach(btn => {
@@ -3440,9 +3792,28 @@ function renderTrayModal() {
   });
 
   document.getElementById('btn-copy-order')?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(getOrderSummaryText()).then(() => {
-      showToast('متن سفارش کپی شد');
-    });
+    const text = getOrderSummaryText();
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('لیست سفارش کپی شد ✓');
+      }).catch(() => {
+        showToast('لیست سفارش آماده خواندن است');
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('لیست سفارش کپی شد ✓');
+      } catch {
+        showToast('لیست سفارش آماده خواندن است');
+      }
+    }
   });
 
   document.getElementById('btn-clear-tray')?.addEventListener('click', () => {
@@ -3490,7 +3861,7 @@ const STUDIO_CUTOUT_MAP = {
   '4F-Family.webp': '/images/studio-4F-Family.webp',
   'Chicken-family.webp': '/images/studio-Chicken-family.webp',
   'Makhsos-Peperoni-Family.webp': '/images/studio-Makhsos-Peperoni-Family.webp',
-  'Vegtables-Family-Pizza.webp': '/images/studio-Vegtables-Family-Pizza.webp',
+  'Vegtables-Family-Pizza.webp': '/images/studio-Vegtables-Family-Pizza.webp?v=2',
   // Italian Pizzas (all 7 complete!)
   'Atish-Italian.webp': '/images/studio-Atish-Italian.webp',
   'Peperoni-Italian.webp': '/images/studio-Peperoni-Italian.webp',
@@ -3498,7 +3869,7 @@ const STUDIO_CUTOUT_MAP = {
   'Italian-pizza-crunchy.webp': '/images/studio-Italian-pizza-crunchy.webp',
   'Steak-Italian-Pizza.webp': '/images/studio-Steak-Italian-Pizza.webp',
   'Sosis-Mushroom-Italian.webp': '/images/studio-Sosis-Mushroom-Italian.webp',
-  'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp',
+  'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp?v=2',
   // Burgers (all 8 complete!)
   'burger.webp': '/images/studio-burger.webp',
   'cheese-burger.webp': '/images/studio-cheese-burger.webp',
@@ -3599,7 +3970,7 @@ function openItemModal(item) {
   const box = document.getElementById('item-modal-box');
   const restaurant = menuData?.restaurant || CONFIG;
   if (!modal || !box) return;
-  if (item?.title) trackMenuEvent('item', item.title);
+  // Item detail opened
 
   const hasShapes = item.shapes && item.shapes.length > 1;
   let activeShapeId = hasShapes ? (itemSelectedShape[item.id] || item.shapes[0].id) : null;
@@ -3976,7 +4347,70 @@ function renderMenuItems() {
     return;
   }
 
-  container.innerHTML = categories.map((category, catIdx) => {
+  const QUICK_FILTERS = [
+    { id: 'all', label: 'همه منو' },
+    { id: 'featured', label: '★ پیشنهاد سرآشپز' },
+    { id: 'heart', label: 'طرح قلبی' },
+    { id: 'veggie', label: 'گیاهی' }
+  ];
+  const VEGGIE_IDS = new Set(['ap-5', 'fp-5']);
+
+  const quickFilterBarHtml = `
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-6 pb-0.5" role="tablist" aria-label="فیلتر سریع منو">
+      ${QUICK_FILTERS.map(f => {
+        const isOn = activeQuickFilter === f.id;
+        return `
+          <button
+            type="button"
+            data-quick-filter="${f.id}"
+            role="tab"
+            aria-selected="${isOn ? 'true' : 'false'}"
+            class="flex-shrink-0 h-8 px-3.5 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
+              isOn
+                ? 'bg-gradient-to-l from-[#f97316] to-[#ea580c] text-white shadow-[0_8px_18px_-8px_rgba(234,88,12,0.65)]'
+                : 'bg-[#17171d] text-zinc-300 hover:bg-[#22222b] hover:text-white'
+            }"
+          >
+            ${f.label}
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  if (activeQuickFilter !== 'all') {
+    let filtered = items;
+    if (activeQuickFilter === 'featured') {
+      filtered = items.filter(i => i.isChefRecommendation);
+    } else if (activeQuickFilter === 'heart') {
+      filtered = items.filter(i => i.shapes?.some(s => s.id === 'heart'));
+    } else if (activeQuickFilter === 'veggie') {
+      filtered = items.filter(i => VEGGIE_IDS.has(i.id));
+    }
+    const activeLabel = QUICK_FILTERS.find(f => f.id === activeQuickFilter)?.label || '';
+    container.innerHTML = `
+      ${quickFilterBarHtml}
+      <section class="mb-10">
+        <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-white/[0.08]">
+          <h2 class="text-base sm:text-lg font-black text-white">${activeLabel}</h2>
+          <span class="text-[11px] text-zinc-400 font-semibold">${toPersianDigits(filtered.length)} غذا</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+          ${filtered.map((item, idx) => renderFoodCard(item, idx < 4)).join('')}
+        </div>
+      </section>
+    `;
+    container.querySelectorAll('button[data-quick-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeQuickFilter = btn.dataset.quickFilter || 'all';
+        renderMenuItems();
+      });
+    });
+    attachCardEvents();
+    return;
+  }
+
+  container.innerHTML = quickFilterBarHtml + categories.map((category, catIdx) => {
     const categoryItems = items.filter(i => i.categoryId === category.id);
     if (categoryItems.length === 0) return '';
 
@@ -4006,6 +4440,13 @@ function renderMenuItems() {
       </section>
     `;
   }).join('');
+
+  container.querySelectorAll('button[data-quick-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeQuickFilter = btn.dataset.quickFilter || 'all';
+      renderMenuItems();
+    });
+  });
 
   attachCardEvents();
 }

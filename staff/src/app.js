@@ -3,8 +3,8 @@ import {
   authenticateCashier,
   authenticateOwner,
   checkDiscountCode,
+  clearOwnerSession,
   getDashboardSummary,
-  getOwnerMetrics,
   isDeviceAuthenticated,
   logoutDevice,
   redeemDiscountCode,
@@ -228,18 +228,8 @@ const saveCapsBtn = document.getElementById('save-caps-btn');
 const toggleWheel = document.getElementById('toggle-wheel');
 const resetDemoBtn = document.getElementById('reset-demo-btn');
 const logoutDeviceBtn = document.getElementById('logout-device-btn');
-const ownerTabAnalytics = document.getElementById('owner-tab-analytics');
 const ownerTabAccounting = document.getElementById('owner-tab-accounting');
 const ownerTabControls = document.getElementById('owner-tab-controls');
-const refreshMetricsBtn = document.getElementById('refresh-metrics-btn');
-const mVisitsToday = document.getElementById('m-visits-today');
-const mVisitsTotal = document.getElementById('m-visits-total');
-const mCallsTotal = document.getElementById('m-calls-total');
-const mSnappTotal = document.getElementById('m-snapp-total');
-const mItemsTotal = document.getElementById('m-items-total');
-const chart7Days = document.getElementById('chart-7days');
-const chartHours = document.getElementById('chart-hours');
-const chartTopItems = document.getElementById('chart-top-items');
 
 const bentoTodayCount = document.getElementById('bento-today-count');
 const bentoTotalDelta = document.getElementById('bento-total-delta');
@@ -352,11 +342,15 @@ function switchTab(tabName) {
 }
 
 const QUOTA_TIERS = [
-  { pct: 5, label: 'تخفیف ۵٪', color: '#22c55e' },
-  { pct: 10, label: 'تخفیف ۱۰٪', color: '#3b82f6' },
-  { pct: 20, label: 'تخفیف ۲۰٪', color: '#f59e0b' },
-  { pct: 30, label: 'تخفیف ۳۰٪', color: '#ec4899' },
+  { pct: 10, label: '۱۰٪ پیتزا گوشت و قارچ', dish: 'پیتزا گوشت و قارچ آمریکایی', color: '#f97316' },
+  { pct: 5, label: '۵٪ آتیش برگر', dish: 'آتیش برگر', color: '#22c55e' },
 ];
+
+function getDiscountTargetDish(percent) {
+  const pct = Number(percent);
+  const tier = QUOTA_TIERS.find((t) => t.pct === pct);
+  return tier ? tier.dish : '';
+}
 
 function renderBentoQuotaDonut(summary) {
   if (!summary || !donutArcsGroup || !bentoQuotaBars) return;
@@ -437,8 +431,8 @@ async function refreshDashboardData() {
 
   lastWheelEnabled = Boolean(summary.settings.wheelEnabled);
   wheelLivePill.textContent = lastWheelEnabled
-    ? 'گردونه فعال'
-    : 'گردونه خاموش';
+    ? 'کارت شانس فعال'
+    : 'کارت شانس خاموش';
   wheelLivePill.className = `wheel-pill ${
     lastWheelEnabled ? 'wheel-pill--on' : 'wheel-pill--off'
   }`;
@@ -470,8 +464,9 @@ async function refreshDashboardData() {
   kpiTotal.textContent = toPersianDigits(summary.totalCount);
   toggleWheel.checked = summary.settings.wheelEnabled;
 
-  stockBars.innerHTML = [5, 10, 20, 30]
-    .map((pct) => {
+  stockBars.innerHTML = QUOTA_TIERS
+    .map((tier) => {
+      const pct = tier.pct;
       const cap = summary.caps[pct] || summary.caps[String(pct)] || { max: 0, issued: 0 };
       const remaining = Math.max(0, cap.max - cap.issued);
       const fillPct = cap.max > 0 ? Math.min(100, Math.round((remaining / cap.max) * 100)) : 0;
@@ -479,7 +474,7 @@ async function refreshDashboardData() {
         <div class="stock-item">
           <div class="stock-meta">
             <div>
-              <span>تخفیف ${toPersianDigits(pct)}٪</span>
+              <span>${escapeHtml(tier.label)}</span>
               <span class="stock-sub"> · ${toPersianDigits(remaining)} باقی‌مانده (${toPersianDigits(cap.issued)} صادرشده)</span>
             </div>
             <label class="stock-cap-editor">
@@ -494,12 +489,12 @@ async function refreshDashboardData() {
                 step="1"
                 value="${cap.max}"
                 dir="ltr"
-                aria-label="سقف تعداد تخفیف ${pct} درصد"
+                aria-label="سقف تعداد تخفیف ${pct} درصد (${escapeHtml(tier.dish)})"
               />
             </label>
           </div>
           <div class="stock-track">
-            <div class="stock-fill" style="width: ${fillPct}%"></div>
+            <div class="stock-fill" style="width: ${fillPct}%; background: ${tier.color}"></div>
           </div>
         </div>`;
     })
@@ -522,11 +517,13 @@ function clearResult() {
 
 function renderValidResult(res) {
   activePendingCode = res.code;
+  const targetDish = getDiscountTargetDish(res.percent);
   resultPanel.hidden = false;
   resultPanel.className = 'result-panel result-panel--valid';
   resultPanel.innerHTML = `
     <span class="result-badge">✅ کد معتبر است</span>
     <div class="result-big-value">${escapeHtml(toPersianDigits(res.percent))}٪ تخفیف</div>
+    ${targetDish ? `<p class="result-detail" style="color:#fdba74;font-weight:800;margin-top:2px;">فقط روی: ${escapeHtml(targetDish)}</p>` : ''}
     <div class="result-code-tag">${escapeHtml(res.code)}</div>
     <p class="result-detail">${escapeHtml(formatRemainingDays(res.expiresAt))} · یک‌بار مصرف</p>
     <div class="result-actions">
@@ -538,7 +535,7 @@ function renderValidResult(res) {
       </button>
     </div>
   `;
-  announce(`کد ${res.code} معتبر است. ${res.percent} درصد تخفیف.`);
+  announce(`کد ${res.code} معتبر است. ${res.percent} درصد تخفیف${targetDish ? ` فقط روی ${targetDish}` : ''}.`);
 
   const confirmBtn = document.getElementById('confirm-redeem-btn');
   const cancelBtn = document.getElementById('cancel-result-btn');
@@ -565,11 +562,13 @@ function renderValidResult(res) {
 function renderRedeemedSuccess(res) {
   activePendingCode = null;
   resetCodeField();
+  const targetDish = getDiscountTargetDish(res.percent);
   resultPanel.hidden = false;
   resultPanel.className = 'result-panel result-panel--redeemed';
   resultPanel.innerHTML = `
     <span class="result-badge">🎉 با موفقیت ثبت شد</span>
     <div class="result-big-value">تخفیف ${escapeHtml(toPersianDigits(res.percent))}٪ اعمال شد</div>
+    ${targetDish ? `<p class="result-detail" style="color:#86efac;font-weight:800;margin-top:2px;">مخصوص: ${escapeHtml(targetDish)}</p>` : ''}
     <div class="result-code-tag">${escapeHtml(res.code)}</div>
     <p class="result-detail">این کد مصرف شد و دیگر قابل استفاده مجدد نیست.</p>
     <div class="result-actions">
@@ -600,7 +599,7 @@ function renderErrorResult(res) {
   } else if (res.reason === 'expired') {
     badge = '⏰ منقضی شده';
     headline = 'مهلت این کد تمام شده';
-    detail = 'کدهای گردونه تا ۳ روز پس از دریافت اعتبار دارند.';
+    detail = 'کدهای کارت شانس تا ۳ روز پس از دریافت اعتبار دارند.';
   }
 
   resultPanel.hidden = false;
@@ -852,6 +851,8 @@ openOwnerMobileBtn.addEventListener('click', openOwnerModal);
 
 ownerModal.addEventListener('close', () => {
   ownerModal.returnValue = '';
+  // Immediately re-lock Owner privileges whenever the Owner panel is closed on a shared POS device
+  clearOwnerSession();
 });
 
 ownerPinForm.addEventListener('submit', async (e) => {
@@ -876,10 +877,9 @@ ownerPinForm.addEventListener('submit', async (e) => {
   }
 
   await refreshDashboardData();
-  switchOwnerSubTab('analytics');
+  switchOwnerSubTab('accounting');
   ownerPinGate.hidden = true;
   ownerDashboard.hidden = false;
-  refreshOwnerMetrics();
 });
 
 function switchOwnerSubTab(tabName) {
@@ -888,7 +888,6 @@ function switchOwnerSubTab(tabName) {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
-  if (ownerTabAnalytics) ownerTabAnalytics.hidden = tabName !== 'analytics';
   if (ownerTabAccounting) ownerTabAccounting.hidden = tabName !== 'accounting';
   if (ownerTabControls) ownerTabControls.hidden = tabName !== 'controls';
 }
@@ -896,83 +895,8 @@ function switchOwnerSubTab(tabName) {
 document.querySelectorAll('[data-owner-tab]').forEach((btn) => {
   btn.addEventListener('click', () => {
     switchOwnerSubTab(btn.dataset.ownerTab);
-    if (btn.dataset.ownerTab === 'analytics') refreshOwnerMetrics();
   });
 });
-
-async function refreshOwnerMetrics() {
-  if (!chart7Days) return;
-  if (refreshMetricsBtn) refreshMetricsBtn.disabled = true;
-  const res = await getOwnerMetrics();
-  if (refreshMetricsBtn) refreshMetricsBtn.disabled = false;
-
-  if (!res || !res.ok) {
-    chart7Days.innerHTML = `<div class="metrics-empty" style="grid-column:1/-1">امکان دریافت آمار نبود.</div>`;
-    return;
-  }
-
-  mVisitsToday.textContent = toPersianDigits(res.today?.visits || 0);
-  mVisitsTotal.textContent = toPersianDigits(res.totals?.visits || 0);
-  mCallsTotal.textContent = toPersianDigits(res.totals?.calls || 0);
-  mSnappTotal.textContent = toPersianDigits(res.totals?.snappfood || 0);
-  mItemsTotal.textContent = `${toPersianDigits(res.totals?.itemViews || 0)} مشاهده`;
-
-  // 7-day vertical bars
-  const days = res.last7Days || [];
-  const maxDay = Math.max(1, ...days.map((d) => d.visits || 0));
-  chart7Days.innerHTML = days
-    .map((d) => {
-      const pct = Math.max(5, Math.round(((d.visits || 0) / maxDay) * 100));
-      return `
-        <div class="bar-col">
-          <span class="bar-val">${escapeHtml(toPersianDigits(d.visits || 0))}</span>
-          <div class="bar-stick" style="height: ${pct}%"></div>
-          <span class="bar-date">${escapeHtml(d.label)}</span>
-        </div>`;
-    })
-    .join('');
-
-  // Peak hours (11:00 to 23:00 Tehran)
-  const hourly = Array.isArray(res.hourly) ? res.hourly : Array(24).fill(0);
-  const openSlice = [];
-  for (let h = 11; h <= 23; h++) openSlice.push({ h, v: hourly[h] || 0 });
-  const maxH = Math.max(1, ...openSlice.map((x) => x.v));
-  chartHours.innerHTML = openSlice
-    .map(({ h, v }) => {
-      const pct = Math.max(6, Math.round((v / maxH) * 100));
-      return `
-        <div class="hour-col" title="ساعت ${toPersianDigits(h)}: ${toPersianDigits(v)} بازدید">
-          <div class="hour-bar" style="height: ${pct}%"></div>
-          <span class="hour-label">${toPersianDigits(h)}</span>
-        </div>`;
-    })
-    .join('');
-
-  // Top viewed dishes
-  const top = res.topItems || [];
-  if (!top.length) {
-    chartTopItems.innerHTML = `<div class="metrics-empty">هنوز بازدیدی ثبت نشده — به‌محض مرور منو توسط مشتریان، پرطرفدارترین غذاها اینجا نمایش داده می‌شوند.</div>`;
-  } else {
-    const maxItem = Math.max(1, top[0].count || 1);
-    chartTopItems.innerHTML = top
-      .map((item) => {
-        const pct = Math.max(8, Math.round((item.count / maxItem) * 100));
-        return `
-          <div class="top-item-row">
-            <div class="top-item-meta">
-              <span>${escapeHtml(item.name)}</span>
-              <span>${escapeHtml(toPersianDigits(item.count))} بار</span>
-            </div>
-            <div class="top-item-track">
-              <div class="top-item-fill" style="width: ${pct}%"></div>
-            </div>
-          </div>`;
-      })
-      .join('');
-  }
-}
-
-refreshMetricsBtn?.addEventListener('click', refreshOwnerMetrics);
 
 toggleWheel.addEventListener('change', async () => {
   await updateSettings({ wheelEnabled: toggleWheel.checked });
@@ -985,7 +909,7 @@ capsForm?.addEventListener('submit', async (e) => {
   capsSaveStatus.classList.remove('is-error');
   saveCapsBtn.disabled = true;
 
-  const caps = {};
+  const caps = { 20: 0, 30: 0 };
   capsForm.querySelectorAll('[data-cap-pct]').forEach((input) => {
     const pct = input.dataset.capPct;
     const val = Math.max(0, Math.min(500, Math.floor(Number(toEnglishDigits(input.value)) || 0)));

@@ -17,7 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
   <meta name="referrer" content="no-referrer" />
-  <link rel="stylesheet" href="/src/styles.css?v=13" />
+  <link rel="stylesheet" href="/src/styles.css?v=14" />
 </head>
 <body>
   <div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
@@ -198,7 +198,7 @@
                 </span>
                 <div class="bento-card-titles">
                   <span class="bento-kicker">سهمیه باقی‌مانده</span>
-                  <span class="bento-subkicker">گردونه شانس</span>
+                  <span class="bento-subkicker">کارت شانس</span>
                 </div>
               </div>
               <button type="button" class="bento-arrow-disc" id="kpi-open-owner-btn" title="مدیریت سهمیه جوایز" aria-label="مدیریت سهمیه جوایز">
@@ -208,7 +208,7 @@
 
             <div class="bento-metric-row">
               <strong id="bento-remaining-count" class="bento-big-num">۰</strong>
-              <span id="wheel-live-pill" class="wheel-pill wheel-pill--on">گردونه فعال</span>
+              <span id="wheel-live-pill" class="wheel-pill wheel-pill--on">کارت شانس فعال</span>
             </div>
 
             <div class="bento-card-foot">
@@ -302,8 +302,8 @@
             <div id="demo-chips-bar" class="demo-chips-bar" hidden>
               <span class="demo-chips-label">تست سریع لوکال:</span>
               <div class="demo-chips">
-                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="K48-912-607">K48-912-607 (۲۰٪)</button>
-                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="A15-304-882">A15-304-882 (۳۰٪)</button>
+                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="K48-912-607">K48-912-607 (۱۰٪ پیتزا)</button>
+                <button type="button" class="demo-chip demo-chip--valid" data-demo-code="B25-418-903">B25-418-903 (۵٪ برگر)</button>
                 <button type="button" class="demo-chip demo-chip--used" data-demo-code="T77-402-911">مصرف‌شده</button>
                 <button type="button" class="demo-chip demo-chip--expired" data-demo-code="P33-108-290">منقضی</button>
                 <button type="button" class="demo-chip demo-chip--invalid" data-demo-code="Z99-000-111">اشتباه</button>
@@ -315,7 +315,7 @@
           <article class="bento-card bento-donut-card">
             <div class="bento-section-head">
               <div>
-                <h2 class="bento-section-title">وضعیت جوایز گردونه</h2>
+                <h2 class="bento-section-title">وضعیت جوایز کارت شانس</h2>
                 <p class="bento-section-sub">توزیع سهمیه باقی‌مانده</p>
               </div>
               <div class="seg-toggle" role="group" aria-label="نحوه نمایش">
@@ -423,7 +423,7 @@
                 <button type="button" class="demo-chip" data-acc-quick="بوداغی" data-acc-section="cogs" data-acc-vendor="بوداغی">بوداغی</button>
                 <button type="button" class="demo-chip" data-acc-quick="سبزیجات (تره‌بار)" data-acc-section="cogs" data-acc-vendor="میدان تره‌بار">سبزیجات</button>
                 <button type="button" class="demo-chip" data-acc-quick="گوشت" data-acc-section="cogs" data-acc-vendor="قصابی">گوشت</button>
-                <button type="button" class="demo-chip" data-acc-quick="مرغ" data-acc-section="cogs" data-acc-vendor="پروتئین میلاد">مرغ</button>
+                <button type="button" class="demo-chip" data-acc-quick="مرغ" data-acc-section="cogs" data-acc-vendor="">مرغ</button>
                 <button type="button" class="demo-chip" data-acc-quick="سیب‌زمینی و پنیر" data-acc-section="cogs" data-acc-vendor="پخش سیب‌زمینی و پنیر">سیب‌زمینی و پنیر</button>
                 <button type="button" class="demo-chip" data-acc-quick="نان" data-acc-section="cogs" data-acc-vendor="نانوایی">نان</button>
                 <button type="button" class="demo-chip" data-acc-quick="نوشابه، آب معدنی و دلستر" data-acc-section="cogs" data-acc-vendor="پخش نوشیدنی">نوشیدنی</button>
@@ -455,7 +455,7 @@
 
               <div class="field">
                 <label for="acc-vendor" class="field-label">نام فروشنده / طرف حساب</label>
-                <input id="acc-vendor" type="text" class="acc-input" placeholder="مثلاً: پروتئین میلاد یا بازار میوه" />
+                <input id="acc-vendor" type="text" class="acc-input" placeholder="مثلاً: نام فروشگاه یا بازار میوه" />
               </div>
 
               <div class="field">
@@ -660,10 +660,7 @@
     <div id="owner-dashboard" class="dialog-body" hidden>
       <!-- Owner Capsule Sub-Tabs -->
       <div class="owner-subtabs" role="tablist" aria-label="بخش‌های پنل مدیریت">
-        <button type="button" class="owner-subtab is-active" data-owner-tab="analytics" role="tab" aria-selected="true">
-          آمار و نمودارها
-        </button>
-        <button type="button" class="owner-subtab" data-owner-tab="accounting" role="tab" aria-selected="false">
+        <button type="button" class="owner-subtab is-active" data-owner-tab="accounting" role="tab" aria-selected="true">
           حسابداری و اکسل
         </button>
         <button type="button" class="owner-subtab" data-owner-tab="controls" role="tab" aria-selected="false">
@@ -671,8 +668,8 @@
         </button>
       </div>
 
-      <!-- OWNER TAB 2: PRIVATE ACCOUNTING LEDGER & EXCEL EXPORT -->
-      <div id="owner-tab-accounting" class="owner-tab-pane" hidden>
+      <!-- OWNER TAB 1: PRIVATE ACCOUNTING LEDGER & EXCEL EXPORT -->
+      <div id="owner-tab-accounting" class="owner-tab-pane">
         <div class="acc-head-row">
           <select id="acc-month-select" class="acc-select" aria-label="انتخاب ماه"></select>
           <button type="button" id="acc-export-xlsx-btn" class="btn btn-primary btn-sm">
@@ -707,11 +704,11 @@
           <div class="acc-form-row">
             <div class="field">
               <label for="acc-sales-rial" class="field-label">فروش کل ماه با مالیات (ریال)</label>
-              <input id="acc-sales-rial" type="text" inputmode="numeric" class="acc-input" placeholder="22871222860" dir="ltr" />
+              <input id="acc-sales-rial" type="text" inputmode="numeric" class="acc-input" placeholder="مبلغ فروش ماهانه (ریال)" dir="ltr" />
             </div>
             <div class="field">
               <label for="acc-payroll-rial" class="field-label">جمع حقوق و بیمه کارکنان (ریال)</label>
-              <input id="acc-payroll-rial" type="text" inputmode="numeric" class="acc-input" placeholder="3264866667" dir="ltr" />
+              <input id="acc-payroll-rial" type="text" inputmode="numeric" class="acc-input" placeholder="جمع حقوق پرسنل (ریال)" dir="ltr" />
             </div>
           </div>
         </div>
@@ -729,63 +726,7 @@
         </div>
       </div>
 
-      <!-- OWNER TAB 1: LIVE ANALYTICS & CHARTS -->
-      <div id="owner-tab-analytics" class="owner-tab-pane">
-        <div class="metrics-toolbar">
-          <span class="metrics-live-badge">
-            <span class="metrics-dot" aria-hidden="true"></span>
-            آمار زنده منوی pizzaatish.ir
-          </span>
-          <button type="button" id="refresh-metrics-btn" class="btn btn-ghost btn-xs">
-            بروزرسانی
-          </button>
-        </div>
-
-        <div class="metrics-kpi-grid">
-          <div class="metric-tile metric-tile--amber">
-            <span class="metric-tile-label">بازدید امروز</span>
-            <strong id="m-visits-today" class="metric-tile-val">۰</strong>
-          </div>
-          <div class="metric-tile metric-tile--blue">
-            <span class="metric-tile-label">کل بازدیدها</span>
-            <strong id="m-visits-total" class="metric-tile-val">۰</strong>
-          </div>
-          <div class="metric-tile metric-tile--green">
-            <span class="metric-tile-label">کلیک تماس</span>
-            <strong id="m-calls-total" class="metric-tile-val">۰</strong>
-          </div>
-          <div class="metric-tile metric-tile--pink">
-            <span class="metric-tile-label">کلیک اسنپ‌فود</span>
-            <strong id="m-snapp-total" class="metric-tile-val">۰</strong>
-          </div>
-        </div>
-
-        <div class="grafana-panel">
-          <div class="grafana-panel-head">
-            <h2 class="grafana-panel-title">نمودار بازدید ۷ روز اخیر</h2>
-            <span class="grafana-panel-sub">ساعات تهران</span>
-          </div>
-          <div id="chart-7days" class="bar-chart-7d"></div>
-        </div>
-
-        <div class="grafana-panel">
-          <div class="grafana-panel-head">
-            <h2 class="grafana-panel-title">ساعات شلوغی منو (۱۱ تا ۲۳)</h2>
-            <span class="grafana-panel-sub">بیشترین بازدید</span>
-          </div>
-          <div id="chart-hours" class="hour-chart"></div>
-        </div>
-
-        <div class="grafana-panel">
-          <div class="grafana-panel-head">
-            <h2 class="grafana-panel-title">پربازدیدترین غذاها</h2>
-            <span id="m-items-total" class="grafana-panel-sub">۰ مشاهده</span>
-          </div>
-          <div id="chart-top-items" class="top-items-list"></div>
-        </div>
-      </div>
-
-      <!-- OWNER TAB 3: DISCOUNT CAPS & MASTER SWITCHES -->
+      <!-- OWNER TAB 2: DISCOUNT CAPS & MASTER SWITCHES -->
       <div id="owner-tab-controls" class="owner-tab-pane" hidden>
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -799,7 +740,7 @@
         </div>
 
         <div class="owner-section">
-          <h2 class="owner-section-title">سقف جوایز گردونه (کدهای قبلی حفظ می‌شوند)</h2>
+          <h2 class="owner-section-title">سقف جوایز کارت شانس (کدهای قبلی حفظ می‌شوند)</h2>
           <form id="caps-form" class="caps-form">
             <div id="stock-bars" class="stock-bars"></div>
             <div id="caps-save-status" class="caps-status" hidden></div>
@@ -814,7 +755,7 @@
 
           <label class="switch-row">
             <div class="switch-copy">
-              <strong>گردونه شانس در سایت اصلی</strong>
+              <strong>کارت شانس در سایت اصلی</strong>
               <span>روشن یا خاموش کردن صدور کد تخفیف جدید</span>
             </div>
             <input type="checkbox" id="toggle-wheel" class="toggle-input" />
@@ -837,6 +778,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="/src/app.js?v=13"></script>
+  <script type="module" src="/src/app.js?v=14"></script>
 </body>
 </html>

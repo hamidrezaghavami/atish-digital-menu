@@ -24,39 +24,25 @@ function createInitialDemoState() {
       ecommerceTabEnabled: false,
     },
     caps: {
-      5: { max: 20, issued: 6 },
       10: { max: 15, issued: 4 },
-      20: { max: 10, issued: 3 },
-      30: { max: 5, issued: 1 },
+      5: { max: 20, issued: 6 },
+      20: { max: 0, issued: 0 },
+      30: { max: 0, issued: 0 },
     },
     codes: {
       'K48-912-607': {
         code: 'K48-912-607',
-        percent: 20,
+        percent: 10,
         status: 'active',
         createdAt: now - 3 * 60 * 60 * 1000,
         expiresAt: now + 2 * dayMs + 21 * 60 * 60 * 1000,
       },
-      'A15-304-882': {
-        code: 'A15-304-882',
-        percent: 30,
+      'B25-418-903': {
+        code: 'B25-418-903',
+        percent: 5,
         status: 'active',
         createdAt: now - 1 * 60 * 60 * 1000,
         expiresAt: now + 2 * dayMs + 23 * 60 * 60 * 1000,
-      },
-      'M22-719-405': {
-        code: 'M22-719-405',
-        percent: 10,
-        status: 'active',
-        createdAt: now - 5 * 60 * 60 * 1000,
-        expiresAt: now + 2 * dayMs + 19 * 60 * 60 * 1000,
-      },
-      'R91-550-128': {
-        code: 'R91-550-128',
-        percent: 5,
-        status: 'active',
-        createdAt: now - 2 * 60 * 60 * 1000,
-        expiresAt: now + 2 * dayMs + 22 * 60 * 60 * 1000,
       },
       'T77-402-911': {
         code: 'T77-402-911',
@@ -68,7 +54,7 @@ function createInitialDemoState() {
       },
       'P33-108-290': {
         code: 'P33-108-290',
-        percent: 20,
+        percent: 5,
         status: 'active',
         createdAt: now - 5 * dayMs,
         expiresAt: now - 2 * dayMs,
@@ -106,8 +92,9 @@ function saveDemoState(state) {
 }
 
 async function apiFetch(path, { method = 'GET', body = null, useOwnerToken = false } = {}) {
+  // Never fall back to cashier token on owner-only endpoints
   const token = useOwnerToken
-    ? sessionStorage.getItem(OWNER_TOKEN_KEY) || localStorage.getItem(SESSION_KEY)
+    ? sessionStorage.getItem(OWNER_TOKEN_KEY)
     : localStorage.getItem(SESSION_KEY);
 
   const headers = {};
@@ -122,6 +109,10 @@ async function apiFetch(path, { method = 'GET', body = null, useOwnerToken = fal
 
   const data = await res.json().catch(() => ({ ok: false, error: 'پاسخ نامعتبر از سرور' }));
   return { status: res.status, data };
+}
+
+export function clearOwnerSession() {
+  sessionStorage.removeItem(OWNER_TOKEN_KEY);
 }
 
 export function resetDemoData() {
@@ -283,12 +274,12 @@ export async function getDashboardSummary() {
     // fallback empty structure on transient network drop
   }
   return {
-    settings: { wheelEnabled: true },
+    settings: { wheelEnabled: false },
     caps: {
-      5: { max: 20, issued: 0 },
       10: { max: 15, issued: 0 },
-      20: { max: 10, issued: 0 },
-      30: { max: 5, issued: 0 },
+      5: { max: 20, issued: 0 },
+      20: { max: 0, issued: 0 },
+      30: { max: 0, issued: 0 },
     },
     todayCount: 0,
     totalCount: 0,
@@ -322,38 +313,4 @@ export async function updateSettings(partial) {
     useOwnerToken: true,
   });
   return data;
-}
-
-export async function getOwnerMetrics() {
-  if (IS_DEMO) {
-    return {
-      ok: true,
-      today: { visits: 42, calls: 7, snappfood: 11, items: 96 },
-      totals: { visits: 318, calls: 49, snappfood: 84, instagram: 27, itemViews: 612 },
-      last7Days: [
-        { date: '11-20', label: '11-20', visits: 31 },
-        { date: '11-21', label: '11-21', visits: 48 },
-        { date: '11-22', label: '11-22', visits: 64 },
-        { date: '11-23', label: '11-23', visits: 45 },
-        { date: '11-24', label: '11-24', visits: 52 },
-        { date: '11-25', label: '11-25', visits: 36 },
-        { date: '11-26', label: '11-26', visits: 42 },
-      ],
-      hourly: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 12, 24, 38, 29, 15, 11, 16, 28, 49, 62, 54, 33, 14],
-      topItems: [
-        { name: 'پیتزا استیک ایتالیایی', count: 84 },
-        { name: 'آتیش برگر', count: 72 },
-        { name: 'پیتزا آمریکایی مخصوص', count: 61 },
-        { name: 'پیتزا پپرونی', count: 55 },
-        { name: 'سیب‌زمینی ویژه', count: 44 },
-      ],
-    };
-  }
-
-  try {
-    const { data } = await apiFetch('/api/staff/metrics', { useOwnerToken: true });
-    return data;
-  } catch {
-    return { ok: false, error: 'خطا در دریافت آمار.' };
-  }
 }

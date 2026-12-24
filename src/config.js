@@ -4,7 +4,7 @@
 export const CONFIG = {
   restaurantName: "آتیش",
   brandTitle: "فست‌فود آتیش",
-  brandSubtitle: "طعم اصیل و لذیذ فست‌فود آتیش",
+  brandSubtitle: "داغ، تازه، دست‌ساز",
   tagline: "منوی دیجیتال و سفارش دلیوری فست‌فود آتیش",
   statusBadge: "هم‌اکنون باز است",
   statusNote: "پذیرش سفارشات تلفنی و آنلاین اسنپ‌فود",

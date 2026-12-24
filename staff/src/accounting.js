@@ -71,72 +71,45 @@ function formatMoneyInput(val) {
   return Number(digits).toLocaleString('en-US');
 }
 
+function createEmptyAccountingState() {
+  return {
+    selectedMonth: '1405-09',
+    monthlyMeta: {},
+    entries: [],
+  };
+}
+
+// Localhost-only anonymized sample entries (ZERO real financials or supplier names in public repo!)
 function createSeedAccountingState() {
   return {
-    selectedMonth: '1405-08',
+    selectedMonth: '1405-09',
     monthlyMeta: {
-      '1405-08': { salesRial: 22871222860, payrollRial: 3264866667 },
+      '1405-09': { salesRial: 1500000000, payrollRial: 250000000 },
     },
     entries: [
       {
-        id: 'acc-seed-1',
-        month: '1405-08',
-        date: '1405/08/20',
-        vendor: 'پروتئین میلاد',
+        id: 'acc-demo-1',
+        month: '1405-09',
+        date: '1405/09/01',
+        vendor: 'تامین‌کننده نمونه (مرغ)',
         section: 'cogs',
         category: 'مرغ',
         docType: 'invoice',
-        items: 'شنیسل سینه مرغ — ۳۰ کیلوگرم',
-        amountRial: 174000000,
-        createdAt: Date.now() - 86400000 * 3,
-      },
-      {
-        id: 'acc-seed-2',
-        month: '1405-08',
-        date: '1405/08/21',
-        vendor: 'علی قصاب (گوشت اختیاریه)',
-        section: 'cogs',
-        category: 'گوشت',
-        docType: 'pos',
-        items: 'رسید کارتخوان — خرید گوشت گوساله',
-        amountRial: 390000000,
+        items: 'نمونه فاکتور خرید مواد اولیه',
+        amountRial: 120000000,
         createdAt: Date.now() - 86400000 * 2,
       },
       {
-        id: 'acc-seed-3',
-        month: '1405-08',
-        date: '1405/08/22',
-        vendor: 'بوداغی',
-        section: 'cogs',
-        category: 'بوداغی',
-        docType: 'invoice',
-        items: 'پپرونی، هات داگ، پنیر، ژامبون، سس، زیتون',
-        amountRial: 394123500,
-        createdAt: Date.now() - 86400000,
-      },
-      {
-        id: 'acc-seed-4',
-        month: '1405-08',
-        date: '1405/08/23',
-        vendor: 'میدان میوه و تره‌بار',
+        id: 'acc-demo-2',
+        month: '1405-09',
+        date: '1405/09/02',
+        vendor: 'میدان تره‌بار (نمونه)',
         section: 'cogs',
         category: 'سبزیجات (تره‌بار)',
         docType: 'pos',
-        items: 'رسید کارتخوان — گوجه، کاهو، فلفل دلمه، قارچ',
-        amountRial: 42500000,
-        createdAt: Date.now() - 3600000 * 5,
-      },
-      {
-        id: 'acc-seed-5',
-        month: '1405-08',
-        date: '1405/08/25',
-        vendor: 'اسنپ‌فود و قبوض ماهانه',
-        section: 'overhead',
-        category: 'هزینه‌های ماهی یکبار',
-        docType: 'invoice',
-        items: 'پورسانت اسنپ، برق، گاز، آب و اینترنت',
-        amountRial: 2698424348,
-        createdAt: Date.now() - 3600000 * 2,
+        items: 'رسید کارتخوان نمونه',
+        amountRial: 35000000,
+        createdAt: Date.now() - 3600000 * 3,
       },
     ],
   };
@@ -149,7 +122,7 @@ function loadState() {
   } catch {
     // ignore
   }
-  const fresh = createSeedAccountingState();
+  const fresh = IS_DEMO ? createSeedAccountingState() : createEmptyAccountingState();
   saveState(fresh);
   return fresh;
 }
@@ -192,43 +165,34 @@ function compressReceiptImage(file) {
   });
 }
 
-// Localhost smart demo samples (replaced by live /api/staff/accounting/scan once Gemini API key is connected)
+// Localhost-only anonymized demo samples (replaced by live /api/staff/accounting/scan in production)
 const DEMO_SCAN_PRESETS = [
   {
-    date: '1405/08/26',
-    vendor: 'پروتئین میلاد',
+    date: '1405/09/03',
+    vendor: 'تامین‌کننده مرغ (نمونه)',
     section: 'cogs',
     category: 'مرغ',
     docType: 'invoice',
-    items: 'شنیسل سینه مرغ ۳۰ کیلوگرم (فی ۵,۸۰۰,۰۰۰ ریال)',
-    amountRial: 174000000,
+    items: 'نمونه فاکتور خرید مرغ',
+    amountRial: 100000000,
   },
   {
-    date: '1405/08/27',
-    vendor: 'علی قصاب — گوشت اختیاریه',
+    date: '1405/09/04',
+    vendor: 'تامین‌کننده گوشت (نمونه)',
     section: 'cogs',
     category: 'گوشت',
     docType: 'pos',
-    items: 'رسید کارتخوان سپهر — خرید گوشت (بانک ملت)',
-    amountRial: 390000000,
+    items: 'نمونه رسید کارتخوان خرید گوشت',
+    amountRial: 150000000,
   },
   {
-    date: '1405/08/28',
+    date: '1405/09/05',
     vendor: 'میدان میوه و تره‌بار',
     section: 'cogs',
     category: 'سبزیجات (تره‌بار)',
     docType: 'pos',
-    items: 'رسید کارتخوان — سبزیجات و صیفی‌جات تازه',
-    amountRial: 38500000,
-  },
-  {
-    date: '1405/08/29',
-    vendor: 'بوداغی',
-    section: 'cogs',
-    category: 'بوداغی',
-    docType: 'invoice',
-    items: 'پپرونی، هات داگ، پنیر پیتزا، ژامبون گوشت، سس، زیتون',
-    amountRial: 394123500,
+    items: 'نمونه رسید سبزیجات و صیفی‌جات',
+    amountRial: 30000000,
   },
 ];
 let demoScanIdx = 0;

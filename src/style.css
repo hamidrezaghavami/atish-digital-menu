@@ -44,11 +44,11 @@
   word-break: break-word;
 }
 
-/* Glassmorphism Styles (Optimized for Mobile Performance) */
+/* Solid Opaque Header (Zero Ghost Bleed-Through & Faster 60fps Mobile Scrolling) */
 .glass-header {
-  background: rgba(16, 16, 18, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #0e0e10;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .glass-nav-bar {
@@ -235,31 +235,31 @@
   filter: brightness(0.95);
 }
 
-/* Floating Matte Dark Capsule Container */
+/* Floating Solid Elevated Matte Dark Capsule Container (Zero Food Bleed-Through) */
 .contact-nav-pill {
   height: 58px;
   padding: 5px;
   border-radius: 9999px;
-  background: rgba(38, 38, 44, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 18px 38px -8px rgba(0, 0, 0, 0.80);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #1c1c22;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 38px -8px rgba(0, 0, 0, 0.92);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* Individual Soft Matte Circular Discs Inside Capsule */
+/* Individual Solid Matte Circular Discs Inside Capsule */
 .contact-nav-item {
   width: 48px;
   height: 48px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #282831;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.90);
   transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
 }
 
@@ -1862,27 +1862,21 @@ html.theme-valentine article[data-id="ap-2"] {
 }
 
 /* =========================================================================
-   ATISH SPIN-THE-WHEEL HERO PROMO BOX & INTERACTIVE WHEEL MODAL
+   ATISH SPIN-THE-WHEEL — DARK-LUXURY BORDERLESS STUDIO PILL & WHEEL MODAL
    ========================================================================= */
-.spin-hero-box {
+/* Aligned Primary Atish-Ember Hero Spin Pill (Exact Brand Match, Clean Hierarchy, Zero White Glare) */
+.spin-hero-pill {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(185, 28, 28, 0.28) 0%, rgba(28, 22, 26, 0.92) 50%, rgba(217, 119, 6, 0.26) 100%);
-  border: 1.5px solid rgba(251, 191, 36, 0.48);
+  border: none;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 58%, #c2410c 100%);
   box-shadow:
-    0 10px 30px -8px rgba(220, 38, 38, 0.35),
-    0 0 22px -6px rgba(251, 191, 36, 0.32),
+    0 12px 26px -10px rgba(234, 88, 12, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.spin-hero-box:hover {
-  transform: translateY(-2px);
-  border-color: rgba(253, 224, 71, 0.78);
-  box-shadow:
-    0 14px 36px -8px rgba(220, 38, 38, 0.48),
-    0 0 28px -4px rgba(251, 191, 36, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+.spin-hero-pill:hover {
+  filter: brightness(1.06);
 }
 
 .spin-hero-sheen {
@@ -1891,102 +1885,195 @@ html.theme-valentine article[data-id="ap-2"] {
   pointer-events: none;
   background: linear-gradient(
     110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.16) 48%,
-    rgba(253, 224, 71, 0.22) 52%,
-    transparent 78%
+    transparent 24%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 74%
   );
   transform: translate3d(-120%, 0, 0);
 }
 
-.spin-hero-sparkle {
-  pointer-events: none;
-  opacity: 0.85;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .spin-hero-sheen {
-    animation: spinHeroSheen 3.8s ease-in-out infinite;
-  }
-  .spin-mini-wheel {
-    animation: spinMiniIdle 10s linear infinite;
-  }
-  .spin-hero-sparkle {
-    animation: spinSparklePulse 2.8s ease-in-out infinite;
+    animation: spinHeroSheen 4.2s ease-in-out infinite;
   }
 }
 
 @keyframes spinHeroSheen {
-  0%, 55% { transform: translate3d(-120%, 0, 0); }
+  0%, 60% { transform: translate3d(-120%, 0, 0); }
   100% { transform: translate3d(130%, 0, 0); }
 }
 
-@keyframes spinMiniIdle {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes spinSparklePulse {
-  0%, 100% { opacity: 0.45; transform: scale(0.88); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-/* Wheel Container & Rotation */
-.spin-wheel-stage {
+/* 3-Card Mystery Pick («کارت شانس امروز») — Dark-Luxury Velvet 3D Flip (Safari-Safe) */
+.mystery-card {
   position: relative;
-  width: min(310px, 82vw);
-  height: min(310px, 82vw);
-  margin-inline: auto;
+  width: 100%;
+  height: 158px;
+  perspective: 900px;
+  -webkit-perspective: 900px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
 }
 
-.spin-wheel-rotor {
+@media (min-width: 640px) {
+  .mystery-card {
+    height: 170px;
+  }
+}
+
+.mystery-card:hover:not(:disabled):not(.is-flipped) {
+  transform: translateY(-4px);
+}
+
+.mystery-card:active:not(:disabled):not(.is-flipped) {
+  transform: scale(0.96);
+}
+
+.mystery-card.is-picked {
+  transform: scale(1.03);
+  z-index: 2;
+}
+
+.mystery-card.is-dimmed {
+  opacity: 0.44;
+  transform: scale(0.95);
+}
+
+.mystery-card:disabled {
+  cursor: default;
+}
+
+.mystery-card-inner {
+  position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 9999px;
-  cursor: pointer;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(220, 38, 38, 0.28));
 }
 
-.spin-wheel-pointer {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 42px;
-  height: 52px;
-  z-index: 10;
-  pointer-events: none;
-  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+.mystery-card.is-flipped .mystery-card-inner {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
-.spin-wheel-center-btn {
+.mystery-card-face {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 64px;
-  height: 64px;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+/* Front (Face-Down Dark Velvet Card) */
+.mystery-card-front {
+  background: linear-gradient(155deg, #22222b 0%, #15151b 58%, #0e0e13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 14px 28px -12px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 7px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mystery-card:hover:not(:disabled):not(.is-flipped) .mystery-card-front {
+  border-color: rgba(249, 115, 22, 0.55);
+  box-shadow:
+    0 16px 32px -12px rgba(249, 115, 22, 0.34),
+    inset 0 1px 0 rgba(249, 115, 22, 0.22);
+}
+
+.mystery-card-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: radial-gradient(circle at 50% 42%, rgba(249, 115, 22, 0.10) 0%, transparent 68%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mystery-card-emblem {
+  width: 44px;
+  height: 44px;
   border-radius: 9999px;
-  z-index: 10;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fef3c7 65%, #f59e0b 100%);
-  border: 4px solid #dc2626;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.85);
+  background: rgba(249, 115, 22, 0.13);
+  border: 1px solid rgba(249, 115, 22, 0.32);
+  color: #fb923c;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: transform 0.18s ease;
+  box-shadow: 0 8px 18px -6px rgba(249, 115, 22, 0.38);
 }
 
-.spin-wheel-center-btn:hover:not(:disabled) {
-  transform: translate(-50%, -50%) scale(1.07);
+/* Back (Face-Up Revealed Outcome) */
+.mystery-card-back {
+  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
-.spin-wheel-center-btn:active:not(:disabled) {
-  transform: translate(-50%, -50%) scale(0.95);
+.mystery-card-back-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  padding: 10px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.mystery-card-back-inner.is-hot {
+  background: linear-gradient(155deg, #3c1f13 0%, #1d1412 58%, #121115 100%);
+  border: 1.5px solid rgba(249, 115, 22, 0.72);
+  box-shadow: 0 14px 30px -10px rgba(249, 115, 22, 0.45);
+}
+
+.mystery-card-back-inner.is-warm {
+  background: linear-gradient(155deg, #2d1e18 0%, #191618 58%, #121216 100%);
+  border: 1.5px solid rgba(249, 115, 22, 0.45);
+  box-shadow: 0 12px 26px -10px rgba(249, 115, 22, 0.28);
+}
+
+.mystery-card-back-inner.is-miss {
+  background: linear-gradient(155deg, #1b1b22 0%, #121216 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mystery-picked-tag {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(249, 115, 22, 0.24);
+  color: #fed7aa;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mystery-picked-tag.is-miss-tag {
+  background: rgba(255, 255, 255, 0.07);
+  color: #a1a1aa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mystery-card-inner {
+    transition: none;
+  }
 }
 
 /* =========================================================================
@@ -2400,11 +2487,10 @@ html.theme-valentine .sticky-category-nav {
   left: 0;
   right: 0;
   height: var(--cat-bar-h);
-  background: rgba(14, 14, 16, 0.96);
-  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+  background: #0e0e10;
   transform-origin: top center;
-  transform: scaleY(1);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale3d(1, 1, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   pointer-events: none;
 }
@@ -2417,36 +2503,27 @@ html.theme-valentine .sticky-category-nav {
   height: 1px;
   background: rgba(255, 255, 255, 0.08);
   transform: translate3d(0, var(--cat-bar-h), 0);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   pointer-events: none;
 }
 
-.sticky-cat-track {
+/* Animate translate3d on non-scrolling wrapper (never directly on overflow-x: auto scroller!) */
+.sticky-cat-mover {
   position: relative;
   z-index: 1;
-  height: var(--cat-bar-h);
   transform: translate3d(0, 0, 0);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
   pointer-events: auto;
 }
 
-@media (min-width: 768px) {
-  .sticky-cat-bg {
-    background: rgba(14, 14, 16, 0.90);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+.sticky-cat-track {
+  position: relative;
+  height: var(--cat-bar-h);
 }
 
-@media (max-width: 767px) {
-  .contact-nav-pill {
-    background: rgba(34, 34, 40, 0.96);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
+/* Keep sticky bar & floating dock 100% solid opaque across mobile & desktop (zero ghost food bleed) */
 
 @media (min-width: 640px) {
   .sticky-category-nav,
@@ -2513,20 +2590,25 @@ html.theme-valentine .cat-btn.cat-btn-active:hover {
   outline: none;
 }
 
-/* Pure GPU-only transform transitions — zero width/height/padding/gap/font-size layout reflow! */
+/* Snappy GPU-only transform — no permanent 8x will-change layer explosion on budget Android GPUs! */
 .sticky-category-nav .cat-btn {
   transform-origin: center center;
   transform: scale(1);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .cat-icon-circle {
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.09) 0%, rgba(26, 26, 32, 0.96) 72%);
+  background: #1a1a20;
   border: 1.5px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
-  transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (min-width: 768px) {
+  .cat-icon-circle {
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.09) 0%, rgba(26, 26, 32, 0.96) 72%);
+    box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
 }
 
 .cat-svg-wrap {
@@ -2601,14 +2683,14 @@ html.theme-valentine .cat-btn.cat-btn-active .cat-icon-circle {
    100% GPU-COMPOSITED SMOOTH SHRINK ON SCROLL (ZERO LAYOUT REFLOW / 60FPS!)
    ========================================================================= */
 .sticky-category-nav.is-stuck .sticky-cat-bg {
-  transform: scaleY(var(--cat-bar-scale-y));
+  transform: scale3d(1, var(--cat-bar-scale-y), 1);
 }
 
 .sticky-category-nav.is-stuck .sticky-cat-border {
   transform: translate3d(0, var(--cat-bar-slim-h), 0);
 }
 
-.sticky-category-nav.is-stuck .sticky-cat-track {
+.sticky-category-nav.is-stuck .sticky-cat-mover {
   transform: translate3d(0, var(--cat-bar-shift-y), 0);
 }
 
@@ -2638,25 +2720,16 @@ html.theme-valentine body {
   background: #0e0e10 !important;
 }
 
+.glass-header,
 html.theme-christmas .glass-header,
 html.theme-yalda .glass-header,
 html.theme-nowruz .glass-header,
 html.theme-valentine .glass-header {
-  background: rgba(14, 14, 16, 0.90) !important;
+  background: #0e0e10 !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: none !important;
-}
-
-@media (max-width: 767px) {
-  .glass-header,
-  html.theme-christmas .glass-header,
-  html.theme-yalda .glass-header,
-  html.theme-nowruz .glass-header,
-  html.theme-valentine .glass-header {
-    background: rgba(14, 14, 16, 0.96) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 html.theme-christmas .contact-nav,
