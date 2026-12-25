@@ -1371,7 +1371,7 @@ function renderApp() {
               isValentine ? '/images/atish-hero-valentine.webp?v=3' :
               isNowruz ? '/images/atish-hero-nowruz.webp' :
               isYalda ? '/images/atish-hero-yalda.webp' :
-              '/images/atish-hero-christmas.webp'
+              '/images/atish-hero-christmas.webp?v=2'
             }"
             alt="${
               isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' :
@@ -2395,43 +2395,71 @@ function setupEventListeners() {
       }, { once: true });
     }, 350);
   } else if (canPlayIntro && christmasState.isActive) {
-    // Luxury Christmas & New Year Champagne-Gold & Winter Sparkle Ring Intro (0 KB, 60fps CSS GPU)
+    // True Velvet-Crimson Red Christmas Ornament & Snowfall Intro (0 KB, 60fps CSS GPU — 100% Distinct from Nowruz!)
     document.getElementById('xmas-intro-stage')?.remove();
 
     const stage = document.createElement('div');
     stage.id = 'xmas-intro-stage';
-    stage.className = 'nowruz-ring-stage';
+    stage.className = 'xmas-winter-stage';
     stage.setAttribute('aria-hidden', 'true');
 
-    const sparkColors = ['#fde68a', '#fbbf24', '#ffffff', '#f59e0b', '#86efac'];
-    const sparksHtml = Array.from({ length: 20 }, (_, i) => {
-      const left = Math.round(6 + ((i * 37) % 88));
-      const size = 2.5 + (i % 4) * 1.3;
-      const drift = (i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 12);
-      const delay = ((i % 7) * 0.15).toFixed(2);
-      const dur = (1.95 + (i % 4) * 0.28).toFixed(2);
-      const col = sparkColors[i % sparkColors.length];
-      return `<span class="atish-fire-ember" style="--ex:${left}%; --es:${size}px; --edx:${drift}px; --edelay:${delay}s; --edur:${dur}s; --ec:${col};"></span>`;
+    const flakeSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>`;
+
+    // 18 drifting crisp white snowflakes across deep velvet ruby-red backdrop
+    const flakesHtml = Array.from({ length: 18 }, (_, i) => {
+      const left = Math.round(4 + ((i * 39) % 92));
+      const size = 9 + (i % 4) * 4;
+      const drift = (i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 12);
+      const delay = ((i % 7) * 0.14).toFixed(2);
+      const dur = (2.0 + (i % 4) * 0.25).toFixed(2);
+      return `<span class="xmas-intro-flake" style="--fx:${left}%; --fs:${size}px; --fdx:${drift}px; --fdelay:${delay}s; --fdur:${dur}s; color:rgba(255,255,255,0.88);">${flakeSvg}</span>`;
     }).join('');
 
+    // Glossy 3D Velvet Ruby-Red & Gold Christmas Bauble Ornament hanging from top golden cord
+    const ornamentSvg = `
+      <svg class="xmas-bauble-svg" viewBox="0 0 120 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="xmasBaubleRed" cx="34%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ff6b6b"/>
+            <stop offset="30%" stop-color="#dc2626"/>
+            <stop offset="72%" stop-color="#991b1b"/>
+            <stop offset="100%" stop-color="#450a0a"/>
+          </radialGradient>
+          <linearGradient id="xmasGoldCap" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fef3c7"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="11" r="7" stroke="url(#xmasGoldCap)" stroke-width="3"/>
+        <rect x="47" y="17" width="26" height="14" rx="4" fill="url(#xmasGoldCap)"/>
+        <circle cx="60" cy="78" r="48" fill="url(#xmasBaubleRed)" stroke="rgba(254,243,199,0.38)" stroke-width="1.5"/>
+        <path d="M16 74 Q60 92 104 74" stroke="url(#xmasGoldCap)" stroke-width="2.4" stroke-opacity="0.72" fill="none"/>
+        <path d="M16 84 Q60 102 104 84" stroke="url(#xmasGoldCap)" stroke-width="1.2" stroke-opacity="0.45" fill="none"/>
+        <ellipse cx="42" cy="56" rx="11" ry="18" transform="rotate(-24 42 56)" fill="#ffffff" opacity="0.30"/>
+        <ellipse cx="37" cy="48" rx="4" ry="7" transform="rotate(-24 37 48)" fill="#ffffff" opacity="0.58"/>
+      </svg>
+    `;
+
     stage.innerHTML = `
-      <div class="nowruz-ring-veil" style="background:radial-gradient(circle at 50% 60%, rgba(16, 36, 26, 0.90) 0%, rgba(10, 12, 14, 0.96) 58%, rgba(6, 7, 9, 0.99) 100%);"></div>
-      <div class="nowruz-ring-glow-floor" style="background:radial-gradient(ellipse at 50% 100%, rgba(217, 168, 78, 0.38) 0%, rgba(22, 101, 52, 0.22) 42%, transparent 72%);"></div>
-      <div class="atish-fire-embers">${sparksHtml}</div>
-      <div class="atish-fire-core">
-        <div class="nowruz-ring-aura" style="background:radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(22, 101, 52, 0.20) 40%, transparent 75%);"></div>
-        <div class="nowruz-ring-circle nowruz-ring-1" style="border-color:rgba(251, 191, 36, 0.72);"></div>
-        <div class="nowruz-ring-circle nowruz-ring-2" style="border-color:rgba(254, 243, 199, 0.52);"></div>
-        <img src="${logoImg}" alt="" class="atish-fire-logo" draggable="false" />
-        <div class="nowruz-ring-title" style="background:linear-gradient(90deg, #fef3c7 0%, #fbbf24 50%, #fef3c7 100%); -webkit-background-clip:text; background-clip:text;">کریسمس و سال نو مبارک</div>
-        <div class="nowruz-ring-wordmark" dir="ltr">ATISH</div>
+      <div class="xmas-winter-veil"></div>
+      <div class="xmas-winter-bokeh" aria-hidden="true"></div>
+      <div class="xmas-intro-snow">${flakesHtml}</div>
+      <div class="xmas-hanger-wrap">
+        <div class="xmas-gold-cord"></div>
+        <div class="xmas-bauble-holder">
+          ${ornamentSvg}
+          <img src="${logoImg}" alt="" class="xmas-bauble-logo" draggable="false" />
+        </div>
+        <div class="xmas-winter-title">کریسمس مبارک</div>
+        <div class="xmas-winter-sub" dir="ltr">MERRY CHRISTMAS · ATISH</div>
       </div>
     `;
     document.body.appendChild(stage);
 
     const cleanupTimer = setTimeout(() => {
       stage.remove();
-    }, 3300);
+    }, 3100);
 
     window.addEventListener('offline', () => {
       clearTimeout(cleanupTimer);
@@ -3797,13 +3825,17 @@ function openItemModal(item) {
   const hasShapes = item.shapes && item.shapes.length > 1;
   let activeShapeId = hasShapes ? (itemSelectedShape[item.id] || item.shapes[0].id) : null;
   let activeShape = hasShapes ? (item.shapes.find(s => s.id === activeShapeId) || item.shapes[0]) : null;
+  const getActiveTrayKey = () => (hasShapes && activeShape ? `${item.id}:${activeShape.id}` : item.id);
+  const getActiveTrayTitle = () => (hasShapes && activeShape ? `${item.title} (${activeShape.name})` : item.title);
+  const getLiveQty = () => orderTray[getActiveTrayKey()] || 0;
+
   const initialImg = activeShape ? activeShape.image : item.image;
   const cutoutSrc = getCutoutSrc(initialImg);
   const isCutout = !!cutoutSrc;
   const fullSrc = cutoutSrc || getImgSrc(initialImg);
   const thumbSrc = cutoutSrc || getThumbSrc(initialImg);
   let currentPrice = activeShape?.price || item.price;
-  let modalQty = 1;
+  const initialQty = getLiveQty();
   const initialBadge = activeShape?.badge || item.badge || '';
 
   box.classList.add('studio-modal-box');
@@ -3909,13 +3941,13 @@ function openItemModal(item) {
         <div class="flex items-center justify-between gap-4 mb-6">
           <!-- Total Price (Right in RTL) -->
           <div class="flex flex-col text-right">
-            <span class="text-[11px] text-zinc-400 font-medium mb-0.5">جمع کل</span>
+            <span id="modal-price-label" class="text-[11px] text-zinc-400 font-medium mb-0.5">${initialQty > 0 ? 'جمع کل' : 'قیمت'}</span>
             <span id="modal-live-total" class="text-xl sm:text-2xl font-black text-white tracking-tight whitespace-nowrap tabular-nums">
-              ${currentPrice ? formatPrice(currentPrice) : '-'}
+              ${currentPrice ? formatPrice(currentPrice * (initialQty > 0 ? initialQty : 1)) : '-'}
             </span>
           </div>
 
-          <!-- Floating Dark Pill Stepper (Left in RTL) -->
+          <!-- Floating Dark Pill Stepper (Left in RTL — Live Synced with Pre-Invoice) -->
           <div class="inline-flex items-center gap-3.5 bg-white/[0.06] rounded-full p-1.5">
             <button
               type="button"
@@ -3926,14 +3958,14 @@ function openItemModal(item) {
               ${ICONS.plus}
             </button>
             <span id="modal-qty-val" class="min-w-[20px] text-center text-base font-black text-white tabular-nums select-none">
-              ${toPersianDigits(1)}
+              ${toPersianDigits(initialQty)}
             </span>
             <button
               type="button"
               id="modal-qty-minus"
               aria-label="کاهش تعداد"
               class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-95 text-white flex items-center justify-center transition-transform duration-75 touch-manipulation select-none cursor-pointer disabled:opacity-35 [&_svg]:w-4 [&_svg]:h-4 [&_svg]:pointer-events-none"
-              disabled
+              ${initialQty <= 0 ? 'disabled' : ''}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
@@ -3944,11 +3976,17 @@ function openItemModal(item) {
         <button 
           type="button"
           id="modal-add-tray-btn"
-          class="w-full py-3.5 px-6 rounded-full bg-[#26262e] hover:bg-[#32323d] active:scale-[0.98] text-white font-bold text-sm sm:text-[15px] flex items-center justify-center gap-2 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75)] transition cursor-pointer"
+          class="w-full py-3.5 px-6 rounded-full bg-[#26262e] hover:bg-[#32323d] active:scale-[0.98] text-white font-bold text-sm sm:text-[15px] flex items-center justify-center gap-2 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75)] transition cursor-pointer ${initialQty > 0 ? 'ring-1 ring-emerald-400/35' : ''}"
         >
-          <svg class="w-5 h-5 text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="modal-btn-icon" class="flex-shrink-0 inline-flex items-center justify-center">
+            ${initialQty > 0
+              ? '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+              : '<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'}
+          </span>
           <span id="modal-btn-label" class="truncate">
-            ${hasShapes ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش'}
+            ${initialQty > 0
+              ? `تایید (${toPersianDigits(initialQty)} عدد در پیش‌فاکتور)`
+              : (hasShapes ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش')}
           </span>
         </button>
       </div>
@@ -3958,27 +3996,51 @@ function openItemModal(item) {
   modal.classList.remove('hidden');
 
   const qtyValEl = document.getElementById('modal-qty-val');
+  const priceLabelEl = document.getElementById('modal-price-label');
   const liveTotalEl = document.getElementById('modal-live-total');
   const plusBtn = document.getElementById('modal-qty-plus');
   const minusBtn = document.getElementById('modal-qty-minus');
+  const ctaBtn = document.getElementById('modal-add-tray-btn');
+  const ctaIconEl = document.getElementById('modal-btn-icon');
+  const ctaLabelEl = document.getElementById('modal-btn-label');
+
+  const BAG_ICON_SVG = '<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+  const CHECK_ICON_SVG = '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
 
   const syncModalQty = () => {
-    if (qtyValEl) qtyValEl.textContent = toPersianDigits(modalQty);
-    if (liveTotalEl && currentPrice) liveTotalEl.textContent = formatPrice(currentPrice * modalQty);
-    if (minusBtn) minusBtn.disabled = modalQty <= 1;
+    const qty = getLiveQty();
+    if (qtyValEl) qtyValEl.textContent = toPersianDigits(qty);
+    if (priceLabelEl) priceLabelEl.textContent = qty > 0 ? 'جمع کل' : 'قیمت';
+    if (liveTotalEl && currentPrice) {
+      liveTotalEl.textContent = formatPrice(currentPrice * (qty > 0 ? qty : 1));
+    }
+    if (minusBtn) minusBtn.disabled = qty <= 0;
+    if (plusBtn) plusBtn.disabled = qty >= 20;
+    if (ctaBtn) ctaBtn.classList.toggle('ring-1', qty > 0);
+    if (ctaBtn) ctaBtn.classList.toggle('ring-emerald-400/35', qty > 0);
+    if (ctaIconEl) ctaIconEl.innerHTML = qty > 0 ? CHECK_ICON_SVG : BAG_ICON_SVG;
+    if (ctaLabelEl) {
+      ctaLabelEl.textContent = qty > 0
+        ? `تایید (${toPersianDigits(qty)} عدد در پیش‌فاکتور)`
+        : (hasShapes && activeShape ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش');
+    }
   };
 
   plusBtn?.addEventListener('click', () => {
-    if (modalQty < 20) {
-      modalQty += 1;
-      syncModalQty();
-    }
+    const currentQty = getLiveQty();
+    if (currentQty >= 20) return;
+    const key = getActiveTrayKey();
+    const wasZero = currentQty === 0;
+    addItemToTray(key, 1);
+    syncModalQty();
+    if (wasZero) showToast(`${getActiveTrayTitle()} به پیش‌فاکتور اضافه شد`);
   });
+
   minusBtn?.addEventListener('click', () => {
-    if (modalQty > 1) {
-      modalQty -= 1;
-      syncModalQty();
-    }
+    const currentQty = getLiveQty();
+    if (currentQty <= 0) return;
+    removeItemFromTray(getActiveTrayKey());
+    syncModalQty();
   });
 
   // Pre-warm unique other shape studio cutouts (and decode async) so switching shapes is 0ms instant!
@@ -4005,7 +4067,6 @@ function openItemModal(item) {
     const modalDots = Array.from(box.querySelectorAll('[data-dot-shape]'));
     const imgEl = document.getElementById('modal-main-img');
     const badgeEl = document.getElementById('modal-badge');
-    const btnLabel = document.getElementById('modal-btn-label');
 
     const updateModalShape = (newShapeId) => {
       if (newShapeId === activeShapeId) return;
@@ -4043,10 +4104,6 @@ function openItemModal(item) {
         btn.className = `px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition-all duration-150 touch-manipulation select-none cursor-pointer ${isCurrent ? 'bg-white/[0.13] text-white shadow-[0_2px_8px_rgba(0,0,0,0.35)]' : 'bg-transparent text-zinc-400 hover:text-zinc-200'}`;
       }
 
-      if (btnLabel) {
-        btnLabel.textContent = `افزودن به سفارش (${activeShape.name})`;
-      }
-
       currentPrice = activeShape.price || item.price;
       syncModalQty();
 
@@ -4081,15 +4138,12 @@ function openItemModal(item) {
   }
 
   document.getElementById('modal-add-tray-btn')?.addEventListener('click', () => {
-    let key = item.id;
-    let addedTitle = item.title;
-    if (hasShapes && activeShape) {
-      key = `${item.id}:${activeShape.id}`;
-      addedTitle = `${item.title} (${activeShape.name})`;
+    const qty = getLiveQty();
+    if (qty === 0) {
+      addItemToTray(getActiveTrayKey(), 1);
+      showToast(`${getActiveTrayTitle()} به پیش‌فاکتور اضافه شد`);
     }
-    addItemToTray(key, modalQty);
     modal.classList.add('hidden');
-    showToast(modalQty > 1 ? `${toPersianDigits(modalQty)} عدد ${addedTitle} به لیست اضافه شد` : `${addedTitle} به لیست اضافه شد`);
   });
 }
 

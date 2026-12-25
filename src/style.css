@@ -2902,7 +2902,163 @@ html.theme-valentine .contact-nav {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nowruz-ring-stage {
+  .nowruz-ring-stage,
+  .xmas-winter-stage {
     display: none !important;
   }
+}
+
+/* =========================================================================
+   VELVET RUBY-RED CHRISTMAS ORNAMENT & SNOWFALL INTRO (60FPS GPU · UNIQUE!)
+   ========================================================================= */
+.xmas-winter-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  animation: xmasStageFadeOut 0.72s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards;
+  will-change: opacity;
+}
+
+.xmas-winter-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 34%, rgba(127, 29, 29, 0.90) 0%, rgba(42, 10, 14, 0.96) 52%, rgba(12, 6, 8, 0.99) 100%);
+}
+
+.xmas-winter-bokeh {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 24%, rgba(239, 68, 68, 0.30) 0%, transparent 34%),
+    radial-gradient(circle at 80% 28%, rgba(251, 191, 36, 0.22) 0%, transparent 28%),
+    radial-gradient(circle at 50% 42%, rgba(220, 38, 38, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 74% 78%, rgba(185, 28, 28, 0.22) 0%, transparent 34%);
+  animation: xmasBokehPulse 2.5s ease-in-out both;
+}
+
+.xmas-intro-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.xmas-intro-flake {
+  position: absolute;
+  top: -32px;
+  left: var(--fx, 50%);
+  width: var(--fs, 14px);
+  height: var(--fs, 14px);
+  opacity: 0;
+  animation: xmasFlakeFall var(--fdur, 2.2s) linear var(--fdelay, 0s) both;
+  will-change: transform, opacity;
+}
+
+/* Hanging Ruby Ornament Drops From Top & Gently Sways Like a Real Tree Bauble */
+.xmas-hanger-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: xmasBaubleDropSwing 2.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.xmas-gold-cord {
+  width: 2px;
+  height: clamp(86px, 22vh, 175px);
+  background: linear-gradient(180deg, rgba(254, 243, 199, 0.25) 0%, #fbbf24 65%, #fde68a 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+.xmas-bauble-holder {
+  position: relative;
+  width: 112px;
+  height: 124px;
+  margin-top: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 18px 34px rgba(153, 27, 27, 0.65));
+}
+
+.xmas-bauble-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.xmas-bauble-logo {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.xmas-winter-title {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 4px 22px rgba(220, 38, 38, 0.72);
+  animation: xmasTextRise 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.xmas-winter-sub {
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: #fde68a;
+  animation: xmasTextRise 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+@keyframes xmasStageFadeOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes xmasBokehPulse {
+  0% { opacity: 0; transform: scale(0.95); }
+  28% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 0.75; transform: scale(1.06); }
+}
+
+@keyframes xmasFlakeFall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate3d(var(--fdx, 24px), 88vh, 0) rotate(220deg); }
+}
+
+@keyframes xmasBaubleDropSwing {
+  0%   { opacity: 0; transform: translate3d(0, -140px, 0) rotate(-10deg); }
+  22%  { opacity: 1; transform: translate3d(0, 8px, 0) rotate(7deg); }
+  40%  { transform: translate3d(0, 0, 0) rotate(-5deg); }
+  58%  { transform: translate3d(0, 0, 0) rotate(3deg); }
+  74%  { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+}
+
+@keyframes xmasTextRise {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  28% { opacity: 1; transform: translate3d(0, 0, 0); }
+  84% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(0, -4px, 0); }
 }
