@@ -3062,3 +3062,11 @@ html.theme-valentine .contact-nav {
   84% { opacity: 1; transform: translate3d(0, 0, 0); }
   100% { opacity: 0; transform: translate3d(0, -4px, 0); }
 }
+
+/* Editorial Out-of-Stock Dish Image Dimming (overrides .studio-lazy-fade.is-loaded & .studio-card-img) */
+.studio-unavail-img,
+.studio-unavail-img.studio-lazy-fade.is-loaded,
+.studio-modal-stage .studio-unavail-img {
+  opacity: 0.36 !important;
+  filter: grayscale(0.78) brightness(0.8) !important;
+}

@@ -3309,7 +3309,18 @@ function updateTrayModalInPlace(itemId) {
   return true;
 }
 
+function isItemUnavailable(item, shape = null) {
+  if (!item) return false;
+  if (item.isAvailable === false) return true;
+  if (shape && shape.isAvailable === false) return true;
+  return false;
+}
+
 function addItemToTray(itemId, qty = 1) {
+  const [baseId, shapeId] = String(itemId).split(':');
+  const menuItem = menuData?.items?.find(i => i.id === baseId);
+  const shapeObj = shapeId && menuItem?.shapes ? menuItem.shapes.find(s => s.id === shapeId) : null;
+  if (isItemUnavailable(menuItem, shapeObj)) return;
   const delta = Math.max(1, Number(qty) || 1);
   orderTray[itemId] = (orderTray[itemId] || 0) + delta;
   saveTray(itemId);
@@ -3396,7 +3407,7 @@ function getSmartTrayUpsells(itemIds) {
 
   const picks = [];
   if (!hasDrink) {
-    const coke = menuData.items?.find(i => i.id === 'dr-2');
+    const coke = menuData.items?.find(i => i.id === 'dr-2' && !isItemUnavailable(i));
     if (coke) {
       picks.push({
         trayKey: 'dr-2:coke',
@@ -3407,7 +3418,7 @@ function getSmartTrayUpsells(itemIds) {
     }
   }
   if (!hasSide) {
-    const fries = menuData.items?.find(i => i.id === 'sd-1');
+    const fries = menuData.items?.find(i => i.id === 'sd-1' && !isItemUnavailable(i));
     if (fries) {
       picks.push({
         trayKey: 'sd-1',
@@ -3766,6 +3777,7 @@ function updateCardShapeUI(item, shapeId) {
   const shape = item.shapes?.find(s => s.id === shapeId) || item.shapes?.[0];
   if (!shape) return;
 
+  const unavailable = isItemUnavailable(item, shape);
   const cardImg = document.getElementById(`card-img-${item.id}`);
   if (cardImg && shape.image) {
     const cutout = getCutoutSrc(shape.image);
@@ -3774,8 +3786,8 @@ function updateCardShapeUI(item, shapeId) {
       cardImg.dataset.thumb = nextThumb;
       cardImg.src = nextThumb;
       cardImg.className = cutout
-        ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07] transition-transform duration-300'
-        : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105 transition-transform duration-300';
+        ? `studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain ${unavailable ? 'studio-unavail-img' : 'group-hover:scale-[1.07]'} transition-transform duration-300`
+        : `w-full h-full object-cover rounded-[20px] ${unavailable ? 'studio-unavail-img' : 'group-hover:scale-105'} transition-transform duration-300`;
       const stageEl = cardImg.closest('[data-photo-container]');
       if (stageEl) {
         stageEl.classList.toggle('pt-2', !!cutout);
@@ -3791,7 +3803,7 @@ function updateCardShapeUI(item, shapeId) {
   if (badgeEl) {
     const text = shape.badge || item.badge || '';
     badgeEl.innerHTML = formatBadgeHtml(text);
-    badgeEl.className = text ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden';
+    badgeEl.className = text && !unavailable ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden';
   }
 
   const btnText = document.getElementById(`card-btn-text-${item.id}`);
@@ -3828,6 +3840,7 @@ function openItemModal(item) {
   const getActiveTrayKey = () => (hasShapes && activeShape ? `${item.id}:${activeShape.id}` : item.id);
   const getActiveTrayTitle = () => (hasShapes && activeShape ? `${item.title} (${activeShape.name})` : item.title);
   const getLiveQty = () => orderTray[getActiveTrayKey()] || 0;
+  const getIsUnavailable = () => isItemUnavailable(item, activeShape);
 
   const initialImg = activeShape ? activeShape.image : item.image;
   const cutoutSrc = getCutoutSrc(initialImg);
@@ -3835,7 +3848,8 @@ function openItemModal(item) {
   const fullSrc = cutoutSrc || getImgSrc(initialImg);
   const thumbSrc = cutoutSrc || getThumbSrc(initialImg);
   let currentPrice = activeShape?.price || item.price;
-  const initialQty = getLiveQty();
+  const initialUnavailable = getIsUnavailable();
+  const initialQty = initialUnavailable ? 0 : getLiveQty();
   const initialBadge = activeShape?.badge || item.badge || '';
 
   box.classList.add('studio-modal-box');
@@ -3877,7 +3891,7 @@ function openItemModal(item) {
             data-thumb="${thumbSrc}"
             alt="${item.title}" 
             decoding="async"
-            class="${isCutout ? 'studio-card-img w-[92%] h-[92%] object-contain' : 'w-full h-full object-cover rounded-[20px] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.85)]'} transition-opacity duration-300"
+            class="${isCutout ? 'studio-card-img w-[92%] h-[92%] object-contain' : 'w-full h-full object-cover rounded-[20px] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.85)]'} ${initialUnavailable ? 'studio-unavail-img' : ''} transition-opacity duration-300"
             onerror="if(this.src !== '${fullSrc}' && '${fullSrc}'){this.src='${fullSrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
           />
           <div style="display:none;" class="w-full h-full flex flex-col items-center justify-center rounded-[20px] bg-white/[0.03]">
@@ -3888,6 +3902,14 @@ function openItemModal(item) {
             <span class="text-6xl filter drop-shadow-lg">${item.placeholderIcon || '🔥'}</span>
           </div>
         `}
+
+        <div
+          id="modal-unavail-pill"
+          class="${initialUnavailable ? 'inline-flex' : 'hidden'} absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center gap-2 px-4 py-1.5 rounded-full bg-[#121216]/90 border border-white/10 shadow-[0_12px_28px_rgba(0,0,0,0.75)] pointer-events-none"
+        >
+          <span class="w-2 h-2 rounded-full bg-rose-400/90"></span>
+          <span class="text-xs sm:text-[13px] font-bold text-zinc-100 whitespace-nowrap tracking-tight">موقتاً ناموجود</span>
+        </div>
 
         ${hasShapes ? `
           <!-- Swipe Dots Indicator -->
@@ -3905,7 +3927,7 @@ function openItemModal(item) {
       <!-- Unboxed Editorial Details, Option Selector, Live Stepper + Total Price, Smoked Glass Pill CTA -->
       <div class="px-6 pt-2.5 pb-6 flex flex-col text-right">
         <div class="flex items-center justify-between gap-2 mb-2">
-          <h3 class="text-xl sm:text-[25px] font-black text-white tracking-tight leading-snug" id="modal-title-text">
+          <h3 class="text-xl sm:text-[25px] font-black ${initialUnavailable ? 'text-zinc-300' : 'text-white'} tracking-tight leading-snug" id="modal-title-text">
             ${item.title}
           </h3>
           ${item.tag ? `<span class="text-[10px] font-bold text-red-300 bg-red-500/15 px-2.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">${item.tag}</span>` : ''}
@@ -3942,13 +3964,13 @@ function openItemModal(item) {
           <!-- Total Price (Right in RTL) -->
           <div class="flex flex-col text-right">
             <span id="modal-price-label" class="text-[11px] text-zinc-400 font-medium mb-0.5">${initialQty > 0 ? 'جمع کل' : 'قیمت'}</span>
-            <span id="modal-live-total" class="text-xl sm:text-2xl font-black text-white tracking-tight whitespace-nowrap tabular-nums">
+            <span id="modal-live-total" class="text-xl sm:text-2xl font-black ${initialUnavailable ? 'text-zinc-500' : 'text-white'} tracking-tight whitespace-nowrap tabular-nums">
               ${currentPrice ? formatPrice(currentPrice * (initialQty > 0 ? initialQty : 1)) : '-'}
             </span>
           </div>
 
           <!-- Floating Dark Pill Stepper (Left in RTL — Live Synced with Pre-Invoice) -->
-          <div class="inline-flex items-center gap-3.5 bg-white/[0.06] rounded-full p-1.5">
+          <div id="modal-stepper-wrap" class="${initialUnavailable ? 'hidden' : 'inline-flex'} items-center gap-3.5 bg-white/[0.06] rounded-full p-1.5">
             <button
               type="button"
               id="modal-qty-plus"
@@ -3970,23 +3992,33 @@ function openItemModal(item) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
           </div>
+
+          <span id="modal-unavail-chip" class="${initialUnavailable ? 'inline-flex' : 'hidden'} items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.05] text-zinc-400 text-xs font-bold whitespace-nowrap select-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400/80"></span>
+            <span>اتمام موجودی</span>
+          </span>
         </div>
 
         <!-- Borderless Matte Layered Pill CTA (Matches Bottom Dock & Card Steppers) -->
         <button 
           type="button"
           id="modal-add-tray-btn"
-          class="w-full py-3.5 px-6 rounded-full bg-[#26262e] hover:bg-[#32323d] active:scale-[0.98] text-white font-bold text-sm sm:text-[15px] flex items-center justify-center gap-2 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75)] transition cursor-pointer ${initialQty > 0 ? 'ring-1 ring-emerald-400/35' : ''}"
+          ${initialUnavailable ? 'disabled' : ''}
+          class="w-full py-3.5 px-6 rounded-full ${initialUnavailable ? 'bg-white/[0.05] text-zinc-400 cursor-not-allowed' : 'bg-[#26262e] hover:bg-[#32323d] active:scale-[0.98] text-white shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75)] cursor-pointer'} font-bold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition ${initialQty > 0 && !initialUnavailable ? 'ring-1 ring-emerald-400/35' : ''}"
         >
           <span id="modal-btn-icon" class="flex-shrink-0 inline-flex items-center justify-center">
-            ${initialQty > 0
-              ? '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
-              : '<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'}
+            ${initialUnavailable
+              ? '<svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>'
+              : (initialQty > 0
+                ? '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+                : '<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>')}
           </span>
           <span id="modal-btn-label" class="truncate">
-            ${initialQty > 0
-              ? `تایید (${toPersianDigits(initialQty)} عدد در پیش‌فاکتور)`
-              : (hasShapes ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش')}
+            ${initialUnavailable
+              ? 'موقتاً ناموجود'
+              : (initialQty > 0
+                ? `تایید (${toPersianDigits(initialQty)} عدد در پیش‌فاکتور)`
+                : (hasShapes ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش'))}
           </span>
         </button>
       </div>
@@ -4000,33 +4032,63 @@ function openItemModal(item) {
   const liveTotalEl = document.getElementById('modal-live-total');
   const plusBtn = document.getElementById('modal-qty-plus');
   const minusBtn = document.getElementById('modal-qty-minus');
+  const stepperWrap = document.getElementById('modal-stepper-wrap');
+  const unavailChip = document.getElementById('modal-unavail-chip');
+  const unavailPill = document.getElementById('modal-unavail-pill');
+  const modalMainImg = document.getElementById('modal-main-img');
   const ctaBtn = document.getElementById('modal-add-tray-btn');
   const ctaIconEl = document.getElementById('modal-btn-icon');
   const ctaLabelEl = document.getElementById('modal-btn-label');
 
   const BAG_ICON_SVG = '<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
   const CHECK_ICON_SVG = '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+  const UNAVAIL_ICON_SVG = '<svg class="w-4 h-4 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
 
   const syncModalQty = () => {
-    const qty = getLiveQty();
+    const unavailable = getIsUnavailable();
+    const qty = unavailable ? 0 : getLiveQty();
+    if (stepperWrap) {
+      stepperWrap.classList.toggle('hidden', unavailable);
+      stepperWrap.classList.toggle('inline-flex', !unavailable);
+    }
+    if (unavailChip) {
+      unavailChip.classList.toggle('hidden', !unavailable);
+      unavailChip.classList.toggle('inline-flex', unavailable);
+    }
+    if (unavailPill) {
+      unavailPill.classList.toggle('hidden', !unavailable);
+      unavailPill.classList.toggle('inline-flex', unavailable);
+    }
+    if (modalMainImg) {
+      modalMainImg.classList.toggle('studio-unavail-img', unavailable);
+    }
     if (qtyValEl) qtyValEl.textContent = toPersianDigits(qty);
     if (priceLabelEl) priceLabelEl.textContent = qty > 0 ? 'جمع کل' : 'قیمت';
-    if (liveTotalEl && currentPrice) {
-      liveTotalEl.textContent = formatPrice(currentPrice * (qty > 0 ? qty : 1));
+    if (liveTotalEl) {
+      liveTotalEl.classList.toggle('text-zinc-500', unavailable);
+      liveTotalEl.classList.toggle('text-white', !unavailable);
+      if (currentPrice) {
+        liveTotalEl.textContent = formatPrice(currentPrice * (qty > 0 ? qty : 1));
+      }
     }
-    if (minusBtn) minusBtn.disabled = qty <= 0;
-    if (plusBtn) plusBtn.disabled = qty >= 20;
-    if (ctaBtn) ctaBtn.classList.toggle('ring-1', qty > 0);
-    if (ctaBtn) ctaBtn.classList.toggle('ring-emerald-400/35', qty > 0);
-    if (ctaIconEl) ctaIconEl.innerHTML = qty > 0 ? CHECK_ICON_SVG : BAG_ICON_SVG;
+    if (minusBtn) minusBtn.disabled = unavailable || qty <= 0;
+    if (plusBtn) plusBtn.disabled = unavailable || qty >= 20;
+    if (ctaBtn) {
+      ctaBtn.disabled = unavailable;
+      ctaBtn.className = `w-full py-3.5 px-6 rounded-full ${unavailable ? 'bg-white/[0.05] text-zinc-400 cursor-not-allowed' : 'bg-[#26262e] hover:bg-[#32323d] active:scale-[0.98] text-white shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75)] cursor-pointer'} font-bold text-sm sm:text-[15px] flex items-center justify-center gap-2 transition ${qty > 0 && !unavailable ? 'ring-1 ring-emerald-400/35' : ''}`;
+    }
+    if (ctaIconEl) ctaIconEl.innerHTML = unavailable ? UNAVAIL_ICON_SVG : (qty > 0 ? CHECK_ICON_SVG : BAG_ICON_SVG);
     if (ctaLabelEl) {
-      ctaLabelEl.textContent = qty > 0
-        ? `تایید (${toPersianDigits(qty)} عدد در پیش‌فاکتور)`
-        : (hasShapes && activeShape ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش');
+      ctaLabelEl.textContent = unavailable
+        ? 'موقتاً ناموجود'
+        : (qty > 0
+          ? `تایید (${toPersianDigits(qty)} عدد در پیش‌فاکتور)`
+          : (hasShapes && activeShape ? `افزودن به سفارش (${activeShape.name})` : 'افزودن به سفارش'));
     }
   };
 
   plusBtn?.addEventListener('click', () => {
+    if (getIsUnavailable()) return;
     const currentQty = getLiveQty();
     if (currentQty >= 20) return;
     const key = getActiveTrayKey();
@@ -4037,6 +4099,7 @@ function openItemModal(item) {
   });
 
   minusBtn?.addEventListener('click', () => {
+    if (getIsUnavailable()) return;
     const currentQty = getLiveQty();
     if (currentQty <= 0) return;
     removeItemFromTray(getActiveTrayKey());
@@ -4138,6 +4201,7 @@ function openItemModal(item) {
   }
 
   document.getElementById('modal-add-tray-btn')?.addEventListener('click', () => {
+    if (getIsUnavailable()) return;
     const qty = getLiveQty();
     if (qty === 0) {
       addItemToTray(getActiveTrayKey(), 1);
@@ -4328,7 +4392,8 @@ function renderMenuItems() {
 }
 
 function renderFoodCard(item, isTop = false) {
-  const countInTray = getItemTrayCount(item);
+  const unavailable = isItemUnavailable(item);
+  const countInTray = unavailable ? 0 : getItemTrayCount(item);
   const hasShapes = item.shapes && item.shapes.length > 1;
   const activeShapeId = hasShapes ? (itemSelectedShape[item.id] || item.shapes[0].id) : 'normal';
   const activeShape = hasShapes ? (item.shapes.find(s => s.id === activeShapeId) || item.shapes[0]) : null;
@@ -4353,7 +4418,7 @@ function renderFoodCard(item, isTop = false) {
   return `
     <article 
       data-id="${item.id}" 
-      class="food-card studio-modern-card rounded-[24px] ${isCutout ? 'overflow-visible' : 'overflow-hidden'} flex flex-col group transition-transform duration-300 hover:-translate-y-1 cursor-pointer text-right"
+      class="food-card studio-modern-card rounded-[24px] ${isCutout ? 'overflow-visible' : 'overflow-hidden'} flex flex-col group transition-transform duration-300 ${unavailable ? 'opacity-85' : 'hover:-translate-y-1'} cursor-pointer text-right"
     >
       <!-- Dedicated Unboxed Top Badge Row Above Dish (RTL-Aligned, Zero Overlap) -->
       <div class="flex items-center justify-between gap-2 px-2.5 mb-1 min-h-[20px] select-none pointer-events-none">
@@ -4365,7 +4430,7 @@ function renderFoodCard(item, isTop = false) {
         ` : ''}
         <span 
           id="card-badge-${item.id}"
-          class="${badgeText ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden'}"
+          class="${badgeText && !unavailable ? 'inline-flex items-center gap-1 flex-shrink-0 text-[9.5px] sm:text-[11px] font-bold text-amber-200/95 whitespace-nowrap' : 'hidden'}"
         >
           ${formatBadgeHtml(badgeText || '')}
         </span>
@@ -4383,7 +4448,7 @@ function renderFoodCard(item, isTop = false) {
             alt="${item.title}" 
             ${loadingAttrs}
             decoding="async"
-            class="${isCutout ? 'studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain group-hover:scale-[1.07]' : 'w-full h-full object-cover rounded-[20px] group-hover:scale-105'} ${isTop ? '' : 'studio-lazy-fade'} transition-transform duration-300"
+            class="${isCutout ? `studio-card-img absolute inset-0 m-auto max-w-[96%] max-h-[96%] w-auto h-auto object-contain ${unavailable ? '' : 'group-hover:scale-[1.07]'}` : `w-full h-full object-cover rounded-[20px] ${unavailable ? '' : 'group-hover:scale-105'}`} ${unavailable ? 'studio-unavail-img' : ''} ${isTop ? '' : 'studio-lazy-fade'} transition-transform duration-300"
             onerror="if(this.src !== '${fullImgSrc}' && '${fullImgSrc}'){this.src='${fullImgSrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
           />
           <div style="display:none;" class="w-full h-full flex flex-col items-center justify-center rounded-[20px] bg-white/[0.03]">
@@ -4394,6 +4459,14 @@ function renderFoodCard(item, isTop = false) {
             <span class="text-4xl md:text-5xl filter drop-shadow group-hover:scale-110 transition-transform duration-300">${item.placeholderIcon || '🔥'}</span>
           </div>
         `}
+
+        ${unavailable ? `
+          <!-- Centered Editorial Smoked-Glass Out-of-Stock Pill -->
+          <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#121216]/90 border border-white/10 shadow-[0_10px_24px_rgba(0,0,0,0.75)] pointer-events-none">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-400/90"></span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-zinc-100 whitespace-nowrap tracking-tight">ناموجود</span>
+          </span>
+        ` : ''}
 
         ${hasShapes ? `
           <!-- Minimal Dots Indicator showing available photo shapes -->
@@ -4412,7 +4485,7 @@ function renderFoodCard(item, isTop = false) {
       <div class="px-1.5 sm:px-2 pt-2.5 pb-1 flex flex-col flex-grow text-right">
         <div class="flex items-center justify-between gap-1.5">
           <h3 
-            class="text-[13.5px] sm:text-[16px] font-black text-white group-hover:text-amber-300 transition-colors leading-snug truncate"
+            class="text-[13.5px] sm:text-[16px] font-black ${unavailable ? 'text-zinc-400' : 'text-white group-hover:text-amber-300'} transition-colors leading-snug truncate"
             title="${item.title}"
           >
             ${item.title}
@@ -4420,18 +4493,24 @@ function renderFoodCard(item, isTop = false) {
           ${item.tag ? `<span class="text-[9px] font-bold text-red-300 bg-red-500/15 px-1.5 py-0.5 rounded-full whitespace-nowrap flex-shrink-0">${item.tag}</span>` : ''}
         </div>
 
-        <p class="text-[11px] sm:text-xs text-zinc-400 font-normal truncate mt-0.5 mb-3 min-h-[16px]">
+        <p class="text-[11px] sm:text-xs ${unavailable ? 'text-zinc-500' : 'text-zinc-400'} font-normal truncate mt-0.5 mb-3 min-h-[16px]">
           ${shortDesc || (item.categoryId === 'drinks' ? 'خنک و گوارا' : 'پخت تازه در آتیش')}
         </p>
 
         <!-- Bottom Row: Price on Right + Matte Circular (+) or Inline (+ 1 -) Capsule on Left -->
         <div class="mt-auto flex items-center justify-between gap-1.5">
           ${displayPrice ? `
-            <span id="card-price-${item.id}" class="text-[12.5px] sm:text-[15px] font-black text-amber-400 whitespace-nowrap tracking-tight">
+            <span id="card-price-${item.id}" class="text-[12.5px] sm:text-[15px] font-black ${unavailable ? 'text-zinc-500' : 'text-amber-400'} whitespace-nowrap tracking-tight">
               ${formatPrice(displayPrice)}
             </span>
           ` : '<span class="text-[10px] text-zinc-500">-</span>'}
 
+          ${unavailable ? `
+            <!-- Calm Matte Pill (Unavailable) -->
+            <span class="inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-full bg-white/[0.05] text-zinc-400 text-[10px] sm:text-[11px] font-bold whitespace-nowrap select-none flex-shrink-0">
+              ناموجود
+            </span>
+          ` : `
           <!-- State A: Single Borderless Matte Circular (+) Disc (count === 0) -->
           <button 
             id="card-add-single-${item.id}"
@@ -4472,6 +4551,7 @@ function renderFoodCard(item, isTop = false) {
               ${ICONS.minus}
             </button>
           </div>
+          `}
         </div>
       </div>
     </article>
