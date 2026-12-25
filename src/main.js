@@ -87,9 +87,8 @@ function saveTray(changedKey = null) {
 // YEARLY SEASONAL THEME ENGINE (Asia/Tehran)
 // - Feb 13 – Feb 18: Valentine's & Sepandarmazgan (Velvet Rose-Gold & Heart Pizza)
 // - Mar 14 – Apr 4:  Nowruz Theme (1 wk before + 14 days + day after 14th)
-// - Nov 22 – Dec 19: Christmas Theme
 // - Dec 20 – Dec 21: Yalda Night Theme (شب یلدا - Ruby Pomegranate & Gold)
-// - Dec 22 – Jan 5:  Christmas Theme (resumes automatically)
+// - Dec 25 – Jan 5:  Christmas & New Year Theme
 // =========================================================================
 function getChristmasSeasonState() {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -109,7 +108,7 @@ function getChristmasSeasonState() {
     month = today.month;
     day = today.day;
 
-    const seasonStart = Temporal.PlainMonthDay.from({ month: 11, day: 22, calendar: 'iso8601' })
+    const seasonStart = Temporal.PlainMonthDay.from({ month: 12, day: 25, calendar: 'iso8601' })
       .toPlainDate({ year });
     const seasonEnd = Temporal.PlainMonthDay.from({ month: 1, day: 5, calendar: 'iso8601' })
       .toPlainDate({ year });
@@ -121,7 +120,7 @@ function getChristmasSeasonState() {
     // Lightweight fallback for browsers without native Temporal (e.g. Safari)
     const isoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
     [year, month, day] = isoDate.split('-').map(Number);
-    isChristmasWindow = (month === 11 && day >= 22) || month === 12 || (month === 1 && day <= 5);
+    isChristmasWindow = (month === 12 && day >= 25) || (month === 1 && day <= 5);
   }
 
   // Feb 13 – Feb 18: Valentine's Day (Feb 14) & Iranian Day of Love / Sepandarmazgan (Feb 18)
@@ -134,7 +133,7 @@ function getChristmasSeasonState() {
     isNowruz = true;
   }
 
-  // Dec 20–21: Yalda Night takes over for 2 days, then switches right back to Christmas on Dec 22
+  // Dec 20–21: Yalda Night (2 days)
   if (month === 12 && (day === 20 || day === 21)) {
     isYalda = true;
   }
@@ -1364,14 +1363,42 @@ function renderApp() {
 
       <!-- Compact Food-Forward Hero (Classic Real Atish Dual-Pizza Banner — Zero Heavy Shadow) -->
       <section class="atish-seamless-hero relative overflow-hidden mb-0 text-right min-h-[205px] sm:min-h-[275px] lg:min-h-[325px] flex items-center group">
-        <!-- Real Atish Dual-Pizza Backdrop: Full Bright Spotlight on Both Pizzas -->
+        <!-- Real Atish Dual-Pizza Wood-Oven Cinemagraph Hero (Normal = 324KB Seamless Video; Events = Dedicated Luxury Seasonal Photo) -->
         <div class="atish-hero-media-wrap absolute inset-0 pointer-events-none overflow-hidden">
+          ${(isValentine || isNowruz || isYalda || isXmas) ? `
           <img
-            src="${isValentine ? '/images/atish-hero-valentine.webp?v=3' : '/images/atish-hero-classic-duo.webp?v=1'}"
-            alt="${isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' : 'پیتزا پپرونی ایتالیایی و پیتزا ایتالیایی آتیش روی تخته چوبی'}"
+            src="${
+              isValentine ? '/images/atish-hero-valentine.webp?v=3' :
+              isNowruz ? '/images/atish-hero-nowruz.webp' :
+              isYalda ? '/images/atish-hero-yalda.webp' :
+              '/images/atish-hero-christmas.webp'
+            }"
+            alt="${
+              isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' :
+              isNowruz ? 'پیتزاهای تنوری آتیش ویژه نوروز' :
+              isYalda ? 'پیتزاهای تنوری آتیش ویژه شب یلدا' :
+              'پیتزاهای تنوری آتیش ویژه کریسمس و سال نو'
+            }"
             fetchpriority="high"
             class="atish-hero-feathered-img w-full h-full object-cover object-[14%_54%] sm:object-[18%_52%] group-hover:scale-[1.025] transition-transform duration-1000"
           />
+          ` : `
+          <video
+            id="atish-hero-video"
+            class="atish-hero-feathered-img w-full h-full object-cover object-[14%_54%] sm:object-[18%_52%]"
+            poster="/images/atish-hero-video-poster.webp"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            disablepictureinpicture
+            disableremoteplayback
+            aria-label="پیتزا پپرونی و پیتزا ایتالیایی آتیش در کنار شعله تنور هیزمی"
+          >
+            <source src="/video/atish-hero-loop.mp4" type="video/mp4" />
+          </video>
+          `}
           <!-- Light Focused Right-Side Scrim ONLY Behind Text (Zero Shadow Over the Two Pizzas!) -->
           <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10]/90 via-[#0e0e10]/32 via-[38%] to-transparent"></div>
           <!-- Soft Left-Edge Slate Tabletop Dissolve Into #0e0e10 (Never Touches Pizza) -->
@@ -2154,7 +2181,7 @@ function setupEventListeners() {
     }
   }, 30000);
 
-  // Defer opening intro until AFTER initial menu render & paint finish so frame 1 never stalls on mobile!
+  // Defer seasonal holiday intros (Valentine, Nowruz, Yalda) until AFTER initial paint (flame intro removed!)
   const startOpeningIntro = () => {
   const canPlayIntro =
     (typeof navigator === 'undefined' || navigator.onLine !== false) &&
@@ -2367,298 +2394,48 @@ function setupEventListeners() {
         stage.remove();
       }, { once: true });
     }, 350);
-  } else if (canPlayIntro) {
-    // Cinema-Grade Real Procedural Canvas Fire & Sparks Intro (Normal & Christmas) — ~3.3s, 60fps, zero extra assets
-    document.getElementById('atish-fire-intro')?.remove();
+  } else if (canPlayIntro && christmasState.isActive) {
+    // Luxury Christmas & New Year Champagne-Gold & Winter Sparkle Ring Intro (0 KB, 60fps CSS GPU)
+    document.getElementById('xmas-intro-stage')?.remove();
 
     const stage = document.createElement('div');
-    stage.id = 'atish-fire-intro';
-    stage.className = 'atish-fire-stage';
+    stage.id = 'xmas-intro-stage';
+    stage.className = 'nowruz-ring-stage';
     stage.setAttribute('aria-hidden', 'true');
 
+    const sparkColors = ['#fde68a', '#fbbf24', '#ffffff', '#f59e0b', '#86efac'];
+    const sparksHtml = Array.from({ length: 20 }, (_, i) => {
+      const left = Math.round(6 + ((i * 37) % 88));
+      const size = 2.5 + (i % 4) * 1.3;
+      const drift = (i % 2 === 0 ? 1 : -1) * (16 + (i % 5) * 12);
+      const delay = ((i % 7) * 0.15).toFixed(2);
+      const dur = (1.95 + (i % 4) * 0.28).toFixed(2);
+      const col = sparkColors[i % sparkColors.length];
+      return `<span class="atish-fire-ember" style="--ex:${left}%; --es:${size}px; --edx:${drift}px; --edelay:${delay}s; --edur:${dur}s; --ec:${col};"></span>`;
+    }).join('');
+
     stage.innerHTML = `
-      <div class="atish-fire-veil"></div>
-      <canvas class="atish-fire-canvas" aria-hidden="true"></canvas>
+      <div class="nowruz-ring-veil" style="background:radial-gradient(circle at 50% 60%, rgba(16, 36, 26, 0.90) 0%, rgba(10, 12, 14, 0.96) 58%, rgba(6, 7, 9, 0.99) 100%);"></div>
+      <div class="nowruz-ring-glow-floor" style="background:radial-gradient(ellipse at 50% 100%, rgba(217, 168, 78, 0.38) 0%, rgba(22, 101, 52, 0.22) 42%, transparent 72%);"></div>
+      <div class="atish-fire-embers">${sparksHtml}</div>
       <div class="atish-fire-core">
+        <div class="nowruz-ring-aura" style="background:radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(22, 101, 52, 0.20) 40%, transparent 75%);"></div>
+        <div class="nowruz-ring-circle nowruz-ring-1" style="border-color:rgba(251, 191, 36, 0.72);"></div>
+        <div class="nowruz-ring-circle nowruz-ring-2" style="border-color:rgba(254, 243, 199, 0.52);"></div>
         <img src="${logoImg}" alt="" class="atish-fire-logo" draggable="false" />
-        <div class="atish-fire-wordmark" dir="ltr">ATISH</div>
+        <div class="nowruz-ring-title" style="background:linear-gradient(90deg, #fef3c7 0%, #fbbf24 50%, #fef3c7 100%); -webkit-background-clip:text; background-clip:text;">کریسمس و سال نو مبارک</div>
+        <div class="nowruz-ring-wordmark" dir="ltr">ATISH</div>
       </div>
     `;
-    document.body.classList.add('atish-intro-active');
     document.body.appendChild(stage);
 
-    const canvas = stage.querySelector('.atish-fire-canvas');
-    let rafId = 0;
-    let stopped = false;
-
-    const cleanup = () => {
-      if (stopped) return;
-      stopped = true;
-      if (rafId) cancelAnimationFrame(rafId);
-      document.body.classList.remove('atish-intro-active');
+    const cleanupTimer = setTimeout(() => {
       stage.remove();
-    };
-
-    if (canvas && canvas.getContext) {
-      const ctx = canvas.getContext('2d', { alpha: true });
-      const vw = Math.max(320, window.innerWidth);
-      const vh = Math.max(480, window.innerHeight);
-      const isMobile = vw < 640;
-      // 0.75x DPR on mobile cuts canvas fill-rate by ~44% with bilinear smoothing
-      const dpr = isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.round(vw * dpr);
-      canvas.height = Math.round(vh * dpr);
-
-      // Lean thermal advection grid on mobile (64x72 = 46% fewer pixels, equally smooth!)
-      const FW = isMobile ? 64 : 120;
-      const FH = isMobile ? 72 : 100;
-      const fireBuf = new Uint8Array(FW * FH);
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = FW;
-      offCanvas.height = FH;
-      const offCtx = offCanvas.getContext('2d');
-      const imgData = offCtx.createImageData(FW, FH);
-      const pixels32 = new Uint32Array(imgData.data.buffer);
-
-      // Precomputed random noise table (eliminates ~17,000 Math.random() calls per tick!)
-      const RND_MASK = 4095;
-      const rndTable = new Float32Array(RND_MASK + 1);
-      for (let i = 0; i <= RND_MASK; i++) rndTable[i] = Math.random();
-      let rndIdx = 0;
-
-      // Precompute static per-column curves ONCE
-      const nxArr = new Float32Array(FW);
-      const centerCrestArr = new Float32Array(FW);
-      const centerBoostArr = new Float32Array(FW);
-      const edgeFadeArr = new Float32Array(FW);
-      for (let x = 0; x < FW; x++) {
-        const nx = x / (FW - 1);
-        const distCenter = Math.abs(nx - 0.5) * 2;
-        nxArr[x] = nx;
-        centerCrestArr[x] = Math.exp(-distCenter * distCenter * 2.8);
-        centerBoostArr[x] = 1 - Math.exp(-distCenter * distCenter * 3.2) * 0.34;
-        edgeFadeArr[x] = Math.max(0.28, 1 - Math.pow(distCenter, 2.4) * 0.72);
-      }
-
-      // Physically inspired blackbody flame palette packed as 32-bit ABGR for 4x faster pixel fill
-      const palette32 = new Uint32Array(256);
-      const stops = [
-        [0, 0, 0, 0, 0],
-        [24, 28, 3, 0, 0],
-        [58, 138, 16, 2, 165],
-        [102, 218, 48, 5, 232],
-        [152, 252, 122, 18, 250],
-        [202, 255, 206, 60, 255],
-        [236, 255, 246, 190, 255],
-        [255, 255, 255, 245, 255],
-      ];
-      for (let i = 0; i < 256; i++) {
-        let s0 = stops[0];
-        let s1 = stops[stops.length - 1];
-        for (let k = 0; k < stops.length - 1; k++) {
-          if (i >= stops[k][0] && i <= stops[k + 1][0]) {
-            s0 = stops[k];
-            s1 = stops[k + 1];
-            break;
-          }
-        }
-        const span = Math.max(1, s1[0] - s0[0]);
-        const f = (i - s0[0]) / span;
-        const r = Math.round(s0[1] + (s1[1] - s0[1]) * f);
-        const g = Math.round(s0[2] + (s1[2] - s0[2]) * f);
-        const b = Math.round(s0[3] + (s1[3] - s0[3]) * f);
-        const a = Math.round(s0[4] + (s1[4] - s0[4]) * f);
-        palette32[i] = ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
-      }
-
-      // Incandescent rising sparks & ember streaks
-      const maxSparks = isMobile ? 28 : 56;
-      const sparks = [];
-      const spawnSpark = (burst = false) => {
-        const spread = burst ? 0.52 : 0.82;
-        const x = vw * (0.5 + (Math.random() - 0.5) * spread);
-        const y = vh * (0.88 + Math.random() * 0.16);
-        const speedY = -(burst ? 260 + Math.random() * 340 : 150 + Math.random() * 260);
-        const vx = (Math.random() - 0.5) * (burst ? 140 : 75);
-        sparks.push({
-          x,
-          y,
-          vx,
-          vy: speedY,
-          size: 1.3 + Math.random() * 2.5,
-          life: 0,
-          maxLife: 0.9 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
-          freq: 3 + Math.random() * 4.5,
-          sway: 24 + Math.random() * 56,
-          hot: Math.random(),
-        });
-      };
-
-      for (let i = 0; i < (isMobile ? 14 : 24); i++) spawnSpark(true);
-
-      let startTs = 0;
-      let lastTs = 0;
-      let simAcc = 0;
-      const SIM_STEP = isMobile ? (1 / 34) : (1 / 42);
-
-      const stepFire = (tSec) => {
-        let fuel = 0;
-        if (tSec < 0.35) {
-          fuel = Math.min(1, tSec / 0.28);
-        } else if (tSec < 1.82) {
-          fuel = 1;
-        } else if (tSec < 2.25) {
-          fuel = Math.max(0, 1 - (tSec - 1.82) / 0.43);
-        }
-
-        const baseRow = (FH - 1) * FW;
-        const baseRow2 = (FH - 2) * FW;
-        for (let x = 0; x < FW; x++) {
-          if (fuel <= 0.01) {
-            fireBuf[baseRow + x] = 0;
-            fireBuf[baseRow2 + x] = Math.max(0, fireBuf[baseRow2 + x] - 32);
-            continue;
-          }
-          const nx = nxArr[x];
-          const wave1 = 0.5 + 0.5 * Math.sin(nx * 14.0 + tSec * 7.8);
-          const wave2 = 0.5 + 0.5 * Math.sin(nx * 29.0 - tSec * 11.4);
-          const wave3 = 0.5 + 0.5 * Math.sin(nx * 7.5 + tSec * 4.2);
-          const tongue = 0.38 + 0.48 * centerCrestArr[x] + 0.22 * wave1 * wave3 + 0.14 * wave2;
-          const jitter = 0.80 + rndTable[rndIdx++ & RND_MASK] * 0.28;
-          const heat = Math.min(255, (255 * fuel * tongue * jitter * edgeFadeArr[x]) | 0);
-          fireBuf[baseRow + x] = heat;
-          const h2 = (heat * (0.85 + rndTable[rndIdx++ & RND_MASK] * 0.15)) | 0;
-          if (h2 > fireBuf[baseRow2 + x]) fireBuf[baseRow2 + x] = h2;
-        }
-
-        const extraCool = tSec > 1.82 ? 2.6 : 0;
-        const maxX = FW - 1;
-        for (let y = 0; y < FH - 2; y++) {
-          const rowOff = y * FW;
-          const below1 = (y + 1) * FW;
-          const below2 = (y + 2) * FW;
-          const heightCool = (1 - y / FH) * 1.45;
-          const windPhase = y * 0.15 - tSec * 6.8;
-          const rowCurl = Math.sin(windPhase) * 1.1;
-
-          for (let x = 0; x < FW; x++) {
-            const drift = (rowCurl + (rndTable[rndIdx++ & RND_MASK] - 0.5) * 1.65) | 0;
-            let sx = x + drift;
-            if (sx < 0) sx = 0;
-            else if (sx > maxX) sx = maxX;
-            let sx2 = x + (drift >> 1);
-            if (sx2 < 0) sx2 = 0;
-            else if (sx2 > maxX) sx2 = maxX;
-
-            const sample = (
-              (fireBuf[below1 + sx] << 1) +
-              fireBuf[below2 + sx2] +
-              fireBuf[below1 + x]
-            ) * 0.25;
-
-            const cool = (1.55 + rndTable[rndIdx++ & RND_MASK] * 4.1 + heightCool) * centerBoostArr[x] + extraCool;
-            const nextVal = sample - cool;
-            fireBuf[rowOff + x] = nextVal > 0 ? nextVal : 0;
-          }
-        }
-        rndIdx = (rndIdx + 137) & RND_MASK;
-      };
-
-      const renderFrame = (now) => {
-        if (stopped) return;
-        if (!startTs) {
-          startTs = now;
-          lastTs = now;
-        }
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        const tSec = (now - startTs) / 1000;
-
-        if (tSec > 3.5) {
-          cleanup();
-          return;
-        }
-
-        simAcc += dt;
-        const maxSteps = isMobile ? 1 : 2;
-        let steps = 0;
-        while (simAcc >= SIM_STEP && steps < maxSteps) {
-          stepFire(tSec);
-          simAcc -= SIM_STEP;
-          steps++;
-        }
-
-        // Fast 32-bit LUT pixel fill
-        for (let i = 0; i < fireBuf.length; i++) {
-          pixels32[i] = palette32[fireBuf[i]];
-        }
-        offCtx.putImageData(imgData, 0, 0);
-
-        // Single GPU-native source-over composite (zero expensive mobile 'screen' readback!)
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, vw, vh);
-
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'low';
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.drawImage(offCanvas, -vw * 0.04, vh * 0.08, vw * 1.08, vh * 0.96);
-
-        // Spawn continuous sparks while fuel is burning
-        if (tSec < 2.05 && sparks.length < maxSparks) {
-          const toAdd = tSec < 0.45 ? 2 : 1;
-          for (let k = 0; k < toAdd; k++) {
-            if (Math.random() < 0.78) spawnSpark(tSec < 0.45);
-          }
-        }
-
-        // Update & draw crisp motion-streaked glowing sparks
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.lineCap = 'round';
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const s = sparks[i];
-          s.life += dt;
-          if (s.life >= s.maxLife || s.y < -30) {
-            sparks.splice(i, 1);
-            continue;
-          }
-          const prevX = s.x;
-          const prevY = s.y;
-          const windX = Math.sin(s.phase + tSec * s.freq) * s.sway;
-          s.x += (s.vx + windX) * dt;
-          s.y += s.vy * dt;
-          s.vy *= 0.992;
-
-          const pLife = s.life / s.maxLife;
-          const flicker = 0.65 + 0.35 * Math.sin(tSec * 28 + s.phase);
-          const alpha = Math.sin(Math.min(1, pLife) * Math.PI) * flicker * (tSec > 2.4 ? Math.max(0, 1 - (tSec - 2.4) / 1.0) : 1);
-          if (alpha <= 0.02) continue;
-
-          const tailX = s.x - (s.x - prevX) * 2.5;
-          const tailY = s.y - (s.y - prevY) * 2.5;
-          ctx.strokeStyle = s.hot > 0.55
-            ? `rgba(255, 240, 175, ${alpha})`
-            : `rgba(255, 138, 32, ${alpha})`;
-          ctx.lineWidth = s.size * (1 - pLife * 0.55);
-          ctx.beginPath();
-          ctx.moveTo(tailX, tailY);
-          ctx.lineTo(s.x, s.y);
-          ctx.stroke();
-        }
-
-        rafId = requestAnimationFrame(renderFrame);
-      };
-
-      // Pre-warm 8 thermal ticks so flames are already curling organically on frame 1
-      for (let w = 0; w < 8; w++) stepFire(w * 0.025);
-      rafId = requestAnimationFrame(renderFrame);
-    }
-
-    const cleanupTimer = setTimeout(cleanup, 3600);
+    }, 3300);
 
     window.addEventListener('offline', () => {
       clearTimeout(cleanupTimer);
-      cleanup();
+      stage.remove();
     }, { once: true });
   }
   };
@@ -2749,8 +2526,53 @@ function setupEventListeners() {
   }
   window.addEventListener('resize', syncHeaderHeight, { passive: true });
 
+  // Ambient Wood-Oven Cinemagraph Video Controller (Auto-pauses offscreen for 60fps mobile scroll!)
+  initHeroAmbientVideo();
+
   // Live 3-Card Mystery Pick Promo System
   initSpinWheelSystem();
+}
+
+function initHeroAmbientVideo() {
+  const video = document.getElementById('atish-hero-video');
+  if (!video) return;
+
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+
+  if (prefersReduced) {
+    video.pause();
+    return;
+  }
+
+  let isHeroVisible = true;
+  const safePlay = () => {
+    if (!isHeroVisible || document.hidden) return;
+    const p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  };
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        isHeroVisible = visible;
+        if (visible) safePlay();
+        else video.pause();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(video);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    else safePlay();
+  });
+
+  safePlay();
 }
 
 
@@ -3866,7 +3688,7 @@ const STUDIO_CUTOUT_MAP = {
   'Atish-Italian.webp': '/images/studio-Atish-Italian.webp',
   'Peperoni-Italian.webp': '/images/studio-Peperoni-Italian.webp',
   'Chicken-Italian.webp': '/images/studio-Chicken-Italian.webp',
-  'Italian-pizza-crunchy.webp': '/images/studio-Italian-pizza-crunchy.webp',
+  'Italian-pizza-crunchy.webp': '/images/studio-Italian-pizza-crunchy.webp?v=2',
   'Steak-Italian-Pizza.webp': '/images/studio-Steak-Italian-Pizza.webp',
   'Sosis-Mushroom-Italian.webp': '/images/studio-Sosis-Mushroom-Italian.webp',
   'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp?v=2',
@@ -3892,7 +3714,7 @@ const STUDIO_CUTOUT_MAP = {
   'Mashroom.webp': '/images/studio-Mashroom.webp',
   // Sides & Salads (all 5 complete!)
   'French-Fries.webp': '/images/studio-French-Fries.webp',
-  'Fries-Special.webp': '/images/studio-Fries-Special.webp',
+  'Fries-Special.webp': '/images/studio-Fries-Special.webp?v=2',
   'Garlic-Bread.webp': '/images/studio-Garlic-Bread.webp',
   'Salad-Crispy.webp': '/images/studio-Salad-Crispy.webp',
   'Coleslaw-v2.webp': '/images/studio-Coleslaw-v2.webp',
