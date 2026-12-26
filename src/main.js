@@ -3718,16 +3718,26 @@ const STUDIO_CUTOUT_MAP = {
   'Mashroom-Pizza.webp': '/images/studio-Mashroom-Pizza.webp',
   'heart-normal.webp': '/images/studio-heart-normal.webp',
   'heart-peperoni.webp': '/images/studio-heart-peperoni.webp',
-  // Family Pizzas (all 4)
+  // Family Pizzas (12 studio family cutouts!)
   '4F-Family.webp': '/images/studio-4F-Family.webp',
   'Chicken-family.webp': '/images/studio-Chicken-family.webp',
-  'Makhsos-Peperoni-Family.webp': '/images/studio-Makhsos-Peperoni-Family.webp',
+  'Pepperoni-Chicken-Family.webp': '/images/studio-Pepperoni-Chicken-Family.webp',
+  'Chicken-Veg-Family.webp': '/images/studio-Chicken-Veg-Family.webp',
+  'Makhsos-Family.webp': '/images/studio-Makhsos-Family.webp',
+  'Makhsos-Peperoni-Family.webp': '/images/studio-Makhsos-Peperoni-Family.webp?v=2',
+  'Meat-Chicken-Family.webp': '/images/studio-Meat-Chicken-Family.webp',
+  'Meat-Makhsos-Family.webp': '/images/studio-Meat-Makhsos-Family.webp',
+  'Meat-Pepperoni-Family.webp': '/images/studio-Meat-Pepperoni-Family.webp',
+  'Meat-Veg-Family.webp': '/images/studio-Meat-Veg-Family.webp',
   'Vegtables-Family-Pizza.webp': '/images/studio-Vegtables-Family-Pizza.webp?v=2',
+  'Makhsos-Veg-Family.webp': '/images/studio-Makhsos-Veg-Family.webp',
   // Italian Pizzas (all 7 complete!)
   'Atish-Italian.webp': '/images/studio-Atish-Italian.webp',
   'Peperoni-Italian.webp': '/images/studio-Peperoni-Italian.webp',
   'Chicken-Italian.webp': '/images/studio-Chicken-Italian.webp',
   'Italian-pizza-crunchy.webp': '/images/studio-Italian-pizza-crunchy.webp?v=2',
+  'Steak-Classic-Italian.webp': '/images/studio-Steak-Classic-Italian.webp',
+  'Steak-Garlic-Italian.webp': '/images/studio-Steak-Garlic-Italian.webp',
   'Steak-Italian-Pizza.webp': '/images/studio-Steak-Italian-Pizza.webp',
   'Sosis-Mushroom-Italian.webp': '/images/studio-Sosis-Mushroom-Italian.webp',
   'Mushroom-Cheese-Italian.webp': '/images/studio-Mushroom-Cheese-Italian.webp?v=2',
@@ -3756,12 +3766,13 @@ const STUDIO_CUTOUT_MAP = {
   'Fries-Special.webp': '/images/studio-Fries-Special.webp?v=2',
   'Garlic-Bread.webp': '/images/studio-Garlic-Bread.webp',
   'Salad-Crispy.webp': '/images/studio-Salad-Crispy.webp',
+  'Salad-Grilled.webp': '/images/studio-Salad-Grilled.webp',
   'Coleslaw-v2.webp': '/images/studio-Coleslaw-v2.webp',
   // Drinks (all 5 complete!)
-  'Big-Coke.webp': '/images/studio-Big-Coke.webp',
-  'Coke.webp': '/images/studio-Coke.webp',
+  'Big-Coke.webp': '/images/studio-Big-Coke.webp?v=2',
+  'Coke.webp': '/images/studio-Coke.webp?v=2',
   'Dogh.webp': '/images/studio-Dogh.webp',
-  'HeyDay-Lemon.webp': '/images/studio-HeyDay-Lemon.webp',
+  'HeyDay-Lemon.webp': '/images/studio-HeyDay-Lemon.webp?v=2',
   'Water.webp': '/images/studio-Water.webp'
 };
 

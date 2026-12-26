@@ -242,7 +242,7 @@
           "id": "pepperoni-chicken",
           "name": "پپرونی و مرغ",
           "shortName": "پپرونی و مرغ",
-          "image": "./images/Chicken-family.webp",
+          "image": "./images/Pepperoni-Chicken-Family.webp",
           "badge": null,
           "price": 1689000
         },
@@ -250,7 +250,7 @@
           "id": "chicken-veg",
           "name": "مرغ و سبزیجات",
           "shortName": "مرغ و سبزیجات",
-          "image": "./images/Chicken-family.webp",
+          "image": "./images/Chicken-Veg-Family.webp",
           "badge": null,
           "price": 1549000
         }
@@ -266,14 +266,14 @@
       "optionsLabel": "انتخاب نوع پیتزا خانواده:",
       "price": 1649000,
       "ingredients": "خمیر پنجره‌ای آمریکایی خانواده (۲۹×۳۶) — مخصوص، پپرونی یا ترکیب مخصوص و پپرونی",
-      "image": "./images/Makhsos-Peperoni-Family.webp",
+      "image": "./images/Makhsos-Family.webp",
       "placeholderIcon": "🍕",
       "shapes": [
         {
           "id": "makhsos",
           "name": "مخصوص خانواده",
           "shortName": "مخصوص",
-          "image": "./images/Makhsos-Peperoni-Family.webp",
+          "image": "./images/Makhsos-Family.webp",
           "badge": null,
           "price": 1649000
         },
@@ -281,7 +281,7 @@
           "id": "pepperoni",
           "name": "پپرونی خانواده",
           "shortName": "پپرونی",
-          "image": "./images/Makhsos-Peperoni-Family.webp",
+          "image": "./images/Peperoni-American-Pizza.webp",
           "badge": null,
           "price": 1650000
         },
@@ -320,7 +320,7 @@
           "id": "meat-chicken",
           "name": "گوشت و مرغ",
           "shortName": "گوشت و مرغ",
-          "image": "./images/meat-American-Pizza.webp",
+          "image": "./images/Meat-Chicken-Family.webp",
           "badge": null,
           "price": 1889000
         },
@@ -328,7 +328,7 @@
           "id": "meat-makhsos",
           "name": "گوشت و مخصوص",
           "shortName": "گوشت و مخصوص",
-          "image": "./images/meat-American-Pizza.webp",
+          "image": "./images/Meat-Makhsos-Family.webp",
           "badge": null,
           "price": 1889000
         },
@@ -336,7 +336,7 @@
           "id": "meat-pep",
           "name": "گوشت و پپرونی",
           "shortName": "گوشت و پپرونی",
-          "image": "./images/meat-American-Pizza.webp",
+          "image": "./images/Meat-Pepperoni-Family.webp",
           "badge": null,
           "price": 1789000
         },
@@ -344,7 +344,7 @@
           "id": "meat-veg",
           "name": "گوشت و سبزیجات",
           "shortName": "گوشت و سبزیجات",
-          "image": "./images/meat-American-Pizza.webp",
+          "image": "./images/Meat-Veg-Family.webp",
           "badge": null,
           "price": 1769000
         }
@@ -375,7 +375,7 @@
           "id": "makhsos-veg",
           "name": "مخصوص و سبزیجات",
           "shortName": "مخصوص و سبزیجات",
-          "image": "./images/Vegtables-Family-Pizza.webp",
+          "image": "./images/Makhsos-Veg-Family.webp",
           "badge": null,
           "price": 1499000
         }
@@ -440,14 +440,14 @@
       "optionsLabel": "انتخاب طعم استیک ایتالیایی:",
       "price": 1099000,
       "ingredients": "خمیر پیتزا ایتالیایی (۳۰ سانتی)، گوشت گوساله تکه ای، قارچ، زیتون، فلفل دلمه ای، پنیر پیتزا",
-      "image": "images/Steak-Italian-Pizza.webp",
+      "image": "images/Steak-Classic-Italian.webp",
       "placeholderIcon": "🍕",
       "shapes": [
         {
           "id": "classic",
           "name": "استیک کلاسیک",
           "shortName": "کلاسیک",
-          "image": "images/Steak-Italian-Pizza.webp",
+          "image": "images/Steak-Classic-Italian.webp",
           "badge": null,
           "price": 1099000
         },
@@ -455,7 +455,7 @@
           "id": "garlic-steak",
           "name": "سیر و استیک",
           "shortName": "سیر و استیک",
-          "image": "images/Steak-Italian-Pizza.webp",
+          "image": "images/Steak-Garlic-Italian.webp",
           "badge": "🧄 سیر و استیک",
           "price": 1109000
         },
@@ -778,7 +778,7 @@
           "id": "grilled",
           "name": "با مرغ گریل",
           "shortName": "مرغ گریل",
-          "image": "./images/Salad-Crispy.webp",
+          "image": "./images/Salad-Grilled.webp",
           "badge": "🔥 مرغ گریل",
           "price": 650000
         }
