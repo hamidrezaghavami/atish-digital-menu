@@ -184,6 +184,11 @@ function getChristmasSeasonState() {
     isNowruz = false;
     isYalda = false;
     isActive = true;
+  } else if (themeOverride === 'default' || themeOverride === 'none' || themeOverride === 'off') {
+    isValentine = false;
+    isNowruz = false;
+    isYalda = false;
+    isActive = false;
   } else if (themeOverride === 'normal') {
     isValentine = false;
     isNowruz = false;
@@ -1361,50 +1366,40 @@ function renderApp() {
     <!-- Main Responsive Container (Mobile Phone + Desktop) -->
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-28 md:pb-16">
 
-      <!-- Compact Food-Forward Hero (Classic Real Atish Dual-Pizza Banner — Zero Heavy Shadow) -->
-      <section class="atish-seamless-hero relative overflow-hidden mb-0 text-right min-h-[205px] sm:min-h-[275px] lg:min-h-[325px] flex items-center group">
-        <!-- Real Atish Dual-Pizza Wood-Oven Cinemagraph Hero (Normal = 324KB Seamless Video; Events = Dedicated Luxury Seasonal Photo) -->
+      <!-- High-Impact Seamless Hero (Default, Christmas, Valentine & Nowruz = Floating Beast Hero; Yalda = Dedicated Seasonal Hero) -->
+      <section class="atish-seamless-hero relative overflow-hidden mb-0 text-right ${isYalda ? 'min-h-[205px] sm:min-h-[275px] lg:min-h-[325px]' : 'min-h-[245px] sm:min-h-[325px] lg:min-h-[385px]'} flex items-center group">
         <div class="atish-hero-media-wrap absolute inset-0 pointer-events-none overflow-hidden">
-          ${(isValentine || isNowruz || isYalda || isXmas) ? `
+          ${isYalda ? `
           <img
-            src="${
-              isValentine ? '/images/atish-hero-valentine.webp?v=3' :
-              isNowruz ? '/images/atish-hero-nowruz.webp' :
-              isYalda ? '/images/atish-hero-yalda.webp' :
-              '/images/atish-hero-christmas.webp?v=2'
-            }"
-            alt="${
-              isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین' :
-              isNowruz ? 'پیتزاهای تنوری آتیش ویژه نوروز' :
-              isYalda ? 'پیتزاهای تنوری آتیش ویژه شب یلدا' :
-              'پیتزاهای تنوری آتیش ویژه کریسمس و سال نو'
-            }"
+            src="/images/atish-hero-yalda.webp"
+            alt="پیتزاهای آتیش ویژه شب یلدا"
             fetchpriority="high"
             class="atish-hero-feathered-img w-full h-full object-cover object-[14%_54%] sm:object-[18%_52%] group-hover:scale-[1.025] transition-transform duration-1000"
           />
           ` : `
-          <video
-            id="atish-hero-video"
-            class="atish-hero-feathered-img w-full h-full object-cover object-[14%_54%] sm:object-[18%_52%]"
-            poster="/images/atish-hero-video-poster.webp"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="auto"
-            disablepictureinpicture
-            disableremoteplayback
-            aria-label="پیتزا پپرونی و پیتزا ایتالیایی آتیش در کنار شعله تنور هیزمی"
-          >
-            <source src="/video/atish-hero-loop.mp4" type="video/mp4" />
-          </video>
+          <img
+            src="${
+              isValentine ? '/images/atish-hero-valentine.webp?v=4' :
+              isNowruz ? '/images/atish-hero-nowruz.webp?v=2' :
+              '/images/atish-hero-american-beast.webp'
+            }"
+            alt="${
+              isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین و سپندارمذگان' :
+              isNowruz ? 'آتیش برگر ویژه نوروز با شکوفه‌های بهاری' :
+              'اسلایس پیتزا پنجره‌ای آمریکایی آتیش با پنیر کش‌دار داغ و پپرونی'
+            }"
+            fetchpriority="high"
+            decoding="async"
+            class="atish-hero-feathered-img atish-beast-hero-img w-full h-full object-cover object-[24%_50%] sm:object-contain sm:object-left"
+          />
           `}
-          <!-- Light Focused Right-Side Scrim ONLY Behind Text (Zero Shadow Over the Two Pizzas!) -->
+          <!-- Light Focused Right-Side Scrim ONLY Behind Text (Zero Shadow Over the Pizza!) -->
           <div class="absolute inset-0 bg-gradient-to-l from-[#0e0e10]/90 via-[#0e0e10]/32 via-[38%] to-transparent"></div>
-          <!-- Soft Left-Edge Slate Tabletop Dissolve Into #0e0e10 (Never Touches Pizza) -->
+          <!-- Soft Left-Edge Dissolve Into #0e0e10 -->
           <div class="absolute inset-y-0 left-0 w-8 sm:w-16 lg:w-24 bg-gradient-to-r from-[#0e0e10] via-[#0e0e10]/45 to-transparent"></div>
-          <!-- Ultra-Subtle Bottom Hairline Melt Into #0e0e10 (Never Dims the Pizzas) -->
-          <div class="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#0e0e10] to-transparent"></div>
+          <!-- Ultra-Subtle Top & Bottom Melt Into #0e0e10 -->
+          <div class="absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#0e0e10] to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-[#0e0e10] to-transparent"></div>
         </div>
 
         <!-- Compact Hero Content (No Bio Paragraph Over Food; Tight Buttons; Cards Stay Visible Below) -->
@@ -1636,9 +1631,9 @@ function renderApp() {
       </div>
     </div>
 
-    <!-- Order Tray Drawer Modal -->
-    <div id="tray-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div id="tray-modal-box" class="w-full max-w-md bg-[#18181d] rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-[0_32px_70px_-16px_rgba(0,0,0,0.92)] flex flex-col text-right select-none" style="-webkit-tap-highlight-color: transparent;">
+    <!-- Order Tray Ticket Receipt Modal -->
+    <div id="tray-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-3 sm:p-4">
+      <div id="tray-modal-box" class="w-full max-w-[400px] max-h-[92vh] overflow-y-auto no-scrollbar bg-transparent flex flex-col text-right select-none" style="-webkit-tap-highlight-color: transparent;">
       </div>
     </div>
 
@@ -2465,6 +2460,299 @@ function setupEventListeners() {
       clearTimeout(cleanupTimer);
       stage.remove();
     }, { once: true });
+  } else if (canPlayIntro) {
+    // Cinema-Grade Real Procedural Canvas Fire & Sparks Intro (Normal & Christmas) — ~3.3s, 60fps, zero extra assets
+    document.getElementById('atish-fire-intro')?.remove();
+
+    const stage = document.createElement('div');
+    stage.id = 'atish-fire-intro';
+    stage.className = 'atish-fire-stage';
+    stage.setAttribute('aria-hidden', 'true');
+
+    stage.innerHTML = `
+      <div class="atish-fire-veil"></div>
+      <canvas class="atish-fire-canvas" aria-hidden="true"></canvas>
+      <div class="atish-fire-core">
+        <img src="${logoImg}" alt="" class="atish-fire-logo" draggable="false" />
+        <div class="atish-fire-wordmark" dir="ltr">ATISH</div>
+      </div>
+    `;
+    document.body.classList.add('atish-intro-active');
+    document.body.appendChild(stage);
+
+    const canvas = stage.querySelector('.atish-fire-canvas');
+    let rafId = 0;
+    let stopped = false;
+
+    const cleanup = () => {
+      if (stopped) return;
+      stopped = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.body.classList.remove('atish-intro-active');
+      stage.remove();
+    };
+
+    if (canvas && canvas.getContext) {
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const vw = Math.max(320, window.innerWidth);
+      const vh = Math.max(480, window.innerHeight);
+      const isMobile = vw < 640;
+      // 0.75x DPR on mobile cuts canvas fill-rate by ~44% with bilinear smoothing
+      const dpr = isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+
+      // Lean thermal advection grid on mobile (64x72 = 46% fewer pixels, equally smooth!)
+      const FW = isMobile ? 64 : 120;
+      const FH = isMobile ? 72 : 100;
+      const fireBuf = new Uint8Array(FW * FH);
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = FW;
+      offCanvas.height = FH;
+      const offCtx = offCanvas.getContext('2d');
+      const imgData = offCtx.createImageData(FW, FH);
+      const pixels32 = new Uint32Array(imgData.data.buffer);
+
+      // Precomputed random noise table (eliminates ~17,000 Math.random() calls per tick!)
+      const RND_MASK = 4095;
+      const rndTable = new Float32Array(RND_MASK + 1);
+      for (let i = 0; i <= RND_MASK; i++) rndTable[i] = Math.random();
+      let rndIdx = 0;
+
+      // Precompute static per-column curves ONCE
+      const nxArr = new Float32Array(FW);
+      const centerCrestArr = new Float32Array(FW);
+      const centerBoostArr = new Float32Array(FW);
+      const edgeFadeArr = new Float32Array(FW);
+      for (let x = 0; x < FW; x++) {
+        const nx = x / (FW - 1);
+        const distCenter = Math.abs(nx - 0.5) * 2;
+        nxArr[x] = nx;
+        centerCrestArr[x] = Math.exp(-distCenter * distCenter * 2.8);
+        centerBoostArr[x] = 1 - Math.exp(-distCenter * distCenter * 3.2) * 0.34;
+        edgeFadeArr[x] = Math.max(0.28, 1 - Math.pow(distCenter, 2.4) * 0.72);
+      }
+
+      // Physically inspired blackbody flame palette packed as 32-bit ABGR for 4x faster pixel fill
+      const palette32 = new Uint32Array(256);
+      const stops = [
+        [0, 0, 0, 0, 0],
+        [24, 28, 3, 0, 0],
+        [58, 138, 16, 2, 165],
+        [102, 218, 48, 5, 232],
+        [152, 252, 122, 18, 250],
+        [202, 255, 206, 60, 255],
+        [236, 255, 246, 190, 255],
+        [255, 255, 255, 245, 255],
+      ];
+      for (let i = 0; i < 256; i++) {
+        let s0 = stops[0];
+        let s1 = stops[stops.length - 1];
+        for (let k = 0; k < stops.length - 1; k++) {
+          if (i >= stops[k][0] && i <= stops[k + 1][0]) {
+            s0 = stops[k];
+            s1 = stops[k + 1];
+            break;
+          }
+        }
+        const span = Math.max(1, s1[0] - s0[0]);
+        const f = (i - s0[0]) / span;
+        const r = Math.round(s0[1] + (s1[1] - s0[1]) * f);
+        const g = Math.round(s0[2] + (s1[2] - s0[2]) * f);
+        const b = Math.round(s0[3] + (s1[3] - s0[3]) * f);
+        const a = Math.round(s0[4] + (s1[4] - s0[4]) * f);
+        palette32[i] = ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
+      }
+
+      // Incandescent rising sparks & ember streaks
+      const maxSparks = isMobile ? 28 : 56;
+      const sparks = [];
+      const spawnSpark = (burst = false) => {
+        const spread = burst ? 0.52 : 0.82;
+        const x = vw * (0.5 + (Math.random() - 0.5) * spread);
+        const y = vh * (0.88 + Math.random() * 0.16);
+        const speedY = -(burst ? 260 + Math.random() * 340 : 150 + Math.random() * 260);
+        const vx = (Math.random() - 0.5) * (burst ? 140 : 75);
+        sparks.push({
+          x,
+          y,
+          vx,
+          vy: speedY,
+          size: 1.3 + Math.random() * 2.5,
+          life: 0,
+          maxLife: 0.9 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2,
+          freq: 3 + Math.random() * 4.5,
+          sway: 24 + Math.random() * 56,
+          hot: Math.random(),
+        });
+      };
+
+      for (let i = 0; i < (isMobile ? 14 : 24); i++) spawnSpark(true);
+
+      let startTs = 0;
+      let lastTs = 0;
+      let simAcc = 0;
+      const SIM_STEP = isMobile ? (1 / 34) : (1 / 42);
+
+      const stepFire = (tSec) => {
+        let fuel = 0;
+        if (tSec < 0.35) {
+          fuel = Math.min(1, tSec / 0.28);
+        } else if (tSec < 1.82) {
+          fuel = 1;
+        } else if (tSec < 2.25) {
+          fuel = Math.max(0, 1 - (tSec - 1.82) / 0.43);
+        }
+
+        const baseRow = (FH - 1) * FW;
+        const baseRow2 = (FH - 2) * FW;
+        for (let x = 0; x < FW; x++) {
+          if (fuel <= 0.01) {
+            fireBuf[baseRow + x] = 0;
+            fireBuf[baseRow2 + x] = Math.max(0, fireBuf[baseRow2 + x] - 32);
+            continue;
+          }
+          const nx = nxArr[x];
+          const wave1 = 0.5 + 0.5 * Math.sin(nx * 14.0 + tSec * 7.8);
+          const wave2 = 0.5 + 0.5 * Math.sin(nx * 29.0 - tSec * 11.4);
+          const wave3 = 0.5 + 0.5 * Math.sin(nx * 7.5 + tSec * 4.2);
+          const tongue = 0.38 + 0.48 * centerCrestArr[x] + 0.22 * wave1 * wave3 + 0.14 * wave2;
+          const jitter = 0.80 + rndTable[rndIdx++ & RND_MASK] * 0.28;
+          const heat = Math.min(255, (255 * fuel * tongue * jitter * edgeFadeArr[x]) | 0);
+          fireBuf[baseRow + x] = heat;
+          const h2 = (heat * (0.85 + rndTable[rndIdx++ & RND_MASK] * 0.15)) | 0;
+          if (h2 > fireBuf[baseRow2 + x]) fireBuf[baseRow2 + x] = h2;
+        }
+
+        const extraCool = tSec > 1.82 ? 2.6 : 0;
+        const maxX = FW - 1;
+        for (let y = 0; y < FH - 2; y++) {
+          const rowOff = y * FW;
+          const below1 = (y + 1) * FW;
+          const below2 = (y + 2) * FW;
+          const heightCool = (1 - y / FH) * 1.45;
+          const windPhase = y * 0.15 - tSec * 6.8;
+          const rowCurl = Math.sin(windPhase) * 1.1;
+
+          for (let x = 0; x < FW; x++) {
+            const drift = (rowCurl + (rndTable[rndIdx++ & RND_MASK] - 0.5) * 1.65) | 0;
+            let sx = x + drift;
+            if (sx < 0) sx = 0;
+            else if (sx > maxX) sx = maxX;
+            let sx2 = x + (drift >> 1);
+            if (sx2 < 0) sx2 = 0;
+            else if (sx2 > maxX) sx2 = maxX;
+
+            const sample = (
+              (fireBuf[below1 + sx] << 1) +
+              fireBuf[below2 + sx2] +
+              fireBuf[below1 + x]
+            ) * 0.25;
+
+            const cool = (1.55 + rndTable[rndIdx++ & RND_MASK] * 4.1 + heightCool) * centerBoostArr[x] + extraCool;
+            const nextVal = sample - cool;
+            fireBuf[rowOff + x] = nextVal > 0 ? nextVal : 0;
+          }
+        }
+        rndIdx = (rndIdx + 137) & RND_MASK;
+      };
+
+      const renderFrame = (now) => {
+        if (stopped) return;
+        if (!startTs) {
+          startTs = now;
+          lastTs = now;
+        }
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const tSec = (now - startTs) / 1000;
+
+        if (tSec > 3.5) {
+          cleanup();
+          return;
+        }
+
+        simAcc += dt;
+        const maxSteps = isMobile ? 1 : 2;
+        let steps = 0;
+        while (simAcc >= SIM_STEP && steps < maxSteps) {
+          stepFire(tSec);
+          simAcc -= SIM_STEP;
+          steps++;
+        }
+
+        // Fast 32-bit LUT pixel fill
+        for (let i = 0; i < fireBuf.length; i++) {
+          pixels32[i] = palette32[fireBuf[i]];
+        }
+        offCtx.putImageData(imgData, 0, 0);
+
+        // Single GPU-native source-over composite (zero expensive mobile 'screen' readback!)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, vw, vh);
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'low';
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(offCanvas, -vw * 0.04, vh * 0.08, vw * 1.08, vh * 0.96);
+
+        // Spawn continuous sparks while fuel is burning
+        if (tSec < 2.05 && sparks.length < maxSparks) {
+          const toAdd = tSec < 0.45 ? 2 : 1;
+          for (let k = 0; k < toAdd; k++) {
+            if (Math.random() < 0.78) spawnSpark(tSec < 0.45);
+          }
+        }
+
+        // Update & draw crisp motion-streaked glowing sparks
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.life += dt;
+          if (s.life >= s.maxLife || s.y < -30) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const prevX = s.x;
+          const prevY = s.y;
+          const windX = Math.sin(s.phase + tSec * s.freq) * s.sway;
+          s.x += (s.vx + windX) * dt;
+          s.y += s.vy * dt;
+          s.vy *= 0.992;
+
+          const pLife = s.life / s.maxLife;
+          const flicker = 0.65 + 0.35 * Math.sin(tSec * 28 + s.phase);
+          const alpha = Math.sin(Math.min(1, pLife) * Math.PI) * flicker * (tSec > 2.4 ? Math.max(0, 1 - (tSec - 2.4) / 1.0) : 1);
+          if (alpha <= 0.02) continue;
+
+          const tailX = s.x - (s.x - prevX) * 2.5;
+          const tailY = s.y - (s.y - prevY) * 2.5;
+          ctx.strokeStyle = s.hot > 0.55
+            ? `rgba(255, 240, 175, ${alpha})`
+            : `rgba(255, 138, 32, ${alpha})`;
+          ctx.lineWidth = s.size * (1 - pLife * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(tailX, tailY);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+        }
+
+        rafId = requestAnimationFrame(renderFrame);
+      };
+
+      // Pre-warm 8 thermal ticks so flames are already curling organically on frame 1
+      for (let w = 0; w < 8; w++) stepFire(w * 0.025);
+      rafId = requestAnimationFrame(renderFrame);
+    }
+
+    const cleanupTimer = setTimeout(cleanup, 3600);
+
+    window.addEventListener('offline', () => {
+      clearTimeout(cleanupTimer);
+      cleanup();
+    }, { once: true });
   }
   };
   requestAnimationFrame(() => requestAnimationFrame(startOpeningIntro));
@@ -3283,27 +3571,27 @@ function updateTrayModalInPlace(itemId) {
     if (itemPrice > 0) {
       subtotalEl.innerHTML = `
         <span class="text-xs font-black text-amber-400 whitespace-nowrap">${formatPrice(itemPrice * qty)}</span>
-        ${qty > 1 ? `<span class="text-[10px] text-zinc-500 whitespace-nowrap">× ${toPersianDigits(qty)}</span>` : ''}
+        ${qty > 1 ? `<span class="text-[10px] text-zinc-400 font-medium whitespace-nowrap tabular-nums">(${toPersianDigits(qty)} × ${toPersianDigits(itemPrice.toLocaleString('en-US'))})</span>` : ''}
       `;
     } else {
       subtotalEl.innerHTML = `<span class="text-[10px] text-zinc-400 font-light truncate max-w-[140px] block">${item.ingredients || 'آتیش'}</span>`;
     }
   }
 
-  // 3. Update modal header count
+  // 3. Update receipt meta count
   const headerTotals = document.getElementById('tray-header-totals');
   if (headerTotals) {
-    headerTotals.textContent = `${toPersianDigits(totalCount)} قلم غذا`;
+    headerTotals.textContent = `${toPersianDigits(totalCount)} قلم · تومان`;
   }
 
-  // 4. Update total summary panel
+  // 4. Update bottom tear-off total stub
   const totalCountEl = document.getElementById('tray-total-card-count');
   if (totalCountEl) {
     totalCountEl.textContent = `${toPersianDigits(totalCount)} قلم غذا`;
   }
   const totalPriceEl = document.getElementById('tray-total-card-price');
   if (totalPriceEl) {
-    totalPriceEl.textContent = formatPrice(totalPrice);
+    totalPriceEl.textContent = totalPrice > 0 ? formatPrice(totalPrice) : '-';
   }
 
   return true;
@@ -3439,25 +3727,56 @@ function renderTrayModal() {
   const itemIds = Object.keys(orderTray);
   const totalCount = getTrayTotalCount();
 
+  let ticketTimeStr = '';
+  let ticketDateStr = '';
+  try {
+    const now = new Date();
+    ticketTimeStr = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+    ticketDateStr = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  } catch {
+    ticketTimeStr = '';
+    ticketDateStr = 'منوی رسمی آتیش';
+  }
+
   if (itemIds.length === 0) {
     box.innerHTML = `
-      <div class="p-6 text-center">
-        <div class="w-14 h-14 mx-auto rounded-full bg-white/[0.05] flex items-center justify-center text-2xl mb-3">
-          📋
+      <div class="atish-ticket-card">
+        <div class="atish-ticket-top px-5 pt-4 pb-5">
+          <div class="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              id="close-empty-tray-x"
+              aria-label="بستن"
+              class="w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/[0.16] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer"
+            >
+              ${ICONS.close}
+            </button>
+            <span class="px-3.5 py-1 rounded-full bg-[#121216] ring-1 ring-white/10 text-zinc-200 text-[11px] font-bold tracking-tight">پیش‌فاکتور خالی</span>
+            <span class="w-8"></span>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-black text-white tracking-tight">پیتزا آتیش</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">${ticketDateStr}${ticketTimeStr ? ` · ${ticketTimeStr}` : ''}</div>
+          </div>
         </div>
-        <h3 class="text-sm font-black text-white mb-1.5">لیست سفارش شما خالی است</h3>
-        <p class="text-xs text-zinc-400 mb-5">غذاهای مورد علاقه خود را با کلیک روی علامت (+) اضافه کنید.</p>
-        <button 
-          id="close-empty-tray-btn"
-          class="w-full py-3 rounded-full bg-[#26262e] hover:bg-[#32323c] active:scale-[0.98] text-white font-bold text-xs transition cursor-pointer"
-        >
-          مشاهده منو و افزودن غذا
-        </button>
+        <div class="atish-ticket-seam"><div class="atish-ticket-perf"></div></div>
+        <div class="atish-ticket-bottom px-6 pt-4 pb-6 text-center">
+          <div class="w-12 h-12 mx-auto rounded-full bg-white/[0.06] flex items-center justify-center text-xl mb-2.5">🧾</div>
+          <h3 class="text-sm font-black text-white mb-1">لیست سفارش شما خالی است</h3>
+          <p class="text-xs text-zinc-400 mb-4">غذاهای مورد علاقه خود را با زدن دکمه (+) اضافه کنید.</p>
+          <button
+            type="button"
+            id="close-empty-tray-btn"
+            class="w-full py-3 rounded-full bg-[#26262e] hover:bg-[#32323c] active:scale-[0.98] text-white font-bold text-xs transition cursor-pointer"
+          >
+            مشاهده منو و افزودن غذا
+          </button>
+        </div>
       </div>
     `;
-    document.getElementById('close-empty-tray-btn')?.addEventListener('click', () => {
-      document.getElementById('tray-modal')?.classList.add('hidden');
-    });
+    const closeEmpty = () => document.getElementById('tray-modal')?.classList.add('hidden');
+    document.getElementById('close-empty-tray-btn')?.addEventListener('click', closeEmpty);
+    document.getElementById('close-empty-tray-x')?.addEventListener('click', closeEmpty);
     return;
   }
 
@@ -3465,163 +3784,175 @@ function renderTrayModal() {
   const upsells = getSmartTrayUpsells(itemIds);
 
   box.innerHTML = `
-    <!-- Clean 3-Slot Minimal Header (Close · Title · Clear All) -->
-    <div class="px-5 pt-4 pb-3 flex items-center justify-between">
-      <button 
-        type="button"
-        id="close-tray-btn" 
-        aria-label="بستن"
-        class="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer"
-      >
-        ${ICONS.close}
-      </button>
+    <div class="atish-ticket-card">
+      <!-- UPPER BILL BODY: Header + Dishes + Upsells (Reads Like a Boutique Restaurant Check) -->
+      <div class="atish-ticket-top px-5 pt-4 pb-3 flex flex-col">
+        <!-- Minimal 3-Slot Check Header -->
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <button
+            type="button"
+            id="close-tray-btn"
+            aria-label="بستن"
+            class="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-white/[0.15] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer"
+          >
+            ${ICONS.close}
+          </button>
 
-      <div class="text-center">
-        <h2 class="text-[15px] font-black text-white tracking-tight">پیش‌فاکتور</h2>
-        <span id="tray-header-totals" class="text-[11px] text-zinc-400 font-medium block">${toPersianDigits(totalCount)} قلم غذا</span>
-      </div>
+          <div class="text-center">
+            <h2 class="text-[15px] font-black text-white tracking-tight leading-snug">پیش‌فاکتور پیتزا آتیش</h2>
+            <span class="text-[10.5px] text-zinc-400 font-medium block mt-0.5">${ticketDateStr}${ticketTimeStr ? ` · ${ticketTimeStr}` : ''}</span>
+          </div>
 
-      <button 
-        type="button"
-        id="btn-clear-tray"
-        aria-label="خالی کردن لیست"
-        title="خالی کردن لیست"
-        class="w-9 h-9 rounded-full bg-red-500/12 hover:bg-red-500/22 active:scale-90 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer"
-      >
-        ${ICONS.trash}
-      </button>
-    </div>
+          <button
+            type="button"
+            id="btn-clear-tray"
+            aria-label="خالی کردن لیست"
+            title="خالی کردن لیست"
+            class="w-8 h-8 rounded-full bg-red-500/12 hover:bg-red-500/24 active:scale-90 flex items-center justify-center text-red-400 hover:text-red-300 transition cursor-pointer [&_svg]:w-4 [&_svg]:h-4"
+          >
+            ${ICONS.trash}
+          </button>
+        </div>
 
-    <!-- Airy Borderless Item Rows (Floating Studio Cutouts + Compact Matte Stepper) -->
-    <div class="px-4 pb-3 flex flex-col gap-2.5 max-h-[44vh] overflow-y-auto no-scrollbar">
-      ${itemIds.map(id => {
-        const item = getTrayItemDetails(id);
-        if (!item) return '';
-        const qty = orderTray[id];
-        const cutout = getCutoutSrc(item.image);
-        const imgSrc = cutout || getThumbSrc(item.image);
-        const itemPrice = item.price ? Number(item.price) : 0;
-        return `
-          <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[22px] bg-white/[0.035]">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-14 h-12 flex-shrink-0 flex items-center justify-center ${cutout ? '' : 'rounded-2xl overflow-hidden bg-black/30'}">
-                <img src="${imgSrc}" alt="${item.title}" class="${cutout ? 'w-full h-full object-contain studio-card-img' : 'w-full h-full object-cover'}" onerror="this.src='/images/logo.webp'" />
-              </div>
-              <div class="text-right min-w-0">
-                <h4 class="text-[13px] font-black text-white truncate">${item.title}</h4>
-                <div id="tray-item-subtotal-${id}" class="flex items-center gap-1.5 mt-1">
-                  ${itemPrice > 0 ? `
-                    <span class="text-xs font-black text-amber-400 whitespace-nowrap">
-                      ${formatPrice(itemPrice * qty)}
-                    </span>
-                    ${qty > 1 ? `<span class="text-[10px] text-zinc-500 whitespace-nowrap">× ${toPersianDigits(qty)}</span>` : ''}
-                  ` : `
-                    <span class="text-[10px] text-zinc-400 font-light truncate max-w-[140px] block">${item.ingredients || 'آتیش'}</span>
-                  `}
+        <!-- Subtle Receipt Table Meta Row -->
+        <div class="flex items-center justify-between text-[10.5px] font-semibold text-zinc-500 pb-2 border-b border-white/[0.08]">
+          <span>شرح سفارش</span>
+          <span id="tray-header-totals">${toPersianDigits(totalCount)} قلم · تومان</span>
+        </div>
+
+        <!-- Scrollable Restaurant Check Line Items -->
+        <div class="atish-ticket-scroll flex flex-col divide-y divide-white/[0.07] max-h-[38vh] overflow-y-auto pr-0.5">
+          ${itemIds.map(id => {
+            const item = getTrayItemDetails(id);
+            if (!item) return '';
+            const qty = orderTray[id];
+            const cutout = getCutoutSrc(item.image);
+            const imgSrc = cutout || getThumbSrc(item.image);
+            const itemPrice = item.price ? Number(item.price) : 0;
+            return `
+              <div class="flex items-center justify-between gap-2.5 py-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-12 h-10 flex-shrink-0 flex items-center justify-center rounded-xl bg-white/[0.04] p-1">
+                    <img src="${imgSrc}" alt="${item.title}" class="${cutout ? 'w-full h-full object-contain studio-card-img' : 'w-full h-full object-cover rounded-lg'}" onerror="this.src='/images/logo.webp'" />
+                  </div>
+                  <div class="text-right min-w-0">
+                    <h4 class="text-[12.5px] font-black text-white truncate leading-snug">${item.title}</h4>
+                    <div id="tray-item-subtotal-${id}" class="flex items-center flex-wrap gap-1.5 mt-0.5">
+                      ${itemPrice > 0 ? `
+                        <span class="text-xs font-black text-amber-400 whitespace-nowrap">
+                          ${formatPrice(itemPrice * qty)}
+                        </span>
+                        ${qty > 1 ? `<span class="text-[10px] text-zinc-400 font-medium whitespace-nowrap tabular-nums">(${toPersianDigits(qty)} × ${toPersianDigits(itemPrice.toLocaleString('en-US'))})</span>` : ''}
+                      ` : `
+                        <span class="text-[10px] text-zinc-400 font-light truncate max-w-[140px] block">${item.ingredients || 'آتیش'}</span>
+                      `}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Matte Layered Stepper Capsule -->
+                <div class="inline-flex items-center bg-[#26262e] rounded-full p-0.5 gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    data-action="increase"
+                    data-id="${id}"
+                    class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+                    aria-label="افزایش تعداد"
+                  >
+                    <span class="pointer-events-none">${ICONS.plus}</span>
+                  </button>
+                  <span id="tray-item-qty-${id}" class="text-xs font-black text-white min-w-[16px] text-center select-none pointer-events-none tabular-nums">
+                    ${toPersianDigits(qty)}
+                  </span>
+                  <button
+                    type="button"
+                    data-action="decrease"
+                    data-id="${id}"
+                    class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
+                    aria-label="کاهش تعداد"
+                  >
+                    <span class="pointer-events-none">${ICONS.minus}</span>
+                  </button>
                 </div>
               </div>
-            </div>
+            `;
+          }).join('')}
+        </div>
 
-            <!-- Compact Matte Layered Stepper Capsule -->
-            <div class="inline-flex items-center bg-[#26262e] rounded-full p-1 gap-1.5 flex-shrink-0">
-              <button 
-                type="button"
-                data-action="increase" 
-                data-id="${id}" 
-                class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
-                aria-label="افزایش تعداد"
-              >
-                <span class="pointer-events-none">${ICONS.plus}</span>
-              </button>
-              <span id="tray-item-qty-${id}" class="text-xs font-black text-white min-w-[16px] text-center select-none pointer-events-none">
-                ${toPersianDigits(qty)}
-              </span>
-              <button 
-                type="button"
-                data-action="decrease" 
-                data-id="${id}" 
-                class="w-7 h-7 rounded-full bg-white/[0.09] hover:bg-white/[0.18] active:scale-90 flex items-center justify-center text-zinc-200 hover:text-white transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5"
-                aria-label="کاهش تعداد"
-              >
-                <span class="pointer-events-none">${ICONS.minus}</span>
-              </button>
+        ${upsells.length > 0 ? `
+          <!-- Smart 1-Tap Drink / Side Upsell -->
+          <div class="pt-3 mt-1 border-t border-white/[0.07]">
+            <div class="text-[10.5px] text-zinc-400 font-semibold mb-1.5">کنار سفارشتون اضافه کنید:</div>
+            <div class="grid ${upsells.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+              ${upsells.map(u => `
+                <button
+                  type="button"
+                  data-upsell-key="${u.trayKey}"
+                  class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.09] active:scale-[0.98] transition cursor-pointer text-right"
+                >
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <img src="${u.image}" alt="${u.title}" class="w-7 h-6 object-contain flex-shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-[10.5px] font-bold text-zinc-100 truncate">${u.title}</div>
+                      <div class="text-[9.5px] font-bold text-amber-400">${formatPrice(u.price)}</div>
+                    </div>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-gradient-to-l from-[#f97316] to-[#ea580c] text-white flex items-center justify-center flex-shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5">
+                    ${ICONS.plus}
+                  </span>
+                </button>
+              `).join('')}
             </div>
           </div>
-        `;
-      }).join('')}
-    </div>
+        ` : ''}
+      </div>
 
-    ${upsells.length > 0 ? `
-      <!-- Smart 1-Tap Drink / Side Upsell (Shown Only When Missing Drink or Side) -->
-      <div class="px-4 pb-3">
-        <div class="text-[10.5px] text-zinc-400 font-semibold mb-1.5 px-1">کنار سفارشتون اضافه کنید:</div>
-        <div class="grid ${upsells.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-          ${upsells.map(u => `
-            <button
-              type="button"
-              data-upsell-key="${u.trayKey}"
-              class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.09] active:scale-[0.98] transition cursor-pointer text-right"
-            >
-              <div class="flex items-center gap-2 min-w-0">
-                <img src="${u.image}" alt="${u.title}" class="w-8 h-7 object-contain flex-shrink-0" />
-                <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-zinc-100 truncate">${u.title}</div>
-                  <div class="text-[10px] font-bold text-amber-400">${formatPrice(u.price)}</div>
-                </div>
-              </div>
-              <span class="w-6 h-6 rounded-full bg-gradient-to-l from-[#f97316] to-[#ea580c] text-white flex items-center justify-center flex-shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5">
-                ${ICONS.plus}
-              </span>
-            </button>
-          `).join('')}
+      <!-- PERFORATED TEAR-OFF NOTCH SEAM (Right Between Dishes & Grand Total!) -->
+      <div class="atish-ticket-seam" aria-hidden="true">
+        <div class="atish-ticket-perf"></div>
+      </div>
+
+      <!-- BOTTOM TEAR-OFF TOTAL STUB: Count + Grand Total + Clean Actions -->
+      <div id="tray-total-card" class="atish-ticket-bottom px-5 pt-2 pb-5 flex flex-col">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-2">
+          <span>تعداد اقلام</span>
+          <span id="tray-total-card-count" class="text-zinc-200 font-semibold">${toPersianDigits(totalCount)} قلم غذا</span>
         </div>
-      </div>
-    ` : ''}
 
-    <!-- Grounded Minimalist Summary Sheet (Dashed Divider + Total + Clean Actions) -->
-    <div id="tray-total-card" class="mt-auto bg-[#111115] rounded-t-[28px] px-5 pt-4 pb-5 flex flex-col">
-      <div class="flex items-center justify-between text-xs text-zinc-400">
-        <span>تعداد اقلام</span>
-        <span id="tray-total-card-count" class="text-zinc-200 font-semibold">${toPersianDigits(totalCount)} قلم غذا</span>
-      </div>
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-black text-white">جمع کل</span>
+          <span id="tray-total-card-price" class="text-xl sm:text-[22px] font-black text-amber-400 tracking-tight tabular-nums">${totalPrice > 0 ? formatPrice(totalPrice) : '-'}</span>
+        </div>
 
-      <div class="border-t border-dashed border-white/[0.10] my-3.5"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <a
+            href="tel:${restaurant.phone}"
+            class="py-2.5 px-3.5 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-emerald-400"
+          >
+            ${ICONS.phone}
+            <span>تماس و سفارش</span>
+          </a>
 
-      <div class="flex items-center justify-between mb-4">
-        <span class="text-sm font-bold text-zinc-200">جمع کل</span>
-        <span id="tray-total-card-price" class="text-lg sm:text-xl font-black text-amber-400 tracking-tight">${totalPrice > 0 ? formatPrice(totalPrice) : '-'}</span>
-      </div>
+          <a
+            href="${restaurant.snappfoodUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="py-2.5 px-3.5 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-pink-400"
+          >
+            ${ICONS.scooter}
+            <span>اسنپ‌فود</span>
+          </a>
+        </div>
 
-      <!-- Primary Useful Actions (2 Clean Pills) -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <a 
-          href="tel:${restaurant.phone}"
-          class="py-3 px-4 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-emerald-400"
+        <button
+          type="button"
+          id="btn-copy-order"
+          class="mt-2.5 w-full py-2.5 px-4 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 hover:text-white text-[11.5px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5 [&_svg]:text-amber-400"
         >
-          ${ICONS.phone}
-          <span>تماس و سفارش</span>
-        </a>
-
-        <a 
-          href="${restaurant.snappfoodUrl}" 
-          target="_blank" 
-          rel="noopener noreferrer"
-          class="py-3 px-4 rounded-full bg-[#24242c] hover:bg-[#30303a] text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition whitespace-nowrap [&_svg]:text-pink-400"
-        >
-          ${ICONS.scooter}
-          <span>اسنپ‌فود</span>
-        </a>
+          ${ICONS.copy}
+          <span>کپی لیست سفارش (برای تماس یا پیامک)</span>
+        </button>
       </div>
-
-      <!-- 1-Tap Phone/SMS Ready Order Copy Pill -->
-      <button 
-        type="button"
-        id="btn-copy-order" 
-        class="mt-2.5 w-full py-2.5 px-4 rounded-full bg-white/[0.05] hover:bg-white/[0.10] text-zinc-200 hover:text-white text-[11.5px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer [&_svg]:w-3.5 [&_svg]:h-3.5 [&_svg]:text-amber-400"
-      >
-        ${ICONS.copy}
-        <span>کپی لیست سفارش (برای تماس یا پیامک)</span>
-      </button>
     </div>
   `;
 

@@ -1,5 +1,5 @@
 // Strict Cache-First Service Worker (minimizes ArvanCloud S3/CDN requests)
-const SHELL_CACHE = 'atish-menu-v76';
+const SHELL_CACHE = 'atish-menu-v77';
 const STATIC_CACHE = 'atish-static-v2'; // Persistent cache for images, fonts, icons & hashed assets (survives app deploys!)
 
 const PRECACHE_SHELL = [
@@ -12,7 +12,7 @@ const PRECACHE_STATIC = [
   '/fonts/vazirmatn.css',
   '/fonts/vazirmatn-arabic.woff2',
   '/images/logo.webp',
-  '/images/atish-hero-video-poster.webp'
+  '/images/atish-hero-american-beast.webp'
 ];
 
 const isImmutableStatic = (url) => {
