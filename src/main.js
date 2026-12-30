@@ -3599,7 +3599,7 @@ function updateTrayModalInPlace(itemId) {
 
 function isItemUnavailable(item, shape = null) {
   if (!item) return false;
-  if (item.isAvailable === false) return true;
+  if (item.isHidden === true || item.isAvailable === false) return true;
   if (shape && shape.isAvailable === false) return true;
   return false;
 }
@@ -4558,7 +4558,7 @@ function renderMenuItems() {
   if (!container || !menuData) return;
 
   const categories = menuData.categories || [];
-  let items = menuData.items || [];
+  let items = (menuData.items || []).filter(item => !item.isHidden);
 
   if (searchQuery) {
     const qNorm = normalizePersianText(searchQuery);

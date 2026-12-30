@@ -942,6 +942,7 @@
       "categoryId": "drinks",
       "isFeatured": false,
       "isAvailable": false,
+      "isHidden": true,
       "title": "دوغ",
       "tag": null,
       "badge": null,
