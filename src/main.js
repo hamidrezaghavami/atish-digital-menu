@@ -184,6 +184,11 @@ function getChristmasSeasonState() {
     isNowruz = false;
     isYalda = false;
     isActive = true;
+  } else if (themeOverride === 'newyear' || themeOverride === 'nye') {
+    isValentine = false;
+    isNowruz = false;
+    isYalda = false;
+    isActive = true;
   } else if (themeOverride === 'default' || themeOverride === 'none' || themeOverride === 'off') {
     isValentine = false;
     isNowruz = false;
@@ -235,8 +240,16 @@ function getChristmasSeasonState() {
     }
   }
 
+  const isNewYearPreview = themeOverride === 'newyear' || themeOverride === 'nye';
+  const isNewYearStarted = isNewYearPreview || (isActive && month === 1 && day <= 5);
+  const isNewYearEve = isNewYearPreview || (isActive && ((month === 12 && day === 31) || (month === 1 && day <= 5)));
+  const targetNewYear = month === 1 ? year : year + 1;
+
   return {
     isActive,
+    isNewYearEve,
+    isNewYearStarted,
+    targetNewYear,
     isYalda,
     isNowruz,
     isValentine,
@@ -611,28 +624,31 @@ function initChristmasEffects() {
       else if (mod === 2 || mod === 7) kind = 'star';
       else if (mod === 5) kind = 'cross';
 
-      flake.className = `xmas-snowflake xmas-flake-${kind}`;
+      const isNear = i % 5 === 0 && kind !== 'dot';
+      const isGoldSpark = kind === 'star' && i % 4 === 2;
+      flake.className = `xmas-snowflake xmas-flake-${kind}${isNear ? ' xmas-flake-near' : ''}${isGoldSpark ? ' xmas-flake-gold' : ''}`;
 
       // Golden-ratio horizontal scatter for natural, non-repeating spread
       const x = ((i * 61.8034 + 7) % 98) + 1;
-      const dur =
+      const baseDur =
         kind === 'dot'
           ? 13 + (i % 7) * 2.1
           : kind === 'crystal'
             ? 11 + (i % 5) * 2.2
             : 10 + (i % 6) * 1.9;
+      const dur = isNear ? Math.max(7.2, baseDur * 0.72) : baseDur;
       const delay = -((i * 1.37) % dur);
       const drift = (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 7);
       const rot = (i % 2 === 0 ? 1 : -1) * (120 + (i % 4) * 60);
 
       let size, alpha;
       if (kind === 'crystal') {
-        size = 10 + (i % 4) * 2;
-        alpha = 0.58 + (i % 3) * 0.14;
+        size = (isNear ? 15 : 10) + (i % 4) * 2;
+        alpha = isNear ? 0.42 : 0.58 + (i % 3) * 0.14;
         flake.innerHTML = FLAKE_SVGS.crystal;
       } else if (kind === 'star') {
-        size = 7 + (i % 4) * 1.6;
-        alpha = 0.52 + (i % 3) * 0.15;
+        size = (isNear ? 11 : 7) + (i % 4) * 1.6;
+        alpha = isGoldSpark ? 0.85 : 0.52 + (i % 3) * 0.15;
         flake.innerHTML = FLAKE_SVGS.star;
       } else if (kind === 'cross') {
         size = 6.5 + (i % 3) * 1.5;
@@ -1231,6 +1247,20 @@ function renderApp() {
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
     <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
+      ${isXmas ? `
+        <!-- Twinkling Warm Fairy-Light Garland Draped Under Header (0 KB Inline SVG) -->
+        <div class="xmas-gala-garland" aria-hidden="true">
+          <svg viewBox="0 0 1200 18" preserveAspectRatio="none">
+            <path d="M0,1 Q75,11 150,2 T300,2 T450,2 T600,2 T750,2 T900,2 T1050,2 T1200,1" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="1.2"/>
+            ${[42, 112, 188, 264, 340, 416, 492, 568, 644, 720, 796, 872, 948, 1024, 1100, 1162].map((cx, idx) => {
+              const cy = idx % 2 === 0 ? 9.5 : 6.5;
+              const col = idx % 3 === 0 ? '#fbbf24' : idx % 3 === 1 ? '#ef4444' : '#fef3c7';
+              const cls = `xmas-gala-bulb xmas-gala-bulb-${(idx % 3) + 1}`;
+              return `<circle class="${cls}" cx="${cx}" cy="${cy}" r="4.6" fill="${col}" opacity="0.22"/><circle class="${cls}" cx="${cx}" cy="${cy}" r="2.2" fill="${col}"/>`;
+            }).join('')}
+          </svg>
+        </div>
+      ` : ''}
       <div class="w-full max-w-7xl mx-auto flex items-center justify-between gap-3 md:grid md:grid-cols-[1fr_minmax(280px,460px)_1fr] md:items-center md:gap-6">
         
         <!-- Logo & Title -->
@@ -1381,11 +1411,13 @@ function renderApp() {
             src="${
               isValentine ? '/images/atish-hero-valentine.webp?v=4' :
               isNowruz ? '/images/atish-hero-nowruz.webp?v=2' :
+              isXmas ? '/images/atish-hero-christmas.webp?v=3' :
               '/images/atish-hero-american-beast.webp'
             }"
             alt="${
               isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین و سپندارمذگان' :
               isNowruz ? 'آتیش برگر ویژه نوروز با شکوفه‌های بهاری' :
+              isXmas ? 'پیتزا پنجره‌ای آمریکایی آتیش ویژه شب کریسمس و سال نو میلادی' :
               'اسلایس پیتزا پنجره‌ای آمریکایی آتیش با پنیر کش‌دار داغ و پپرونی'
             }"
             fetchpriority="high"
@@ -1418,9 +1450,26 @@ function renderApp() {
           <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
             پیتزا <span class="text-gradient-fire">آتیش</span>
           </h1>
-          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight mb-3.5 sm:mb-4 drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
+          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight ${isXmas ? 'mb-2.5 sm:mb-3' : 'mb-3.5 sm:mb-4'} drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
             ${restaurant.brandSubtitle || 'داغ، تازه، دست‌ساز'}
           </p>
+
+          ${isXmas ? `
+            <!-- Live New Year's Midnight Countdown & Fireworks Celebration Pill -->
+            <button
+              type="button"
+              id="xmas-nye-countdown-btn"
+              class="xmas-nye-countdown-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-amber-100 text-[10.5px] sm:text-xs font-bold mb-3 cursor-pointer active:scale-[0.97] transition-transform"
+              title="کلیک برای آتش‌بازی جشن سال نو"
+            >
+              <svg class="w-3.5 h-3.5 text-amber-300 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6L12 1z"/></svg>
+              <span id="xmas-nye-countdown-text" class="tabular-nums whitespace-nowrap">
+                ${christmasState.isNewYearStarted
+                  ? `سال نو ${toPersianDigits(christmasState.targetNewYear)} مبارک · آتش‌بازی`
+                  : `شمارش معکوس سال ${toPersianDigits(christmasState.targetNewYear)} ...`}
+              </span>
+            </button>
+          ` : ''}
 
           <!-- Hero Actions Stack: 2 Quiet Matte Utility Pills on Top + Aligned Primary Atish-Ember Spin Pill Underneath -->
           <div class="inline-flex flex-col items-stretch gap-2">
@@ -2389,6 +2438,15 @@ function setupEventListeners() {
         stage.remove();
       }, { once: true });
     }, 350);
+  } else if (canPlayIntro && christmasState.isActive && christmasState.isNewYearEve) {
+    // Golden Midnight Fireworks Canvas Intro (Dec 31 – Jan 5 & ?theme=newyear)
+    launchHolidayFireworks({
+      showBanner: true,
+      yearLabel: toPersianDigits(christmasState.targetNewYear),
+      titleText: `سال نو ${toPersianDigits(christmasState.targetNewYear)} مبارک`,
+      subText: `HAPPY NEW YEAR · ATISH`,
+      durationMs: 3400
+    });
   } else if (canPlayIntro && christmasState.isActive) {
     // True Velvet-Crimson Red Christmas Ornament & Snowfall Intro (0 KB, 60fps CSS GPU — 100% Distinct from Nowruz!)
     document.getElementById('xmas-intro-stage')?.remove();
@@ -2845,8 +2903,224 @@ function setupEventListeners() {
   // Ambient Wood-Oven Cinemagraph Video Controller (Auto-pauses offscreen for 60fps mobile scroll!)
   initHeroAmbientVideo();
 
+  // Live 2027 New Year's Countdown & On-Demand Champagne Fireworks
+  initHolidayCountdown();
+
   // Live 3-Card Mystery Pick Promo System
   initSpinWheelSystem();
+}
+
+let holidayCountdownTimer = null;
+
+function spawnHolidayAddSparkle(anchorEl) {
+  if (!anchorEl) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = anchorEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const colors = ['#fde68a', '#fbbf24', '#ef4444', '#ffffff', '#f59e0b'];
+  const frag = document.createDocumentFragment();
+  const nodes = [];
+  for (let i = 0; i < 8; i++) {
+    const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+    const dist = 22 + Math.random() * 18;
+    const spark = document.createElement('span');
+    spark.className = 'xmas-add-spark';
+    spark.style.left = `${cx}px`;
+    spark.style.top = `${cy}px`;
+    spark.style.background = colors[i % colors.length];
+    spark.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+    spark.style.setProperty('--sx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+    spark.style.setProperty('--sy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+    frag.appendChild(spark);
+    nodes.push(spark);
+  }
+  document.body.appendChild(frag);
+  setTimeout(() => nodes.forEach(n => n.remove()), 600);
+}
+
+function launchHolidayFireworks({
+  showBanner = false,
+  yearLabel = '۲۰۲۷',
+  titleText = 'سال نو ۲۰۲۷ مبارک',
+  subText = 'HAPPY NEW YEAR · ATISH',
+  durationMs = 3000
+} = {}) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  document.getElementById('nye-fireworks-stage')?.remove();
+
+  const stage = document.createElement('div');
+  stage.id = 'nye-fireworks-stage';
+  stage.className = 'nye-fireworks-stage';
+  stage.setAttribute('aria-hidden', 'true');
+  stage.innerHTML = `
+    ${showBanner ? '<div class="nye-fireworks-veil"></div>' : ''}
+    <canvas class="nye-fireworks-canvas"></canvas>
+    ${showBanner ? `
+      <div class="nye-fireworks-center">
+        <div class="nye-fireworks-year" dir="ltr">${yearLabel}</div>
+        <div class="nye-fireworks-title">${titleText}</div>
+        <div class="nye-fireworks-sub" dir="ltr">${subText}</div>
+      </div>
+    ` : ''}
+  `;
+  document.body.appendChild(stage);
+
+  const canvas = stage.querySelector('.nye-fireworks-canvas');
+  const ctx = canvas?.getContext?.('2d');
+  if (!canvas || !ctx) {
+    setTimeout(() => stage.remove(), durationMs);
+    return;
+  }
+
+  const vw = Math.max(320, window.innerWidth);
+  const vh = Math.max(480, window.innerHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+  canvas.width = Math.round(vw * dpr);
+  canvas.height = Math.round(vh * dpr);
+  ctx.scale(dpr, dpr);
+
+  const palette = ['#fffbeb', '#fde68a', '#fbbf24', '#f59e0b', '#ef4444', '#fca5a5'];
+  const particles = [];
+  const spawnBurst = (bx, by, count) => {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const spd = 1.6 + Math.random() * 4.4;
+      particles.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 0.8,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.014,
+        size: 1.6 + Math.random() * 2.4,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+  };
+
+  const bursts = [
+    { at: 60, x: vw * 0.26, y: vh * 0.26, n: 34 },
+    { at: 320, x: vw * 0.74, y: vh * 0.24, n: 34 },
+    { at: 640, x: vw * 0.50, y: vh * 0.20, n: 42 },
+    { at: 1080, x: vw * 0.32, y: vh * 0.36, n: 30 },
+    { at: 1420, x: vw * 0.68, y: vh * 0.34, n: 30 }
+  ];
+  const burstTimers = bursts.map(b => setTimeout(() => spawnBurst(b.x, b.y, b.n), b.at));
+
+  let rafId = 0;
+  let stopped = false;
+  const startTime = performance.now();
+
+  const tick = (now) => {
+    if (stopped) return;
+    ctx.clearRect(0, 0, vw, vh);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.985;
+      p.vy = p.vy * 0.985 + 0.065;
+      p.life -= p.decay;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.5 + p.life * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (now - startTime < durationMs) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+  rafId = requestAnimationFrame(tick);
+
+  const fadeTimer = setTimeout(() => {
+    stage.style.opacity = '0';
+  }, Math.max(400, durationMs - 650));
+
+  const endTimer = setTimeout(() => {
+    stopped = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    burstTimers.forEach(clearTimeout);
+    stage.remove();
+  }, durationMs);
+
+  window.addEventListener('offline', () => {
+    stopped = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    burstTimers.forEach(clearTimeout);
+    clearTimeout(fadeTimer);
+    clearTimeout(endTimer);
+    stage.remove();
+  }, { once: true });
+}
+
+function initHolidayCountdown() {
+  if (holidayCountdownTimer) {
+    clearInterval(holidayCountdownTimer);
+    holidayCountdownTimer = null;
+  }
+  const btn = document.getElementById('xmas-nye-countdown-btn');
+  const textEl = document.getElementById('xmas-nye-countdown-text');
+  if (!btn || !textEl || !christmasState?.isActive) return;
+
+  const targetYr = christmasState.targetNewYear || 2027;
+  // Exact midnight Jan 1 in Asia/Tehran (+03:30)
+  const targetMs = Date.parse(`${targetYr}-01-01T00:00:00+03:30`);
+  let celebratedMidnight = christmasState.isNewYearStarted;
+
+  btn.addEventListener('click', () => {
+    launchHolidayFireworks({
+      showBanner: celebratedMidnight,
+      yearLabel: toPersianDigits(targetYr),
+      titleText: `سال نو ${toPersianDigits(targetYr)} مبارک`,
+      subText: 'HAPPY NEW YEAR · ATISH',
+      durationMs: 2800
+    });
+  });
+
+  const pad2 = (n) => toPersianDigits(String(n).padStart(2, '0'));
+
+  const updateTick = () => {
+    if (celebratedMidnight) {
+      textEl.textContent = `سال نو ${toPersianDigits(targetYr)} مبارک · آتش‌بازی`;
+      return;
+    }
+    const diff = targetMs - Date.now();
+    if (diff <= 0) {
+      celebratedMidnight = true;
+      textEl.textContent = `سال نو ${toPersianDigits(targetYr)} مبارک · آتش‌بازی`;
+      launchHolidayFireworks({
+        showBanner: true,
+        yearLabel: toPersianDigits(targetYr),
+        titleText: `سال نو ${toPersianDigits(targetYr)} مبارک`,
+        subText: 'HAPPY NEW YEAR · ATISH',
+        durationMs: 3600
+      });
+      if (holidayCountdownTimer) {
+        clearInterval(holidayCountdownTimer);
+        holidayCountdownTimer = null;
+      }
+      return;
+    }
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const dayPrefix = days > 0 ? `${toPersianDigits(days)} روز و ` : '';
+    textEl.textContent = `تا سال ${toPersianDigits(targetYr)} · ${dayPrefix}${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
+  };
+
+  updateTick();
+  if (!celebratedMidnight) {
+    holidayCountdownTimer = setInterval(updateTick, 1000);
+  }
 }
 
 function initHeroAmbientVideo() {
@@ -5009,6 +5283,7 @@ function attachCardEvents() {
         }
         const wasZero = getItemTrayCount(item) === 0;
         addItemToTray(key);
+        if (christmasState?.isActive) spawnHolidayAddSparkle(addBtn);
         if (wasZero) showToast(`${toastTitle} به لیست اضافه شد`);
       });
     });
