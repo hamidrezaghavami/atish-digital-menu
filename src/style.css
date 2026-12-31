@@ -3165,11 +3165,11 @@ html.theme-valentine .contact-nav {
 }
 
 /* =========================================================================
-   CHRISTMAS & NEW YEAR'S EVE GALA SUPER-LUXURY UPGRADES (60FPS GPU · 0 KB)
+   NEW YEAR'S EVE & NEW YEAR GALA SUPER-LUXURY UPGRADES (Dec 31 – Jan 2)
    ========================================================================= */
 
 /* Keep header, sticky category bar & bottom dock 100% opaque obsidian with velvet ruby-gold gala glow */
-html.theme-christmas body {
+html.theme-nye body {
   background-color: #0e0e10 !important;
   background-image:
     radial-gradient(ellipse 85% 42% at 50% 0%, rgba(153, 27, 27, 0.24) 0%, transparent 62%),
@@ -3177,13 +3177,13 @@ html.theme-christmas body {
     radial-gradient(ellipse 55% 36% at 86% 18%, rgba(185, 28, 28, 0.14) 0%, transparent 58%) !important;
 }
 
-html.theme-christmas .glass-header {
+html.theme-nye .glass-header {
   background: #0e0e10 !important;
   border-bottom-color: rgba(251, 191, 36, 0.26) !important;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 1px 16px rgba(220, 38, 38, 0.14) !important;
 }
 
-html.theme-christmas .cat-btn.cat-btn-active .cat-icon-circle {
+html.theme-nye .cat-btn.cat-btn-active .cat-icon-circle {
   background: radial-gradient(circle at 35% 30%, rgba(251, 191, 36, 0.24), rgba(153, 27, 27, 0.34) 72%, #1a1216 100%) !important;
   box-shadow:
     0 0 0 2px rgba(251, 191, 36, 0.78),
@@ -3191,7 +3191,7 @@ html.theme-christmas .cat-btn.cat-btn-active .cat-icon-circle {
     0 6px 18px rgba(0, 0, 0, 0.65) !important;
 }
 
-html.theme-christmas .floating-nav-dock {
+html.theme-nye .floating-nav-dock {
   background: #1c1c22 !important;
   box-shadow:
     0 18px 44px rgba(0, 0, 0, 0.88),
@@ -3199,7 +3199,7 @@ html.theme-christmas .floating-nav-dock {
     0 0 26px rgba(220, 38, 38, 0.18) !important;
 }
 
-html.theme-christmas .atish-ticket-top {
+html.theme-nye .atish-ticket-top {
   background:
     radial-gradient(ellipse 85% 55% at 50% 0%, rgba(220, 38, 38, 0.22) 0%, rgba(251, 191, 36, 0.08) 45%, transparent 75%),
     #1d1b22 !important;

@@ -88,7 +88,8 @@ function saveTray(changedKey = null) {
 // - Feb 13 – Feb 18: Valentine's & Sepandarmazgan (Velvet Rose-Gold & Heart Pizza)
 // - Mar 14 – Apr 4:  Nowruz Theme (1 wk before + 14 days + day after 14th)
 // - Dec 20 – Dec 21: Yalda Night Theme (شب یلدا - Ruby Pomegranate & Gold)
-// - Dec 25 – Jan 5:  Christmas & New Year Theme
+// - Dec 25 – Dec 30: Classic Christmas Theme (کریسمس)
+// - Dec 31 – Jan 2:  New Year's Eve & New Year Gala Theme (جشن سال نو میلادی)
 // =========================================================================
 function getChristmasSeasonState() {
   const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -110,7 +111,7 @@ function getChristmasSeasonState() {
 
     const seasonStart = Temporal.PlainMonthDay.from({ month: 12, day: 25, calendar: 'iso8601' })
       .toPlainDate({ year });
-    const seasonEnd = Temporal.PlainMonthDay.from({ month: 1, day: 5, calendar: 'iso8601' })
+    const seasonEnd = Temporal.PlainMonthDay.from({ month: 1, day: 2, calendar: 'iso8601' })
       .toPlainDate({ year });
 
     isChristmasWindow =
@@ -120,7 +121,7 @@ function getChristmasSeasonState() {
     // Lightweight fallback for browsers without native Temporal (e.g. Safari)
     const isoDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
     [year, month, day] = isoDate.split('-').map(Number);
-    isChristmasWindow = (month === 12 && day >= 25) || (month === 1 && day <= 5);
+    isChristmasWindow = (month === 12 && day >= 25) || (month === 1 && day <= 2);
   }
 
   // Feb 13 – Feb 18: Valentine's Day (Feb 14) & Iranian Day of Love / Sepandarmazgan (Feb 18)
@@ -231,18 +232,23 @@ function getChristmasSeasonState() {
       const newYearUtc = Date.UTC(year + 1, 0, 1);
       const daysLeft = Math.max(1, Math.round((newYearUtc - todayUtc) / 86400000));
       countdownText = `تا سال نو میلادی ${toPersianDigits(daysLeft)} روز مانده`;
-    } else if (month === 1 && day <= 5) {
-      const endUtc = Date.UTC(year, 0, 5);
+    } else if (month === 1 && day <= 2) {
+      const endUtc = Date.UTC(year, 0, 2);
       const daysLeft = Math.max(0, Math.round((endUtc - todayUtc) / 86400000));
       countdownText = daysLeft === 0
-        ? 'سال نو میلادی مبارک! آخرین روز تم زمستانی'
-        : `سال نو میلادی مبارک · ${toPersianDigits(daysLeft)} روز تا پایان فصل جشن`;
+        ? 'سال نو میلادی مبارک! آخرین روز جشن سال نو'
+        : `سال نو میلادی مبارک · ${toPersianDigits(daysLeft)} روز تا پایان جشن`;
     }
   }
 
+  const isChristmasOnlyPreview = themeOverride === 'christmas';
   const isNewYearPreview = themeOverride === 'newyear' || themeOverride === 'nye';
-  const isNewYearStarted = isNewYearPreview || (isActive && month === 1 && day <= 5);
-  const isNewYearEve = isNewYearPreview || (isActive && ((month === 12 && day === 31) || (month === 1 && day <= 5)));
+  const isNewYearEve =
+    !isChristmasOnlyPreview &&
+    (isNewYearPreview || (isActive && ((month === 12 && day === 31) || (month === 1 && day <= 2))));
+  const isNewYearStarted =
+    !isChristmasOnlyPreview &&
+    (themeOverride === 'newyear' || (isActive && month === 1 && day <= 2));
   const targetNewYear = month === 1 ? year : year + 1;
 
   return {
@@ -389,7 +395,7 @@ function initChristmasEffects() {
 
   // Valentine's & Sepandarmazgan Theme (Feb 13 – Feb 18): Velvet Rose-Gold & Midnight Romance
   if (christmasState.isValentine) {
-    root.classList.remove('theme-christmas', 'theme-yalda', 'theme-nowruz');
+    root.classList.remove('theme-christmas', 'theme-nye', 'theme-yalda', 'theme-nowruz');
     root.classList.add('theme-valentine');
     document.getElementById('xmas-snow-layer')?.remove();
     document.getElementById('yalda-ambient-layer')?.remove();
@@ -457,7 +463,7 @@ function initChristmasEffects() {
 
   // Nowruz Theme (Mar 20 – Apr 2): Persian Turquoise & Spring Blossom Gold
   if (christmasState.isNowruz) {
-    root.classList.remove('theme-christmas', 'theme-yalda');
+    root.classList.remove('theme-christmas', 'theme-nye', 'theme-yalda');
     root.classList.add('theme-nowruz');
     document.getElementById('xmas-snow-layer')?.remove();
     document.getElementById('yalda-ambient-layer')?.remove();
@@ -524,7 +530,7 @@ function initChristmasEffects() {
 
   // Yalda Night Theme (Dec 20-21): Ruby Pomegranate & Candlelight Gold
   if (christmasState.isYalda) {
-    root.classList.remove('theme-christmas');
+    root.classList.remove('theme-christmas', 'theme-nye');
     root.classList.add('theme-yalda');
     document.getElementById('xmas-snow-layer')?.remove();
     if (themeMeta) themeMeta.setAttribute('content', '#14080c');
@@ -589,14 +595,15 @@ function initChristmasEffects() {
   document.getElementById('yalda-ambient-layer')?.remove();
 
   if (!christmasState.isActive) {
-    root.classList.remove('theme-christmas');
+    root.classList.remove('theme-christmas', 'theme-nye');
     document.getElementById('xmas-snow-layer')?.remove();
     if (themeMeta) themeMeta.setAttribute('content', '#0e0e10');
     return;
   }
 
   root.classList.add('theme-christmas');
-  if (themeMeta) themeMeta.setAttribute('content', '#0d1311');
+  root.classList.toggle('theme-nye', Boolean(christmasState.isNewYearEve));
+  if (themeMeta) themeMeta.setAttribute('content', christmasState.isNewYearEve ? '#120b0e' : '#0d1311');
 
   // Inject lightweight GPU-composited multi-shape snowfall layer (strictly behind cards)
   if (!document.getElementById('xmas-snow-layer')) {
@@ -624,8 +631,9 @@ function initChristmasEffects() {
       else if (mod === 2 || mod === 7) kind = 'star';
       else if (mod === 5) kind = 'cross';
 
-      const isNear = i % 5 === 0 && kind !== 'dot';
-      const isGoldSpark = kind === 'star' && i % 4 === 2;
+      const isNyeGala = Boolean(christmasState.isNewYearEve);
+      const isNear = isNyeGala && i % 5 === 0 && kind !== 'dot';
+      const isGoldSpark = isNyeGala && kind === 'star' && i % 4 === 2;
       flake.className = `xmas-snowflake xmas-flake-${kind}${isNear ? ' xmas-flake-near' : ''}${isGoldSpark ? ' xmas-flake-gold' : ''}`;
 
       // Golden-ratio horizontal scatter for natural, non-repeating spread
@@ -1240,6 +1248,7 @@ function renderApp() {
   const trayCount = getTrayTotalCount();
   const openStatus = getRestaurantOpenStatus();
   const isXmas = christmasState.isActive;
+  const isNyeGala = christmasState.isActive && christmasState.isNewYearEve;
   const isYalda = christmasState.isYalda;
   const isNowruz = christmasState.isNowruz;
   const isValentine = christmasState.isValentine;
@@ -1247,8 +1256,8 @@ function renderApp() {
   app.innerHTML = `
     <!-- Responsive Header (Mobile + Desktop) -->
     <header class="sticky top-0 z-40 glass-header border-b border-white/[0.08] px-4 sm:px-6 lg:px-8 py-3">
-      ${isXmas ? `
-        <!-- Twinkling Warm Fairy-Light Garland Draped Under Header (0 KB Inline SVG) -->
+      ${isNyeGala ? `
+        <!-- Twinkling Warm Fairy-Light Garland Draped Under Header (Dec 31 – Jan 2 NYE Gala Only) -->
         <div class="xmas-gala-garland" aria-hidden="true">
           <svg viewBox="0 0 1200 18" preserveAspectRatio="none">
             <path d="M0,1 Q75,11 150,2 T300,2 T450,2 T600,2 T750,2 T900,2 T1050,2 T1200,1" fill="none" stroke="rgba(251,191,36,0.28)" stroke-width="1.2"/>
@@ -1278,7 +1287,7 @@ function renderApp() {
               <span id="header-status-dot" class="w-2 h-2 rounded-full ${openStatus.dotClass} flex-shrink-0" title="${openStatus.text}"></span>
             </div>
             <div class="text-[10px] sm:text-[11px] ${isValentine ? 'text-pink-200/90' : isNowruz ? 'text-teal-200/90' : isYalda ? 'text-rose-200/90' : 'text-amber-400/90'} font-medium truncate hidden sm:block leading-tight mt-0.5">
-              ${isValentine ? christmasState.valentineGreeting : isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isXmas ? '🎄 فصل جشن زمستانی و کریسمس آتیش' : restaurant.brandSubtitle}
+              ${isValentine ? christmasState.valentineGreeting : isNowruz ? christmasState.nowruzGreeting : isYalda ? christmasState.yaldaGreeting : isNyeGala ? '✨ جشن شب سال نو میلادی آتیش' : isXmas ? '🎄 کریسمس مبارک · فصل زمستانی آتیش' : restaurant.brandSubtitle}
             </div>
           </div>
         </a>
@@ -1411,13 +1420,13 @@ function renderApp() {
             src="${
               isValentine ? '/images/atish-hero-valentine.webp?v=4' :
               isNowruz ? '/images/atish-hero-nowruz.webp?v=2' :
-              isXmas ? '/images/atish-hero-christmas.webp?v=3' :
+              isNyeGala ? '/images/atish-hero-christmas.webp?v=3' :
               '/images/atish-hero-american-beast.webp'
             }"
             alt="${
               isValentine ? 'پیتزا پپرونی با خمیر قلبی ویژه ولنتاین و سپندارمذگان' :
               isNowruz ? 'آتیش برگر ویژه نوروز با شکوفه‌های بهاری' :
-              isXmas ? 'پیتزا پنجره‌ای آمریکایی آتیش ویژه شب کریسمس و سال نو میلادی' :
+              isNyeGala ? 'پیتزا پنجره‌ای آمریکایی آتیش ویژه جشن شب سال نو میلادی' :
               'اسلایس پیتزا پنجره‌ای آمریکایی آتیش با پنیر کش‌دار داغ و پپرونی'
             }"
             fetchpriority="high"
@@ -1450,12 +1459,12 @@ function renderApp() {
           <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
             پیتزا <span class="text-gradient-fire">آتیش</span>
           </h1>
-          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight ${isXmas ? 'mb-2.5 sm:mb-3' : 'mb-3.5 sm:mb-4'} drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
+          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight ${isNyeGala ? 'mb-2.5 sm:mb-3' : 'mb-3.5 sm:mb-4'} drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
             ${restaurant.brandSubtitle || 'داغ، تازه، دست‌ساز'}
           </p>
 
-          ${isXmas ? `
-            <!-- Live New Year's Midnight Countdown & Fireworks Celebration Pill -->
+          ${isNyeGala ? `
+            <!-- Live New Year's Midnight Countdown & Fireworks Celebration Pill (Dec 31 – Jan 2 Only) -->
             <button
               type="button"
               id="xmas-nye-countdown-btn"
@@ -2439,7 +2448,7 @@ function setupEventListeners() {
       }, { once: true });
     }, 350);
   } else if (canPlayIntro && christmasState.isActive && christmasState.isNewYearEve) {
-    // Golden Midnight Fireworks Canvas Intro (Dec 31 – Jan 5 & ?theme=newyear)
+    // Golden Midnight Fireworks Canvas Intro (Dec 31 – Jan 2 & ?theme=newyear)
     launchHolidayFireworks({
       showBanner: true,
       yearLabel: toPersianDigits(christmasState.targetNewYear),
@@ -3067,7 +3076,7 @@ function initHolidayCountdown() {
   }
   const btn = document.getElementById('xmas-nye-countdown-btn');
   const textEl = document.getElementById('xmas-nye-countdown-text');
-  if (!btn || !textEl || !christmasState?.isActive) return;
+  if (!btn || !textEl || !christmasState?.isActive || !christmasState?.isNewYearEve) return;
 
   const targetYr = christmasState.targetNewYear || 2027;
   // Exact midnight Jan 1 in Asia/Tehran (+03:30)
@@ -5283,7 +5292,7 @@ function attachCardEvents() {
         }
         const wasZero = getItemTrayCount(item) === 0;
         addItemToTray(key);
-        if (christmasState?.isActive) spawnHolidayAddSparkle(addBtn);
+        if (christmasState?.isActive && christmasState?.isNewYearEve) spawnHolidayAddSparkle(addBtn);
         if (wasZero) showToast(`${toastTitle} به لیست اضافه شد`);
       });
     });
