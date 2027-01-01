@@ -1459,9 +1459,19 @@ function renderApp() {
           <h1 class="text-2xl sm:text-3xl lg:text-[42px] font-black text-white tracking-tight leading-[1.2] mb-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.9)]">
             پیتزا <span class="text-gradient-fire">آتیش</span>
           </h1>
-          <p class="text-[11.5px] sm:text-sm text-zinc-300 font-semibold tracking-tight ${isNyeGala ? 'mb-2.5 sm:mb-3' : 'mb-3.5 sm:mb-4'} drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
+          <p class="text-[11.5px] sm:text-sm text-zinc-200 font-semibold tracking-tight mb-1 drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
             ${restaurant.brandSubtitle || 'داغ، تازه، دست‌ساز'}
           </p>
+          <div class="${isNyeGala ? 'mb-2.5 sm:mb-3' : 'mb-3.5 sm:mb-4'}">
+            <button
+              type="button"
+              id="hero-catering-link"
+              class="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs text-amber-300/90 hover:text-amber-200 font-semibold tracking-tight drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)] transition-colors cursor-pointer"
+            >
+              <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2z"/></svg>
+              <span>پذیرای سفارشات تولد، دورهمی و مهمانی‌ها</span>
+            </button>
+          </div>
 
           ${isNyeGala ? `
             <!-- Live New Year's Midnight Countdown & Fireworks Celebration Pill (Dec 31 – Jan 2 Only) -->
@@ -1636,6 +1646,23 @@ function renderApp() {
                 <span>مسیریاب نشان</span>
               </a>
             </div>
+          </div>
+
+          <!-- Parties, Birthdays & Large Orders Note -->
+          <div class="p-3.5 rounded-2xl bg-amber-500/[0.06] border border-amber-500/[0.18] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="text-xs font-black text-amber-300">پذیرای سفارشات تولد، مهمانی و مجالس</div>
+              <p class="text-[11.5px] text-zinc-300 leading-relaxed">
+                سفارشات تعداد بالا با پخت هماهنگ و ارسال هم‌زمانِ داغ — با هماهنگی قبلی، حتی برای مناطق خارج از محدوده پیک عادی هم قابل ارسال است.
+              </p>
+            </div>
+            <a
+              href="tel:${restaurant.phone}"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-xs font-bold whitespace-nowrap transition flex-shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5"
+            >
+              ${ICONS.phone}
+              <span>تماس جهت هماهنگی</span>
+            </a>
           </div>
 
           <!-- Interactive Delivery Coverage Radar Map -->
@@ -2204,7 +2231,7 @@ function setupEventListeners() {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   };
-  ['open-info-btn', 'hero-info-btn', 'footer-info-btn'].forEach((id) => {
+  ['open-info-btn', 'hero-info-btn', 'hero-catering-link', 'footer-info-btn'].forEach((id) => {
     document.getElementById(id)?.addEventListener('click', openInfoModal);
   });
   document.getElementById('close-info-modal-btn')?.addEventListener('click', closeInfoModal);
